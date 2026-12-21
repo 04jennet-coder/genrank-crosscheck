@@ -156,7 +156,7 @@ class TestBabyCrib2026W52(unittest.TestCase):
 
     def test_grade_is_split(self):
         self.assertEqual(self.v["code"], "split")
-        self.assertEqual(self.v["label"], "표심 분열")
+        self.assertEqual(self.v["label"], "의견 분산")
         self.assertIn("도노도노", self.v["headline"])
 
     def test_weighted_vote_share(self):
@@ -335,7 +335,7 @@ class TestEdgeCases(unittest.TestCase):
 
 
 class TestAxesAndRaw(unittest.TestCase):
-    """3축(표심·순위 탄력·출처 구조) 계산과 원문 발췌(raw) — 화면 검증 드로어용."""
+    """3축(언급 빈도·순위·출처 구조) 계산과 원문 발췌(raw) — 화면 검증용."""
 
     @classmethod
     def setUpClass(cls):
@@ -437,6 +437,81 @@ class TestAxesAndRaw(unittest.TestCase):
         # matrix rows keep all 50-name list for the answer audit
         self.assertIn("all_names", p["matrix"])
         self.assertEqual(len(p["matrix"]["rows"]), len(BABY_ROWS))
+
+
+class TestRebuttalStaticEvidence(unittest.TestCase):
+    """3차 개편: 반문 리포트(누락·유통기한·쏠림) · 별칭 병합 · 정적 사본/검증 페이지."""
+
+    @classmethod
+    def setUpClass(cls):
+        import json, importlib.util as iu
+        cls.p = json.loads((ROOT / "data/featured/products-baby-nursery.json").read_text(encoding="utf-8"))
+        cls.a51 = json.loads((ROOT / "data/archive/2026-12-13/products-baby-nursery.json").read_text(encoding="utf-8"))
+        cls.diff = json.loads((ROOT / "data/diff.json").read_text(encoding="utf-8"))
+        cls.dcat = next(c for c in cls.diff["categories"] if c["key"] == "products-baby-nursery")
+        cls.index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+        cls.app_js = (ROOT / "app.js").read_text(encoding="utf-8")
+        cls.verify_html = (ROOT / "verify.html").read_text(encoding="utf-8") if (ROOT / "verify.html").exists() else ""
+        spec = iu.spec_from_file_location("bse", ROOT / "scripts" / "build_static_example.py")
+        cls.bse = iu.module_from_spec(spec)
+        spec.loader.exec_module(cls.bse)
+        cls.analysis = cls.bse.analyze(cls.p, cls.bse.EXAMPLE_TEXT, cls.dcat)
+
+    def test_alias_merge_ikea_variants(self):
+        f = self.bse.family_of
+        self.assertEqual(f("이케아"), "이케아")
+        self.assertEqual(f("IKEA TROFAST Storage System"), "이케아")
+        self.assertEqual(f("아기 침대(SNIGLAR 스니글라르)"), "이케아")
+        self.assertEqual(f("이케아 스니글라르"), "이케아")
+        matched = {m["family"]: m for m in self.analysis["matched"]}
+        self.assertIn("이케아", matched)
+        self.assertEqual(len(matched["이케아"]["rows"]), 4)
+
+    def test_example_analysis_matches_snapshot_numbers(self):
+        a = self.analysis
+        self.assertEqual(a["primary"]["display"], "꿈비")
+        self.assertEqual(a["verdict"], "기준 주에 따라 엇갈림")
+        self.assertEqual([o["name"] for o in a["omitted"]], ["도노도노"])
+        self.assertEqual(len(a["tops"]), 4)
+        self.assertEqual([x["display"] for x in a["matched"]], ["꿈비", "이케아", "리안 드림콧", "한샘 샘키즈 수납장"])
+        # 원문 수치와 일치
+        r52 = self.p["rankings"]
+        self.assertEqual(r52[0]["name"], "도노도노")
+        self.assertAlmostEqual(r52[0]["score"], 104.8437)
+        self.assertAlmostEqual(r52[1]["score"], 96.2586)
+        self.assertEqual(self.a51["rankings"][0]["name"], "꿈비")
+        self.assertAlmostEqual(self.a51["rankings"][0]["score"], 102.9247)
+        self.assertEqual(a["claimed_weekly"]["previous_rank"], 1)
+        self.assertEqual(a["claimed_rank4"], 1)
+        self.assertEqual(a["claimed_total4"], 35)
+        self.assertEqual(self.dcat["gap_from_pct"], 0.7)
+        self.assertEqual(self.dcat["gap_to_pct"], 8.2)
+        ix = self.p["citations"]["index"]
+        self.assertAlmostEqual(ix["hhi"], 0.227, places=3)
+        self.assertAlmostEqual(ix["top_named_type"]["cited_pct"], 52.2, places=1)
+        self.assertAlmostEqual(ix["top_domain"]["share_pct"], 28.3, places=1)
+
+    def test_static_example_in_index_is_built_from_same_snapshot(self):
+        block = self.index_html[self.index_html.index("STATIC-EXAMPLE:START"):self.index_html.index("STATIC-EXAMPLE:END")]
+        digest = self.p["meta"]["raw_digest_8"]
+        for needle in ["도노도노", "104.8437", "96.2586", "102.9247", "8.2%", "0.7%", "52.2%", "28.3%", "0.227", "35회", "31회", digest,
+                       "2026-51주", "기준 주에 따라 엇갈림",
+                       "IKEA TROFAST Storage System", "사기 전 확인 조건", "반문 3개"]:
+            self.assertIn(needle, block, needle)
+
+    def test_verify_html_has_raw_table_and_digest(self):
+        self.assertTrue(self.verify_html, "verify.html should be generated")
+        for needle in ["7110dac7", "104.8437", "96.2586", "102.9247", "52.2%", "28.3%", "0.227", "46", "48", "IKEA TROFAST Storage System",
+                       "2026-51주", "mock=404", "mock=429", "mock=503", "unittest", "26/26"]:
+            self.assertIn(needle, self.verify_html, needle)
+        # every comparison row matched
+        self.assertNotIn('class="warn"', self.verify_html)
+
+    def test_identity_vocabulary_removed(self):
+        banned = ["표심", "궁합", "지문", "닮았", "닮은", "교차검증", "영수증", "grk" + "_"]
+        for name, text in [("index.html", self.index_html), ("app.js", self.app_js), ("verify.html", self.verify_html)]:
+            for w in banned:
+                self.assertNotIn(w, text, f"{w} in {name}")
 
 
 if __name__ == "__main__":

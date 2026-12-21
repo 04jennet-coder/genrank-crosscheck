@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>시연 영상 · AI 교차검증 영수증</title>
-<meta name="description" content="AI 교차검증 영수증 시연 영상 — 내가 받은 AI 추천 답을 붙여넣어 답변 지문·감사 리포트, 3축 교차 신호, 원문 API 데이터 검증 드로어, 내 판정 변동 Diff(2026-51 → 2026-52), 오류·빈 상태 대응, 영수증 이미지까지 실제 조작으로 보여줍니다.">
+<title>시연 영상 · 반문 — AI 추천 답변 이의제기 리포트</title>
+<meta name="description" content="반문 시연 영상 — 받은 AI 추천 답을 붙여넣어 누락·유통기한·쏠림 카드, 반문 3개, 사기 전 확인 조건, 근거 데이터(원문 대조표), 정적 검증 페이지, 오류·빈 상태까지 실제 조작으로 보여줍니다.">
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
@@ -22,15 +22,15 @@
 </head>
 <body>
 <main>
-  <h1>AI 교차검증 영수증 — 시연 영상</h1>
-  <p>AI가 준 추천, 6개 AI 중 누구를 닮았을까? 배포된 앱을 휴대폰 크기(390×844)로 실제 조작한 66초 화면입니다(소리 없음 · 상단 캡션).</p>
+  <h1>반문 — 시연 영상</h1>
+  <p>AI가 준 추천, 사기 전에 한 번 되물으세요. 배포된 앱을 휴대폰 크기(390×844)로 실제 조작한 화면입니다(소리 없음 · 상단 캡션).</p>
   <ol>
-    <li>첫 화면에서 <b>아기침대 예시 답</b> 클릭 → 카테고리 자동 인식</li>
-    <li><b>답변 지문·감사 리포트</b> — 답변 지문, 3축 스탬프(합의·흐름·출처), 이 답에 없는 강자, 51→52 변동, 출처 편중 진단, 구매 전 체크리스트, 되물을 질문 3개</li>
-    <li><b>판정 영수증</b> — 표심 분열, V/C/S/T, 3축 교차 신호, 6표 패널, 4주 흐름, 근거 출처·출처 편중 지수</li>
-    <li><b>원문 API 데이터 검증</b> 드로어 — 화면 숫자 ↔ 원문 필드 대조 + 원문 JSON + SHA-256 앞 8자리 지문</li>
-    <li><b>내 판정 변동 Diff</b> — 2026-51 → 2026-52, 관심 저장 후 홈에서 먼저 짚어 주기</li>
-    <li><b>오류·빈 상태</b> — 검색 0건 · 없는 카테고리 404 · 503 저장본 폴백, <b>영수증 이미지</b></li>
+    <li>첫 화면에서 <b>아기침대 예시 답</b> 클릭 → 카테고리 자동 인식 → <b>반문 리포트</b></li>
+    <li><b>① 누락</b> 이번 주 종합 1위 ‘도노도노’(104.8437)가 이 답에 없음 · <b>② 유통기한</b> ‘꿈비가 가장 인기’는 2026-51주 판도, 지금은 2위(96.2586) → <b>기준 주에 따라 엇갈림</b></li>
+    <li><b>③ 쏠림</b> 인용 답변 46개 중 24개(52.2%)가 쇼핑 출처, blog.naver.com 28.3% · 유형 HHI 0.227</li>
+    <li><b>반문 3개</b> 복사해서 그 AI 채팅창에 붙여넣기 · <b>사기 전 확인 조건</b> 5개 자동 판정</li>
+    <li><b>근거 데이터</b> 6개 AI 최다 언급 표 · 원문 API 대조표 26/26 일치 · SHA-256 해시 7110dac7 · 반문 카드 이미지</li>
+    <li><b>JS 없이 읽는 정적 검증 페이지</b>(verify.html) · <b>오류·빈 상태</b>(검색 0건 · 404 · 503 저장본 폴백) · 저장 후 홈 변동</li>
   </ol>
   <div class="video-wrap">
     <video controls playsinline preload="metadata" poster="poster.png">
@@ -40,11 +40,11 @@
   </div>
   <div class="links">
     <a href="../?key=products-baby-nursery&w=2026-12-20">앱 열어 보기 (아기침대)</a>
+    <a class="alt" href="../verify.html">정적 검증 페이지</a>
     <a class="alt" href="../">홈으로</a>
-    <a class="alt" href="snapshot-baby-nursery.html">JS 없이 보는 정적 스냅샷</a>
     <a class="alt" href="genrank-crosscheck-demo.mp4" download>MP4 직접 내려받기</a>
   </div>
-  <small>데이터 출처: GenRank.com (공개 API v2) · 측정 주 2026-52주 (week_start 2026-12-20) · 방법론 v7.2 · AI 추천 빈도 기준 · 품질·판매 순위 아님 · V·C·S·T·지문·HHI는 이 앱의 자체 조합 지표</small>
+  <small>데이터 출처: GenRank.com (공개 API v2) · 측정 주 2026-52주 (week_start 2026-12-20) · 방법론 v7.2 · AI 추천 빈도 기준 · 품질·판매 순위 아님 · 누락·유통기한·쏠림 판정과 HHI는 이 앱의 자체 대조 지표</small>
 </main>
 </body>
 </html>

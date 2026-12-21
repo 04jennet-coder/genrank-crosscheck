@@ -48,7 +48,7 @@ GRADE_LABELS = {
     "strong": "강한 합의",
     "majority": "다수파 1위",
     "close_leaders": "높은 근접도",
-    "split": "표심 분열",
+    "split": "의견 분산",
     "divided": "의견 대립",
     "pending": "판정 보류",
 }

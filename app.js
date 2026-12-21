@@ -1,4 +1,4 @@
-/* AI 교차검증 영수증 — app.js (no dependencies) */
+/* 반문 — AI 추천 답변 이의제기 리포트 · app.js (no dependencies) */
 (() => {
   'use strict';
 
@@ -10,7 +10,7 @@
     recent: 'gc_recent_v1',
     seen: 'gc_seen_v1',
     saved: 'gc_saved_v2',        // 관심 카테고리
-    answers: 'gc_answers_v2',    // 저장한 내 AI 답 감사 결과 (원문 아님: 브랜드 목록·지문만)
+    answers: 'gc_answers_v2',    // 저장한 내 AI 답 반문 결과 (원문 아님: 브랜드 목록·1순위·판정만)
     checks: 'gc_checks_v1',      // 체크리스트 상태
   };
 
@@ -44,13 +44,13 @@
       id: 'baby',
       label: '아기침대 예시 답',
       key: 'products-baby-nursery',
-      text: '아기침대는 꿈비가 디자인이 좋고 가성비는 이케아가 좋아요. 리안 드림콧, 한샘 샘키즈 수납장도 많이 보입니다. 네이버 블로그 후기를 참고했어요.',
+      text: '아기침대는 꿈비가 가장 인기 있고, 이케아도 가성비가 좋습니다. 리안 드림콧과 한샘 샘키즈 수납장도 많이 보입니다. 네이버 블로그 후기를 참고했어요.',
     },
     {
       id: 'air',
       label: '공기청정기 예시 답',
       key: 'products-home-air',
-      text: '공기청정기는 LG전자와 위닉스가 많이 추천돼요. 경동나비엔은 난방 겸용으로 보이고, 쿠팡 후기가 많습니다.',
+      text: '공기청정기는 LG전자가 가장 인기 있고 위닉스도 많이 추천돼요. 경동나비엔은 난방 겸용으로 보이고, 쿠팡 후기가 많습니다.',
     },
     {
       id: 'coffee',
@@ -242,9 +242,6 @@
     document.addEventListener('click', handleGlobalClick);
     $('#backBtn').addEventListener('click', () => goHome());
     $('#clearRecent').addEventListener('click', () => { writeLS(LS.recent, []); renderRecent(); toast('내가 본 목록을 비웠어요'); });
-    $('#drawerClose').addEventListener('click', closeDrawer);
-    $('#drawerBackdrop').addEventListener('click', closeDrawer);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#drawer').hidden) closeDrawer(); });
   }
 
   function handleGlobalClick(e) {
@@ -340,9 +337,9 @@
       <button class="mini-row" type="button" data-cat="${esc(it.key)}">
         <span class="mini-main">
           <span class="mini-name">${esc(it.name_ko || it.key)}</span>
-          <span class="mini-sub">${esc(it.week_label || it.week || '')} · ${esc(it.label || '')}${it.leader ? ' · 1위 ' + esc(it.leader) : ''}</span>
+          <span class="mini-sub">${esc(it.week_label || it.week || '')}${it.leader ? ' · 1위 ' + esc(it.leader) : ''}</span>
         </span>
-        <span class="mini-tag bg-${esc(it.code || 'pending')}">${esc(it.label || '')}</span>
+        <span class="mini-tag bg-${esc(it.code || 'pending')}">보기</span>
       </button>`).join('');
   }
 
@@ -746,19 +743,14 @@
   async function renderResult(p, flags) {
     const parts = [];
     parts.push(bannersHtml(p, flags));
-    parts.push(receiptHtml(p));
     parts.push(auditSectionHtml(p));
-    parts.push(votesHtml(p));
-    parts.push(trendHtml(p));
-    parts.push(citationsHtml(p));
-    parts.push(abHtml(p));
-    parts.push(shareHtml(p));
-    parts.push(diffSectionHtml(p));
+    parts.push(evidenceHtml(p));
+    parts.push(shareHtml());
     parts.push(revisitHtml(p));
     $('#resultBody').innerHTML = parts.join('');
 
     const sn = $('#stickyNote');
-    sn.innerHTML = `<div class="sn-row">측정 주 ${esc(p.week.week_label || p.week.week_start)} (${esc(p.week.week_start)}) · 출처: <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님 · V·C·S·T·지문·HHI는 GenRank.com 점수 아닌 자체 지표</div>`;
+    sn.innerHTML = `<div class="sn-row">측정 주 ${esc(p.week.week_label || p.week.week_start)} (${esc(p.week.week_start)}) · 출처: <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님 · 누락·유통기한·쏠림과 반문은 이 앱이 원문 수치로 계산한 자체 대조 지표</div>`;
     sn.hidden = false;
     document.body.classList.add('has-sticky');
 
@@ -788,7 +780,7 @@
       out.push(`<div class="banner banner-warn"><div><strong>시연용 시뮬레이션 (mock=${esc(flags.mock)})</strong><br>${esc(desc)}</div></div>`);
     }
     if (flags.archive) {
-      out.push(`<div class="banner banner-info"><div><strong>공유된 영수증 · ${esc(p.week.week_label)} (${esc(p.week.week_start)}) 시점 기록</strong><br>지금 최신 측정 주는 ${esc(state.metaWeek || '—')}예요. 이 영수증은 공유 시점의 데이터로 고정되어 있습니다.</div><button class="banner-btn" type="button" id="latestBtn">최신 판정 보기</button></div>`);
+      out.push(`<div class="banner banner-info"><div><strong>공유된 반문 리포트 · ${esc(p.week.week_label)} (${esc(p.week.week_start)}) 시점 기록</strong><br>지금 최신 측정 주는 ${esc(state.metaWeek || '—')}예요. 이 리포트는 공유 시점의 데이터로 고정되어 있습니다.</div><button class="banner-btn" type="button" id="latestBtn">최신 데이터 보기</button></div>`);
     } else if (flags.fallback) {
       out.push(`<div class="banner banner-warn"><div><strong>저장된 주간 스냅샷으로 보여드려요</strong><br>실시간 API 호출이 어려워 ${esc(p.week.week_label || '')} (${esc(p.week.week_start || '')}) 저장본(${esc((p.meta && p.meta.generated_at) || '').slice(0, 10)})을 사용했습니다. 수치는 같은 주 기준입니다.</div></div>`);
     } else if (flags.staleAt) {
@@ -800,123 +792,12 @@
     return out.join('');
   }
 
-  function axesHtml(p) {
-    const v = p.verdict || {};
-    const gap = v.rank_gap || {};
-    const mom = v.momentum || {};
-    const ix = (p.citations || {}).index || {};
-    const flags = computeFlags(p);
-    const weekRanks = (mom.weeks || []).map((w) => (w.rank == null ? '—' : w.rank));
-    const prevTxt = mom.previous_rank == null ? '비교불가' : `${mom.previous_rank}위 → 이번 주 1위`;
-    const deltaTxt = (mom.delta == null) ? '' : (mom.delta > 0 ? `▲${mom.delta}` : mom.delta < 0 ? `▼${-mom.delta}` : '변동 없음');
-    const gapTxt = gap.gap_pct == null ? '—' : `${gap.gap_pct}%`;
-    const hhiTxt = ix.hhi == null ? '—' : Number(ix.hhi).toFixed(3);
-    const named = ix.top_named_type ? `${ix.top_named_type.label} ${ix.top_named_type.share_pct}% (인용 답변의 ${ix.top_named_type.cited_pct}%)` : '—';
-    const dom = ix.top_domain ? `${ix.top_domain.domain} ${ix.top_domain.share_pct}%` : '—';
-    return `
-    <div class="axes" aria-label="3축 교차 신호">
-      <div class="axes-title">3축 교차 신호 <small>이 앱의 해석 · 원문 수치는 ‘원문 API 데이터 검증’에서</small></div>
-      <div class="axis-card">
-        <div class="axis-head"><span class="axis-no">1</span><span class="axis-name">표심 · 언급 빈도</span><span class="axis-val g-${esc(v.code || 'pending')}">${esc(v.label || '판정 보류')}</span></div>
-        <p class="axis-desc">V(1위 지목률) <b>${v.V_pct != null ? v.V_pct + '%' : '—'}</b> · C(근접 합의도) <b>${v.C_pct != null ? v.C_pct + '%' : '—'}</b> · 6개 표면 중 <b>${v.top_surface_count != null ? v.top_surface_count : '—'}곳</b>이 이번 주 1위를 최다 언급으로 지목</p>
-      </div>
-      <div class="axis-card">
-        <div class="axis-head"><span class="axis-no">2</span><span class="axis-name">순위 탄력 · 주간 변동</span><span class="axis-val">${esc(deltaTxt || '—')}</span></div>
-        <p class="axis-desc">${esc(prevTxt)} · 1위 격차 <b>${esc(gapTxt)}</b>${gap.runner_up ? ` (2위 ${esc(gap.runner_up)} ${esc(gap.runner_up_score)})` : ''} · 최근 4주 순위 <b>${weekRanks.length ? weekRanks.join(' → ') : '—'}</b></p>
-      </div>
-      <div class="axis-card">
-        <div class="axis-head"><span class="axis-no">3</span><span class="axis-name">출처 구조 · 인용 편중</span><span class="axis-val">HHI ${esc(hhiTxt)}</span></div>
-        <p class="axis-desc">유형 ${ix.active_types != null ? ix.active_types : '—'}종 · 최다 유형 <b>${esc(named)}</b> · 최다 도메인 <b>${esc(dom)}</b> · AI별 최다 인용 도메인 <b>${ix.distinct_ai_top_domains != null ? ix.distinct_ai_top_domains : '—'}/6</b> 서로 다름</p>
-      </div>
-      ${flags.length ? `<div class="flag-row">${flags.map((f) => `<span class="flag f-${esc(f.tone)}" title="${esc(f.text)}"><b>${esc(f.label)}</b> ${esc(f.text)}</span>`).join('')}</div>` : ''}
-    </div>`;
-  }
-
-  function receiptHtml(p) {
-    const v = p.verdict || {};
-    const cat = p.category || {};
-    const w = p.week || {};
-    const leader = v.leader;
-    const cIdx = v.C_pct, vIdx = v.V_pct, sIdx = v.S_pct, tIdx = v.T_pct;
-    const saved = isSaved(cat.key);
-
-    const comp = (key, name, sub, val, desc) => {
-      const has = val != null;
-      const width = has ? Math.max(0, Math.min(100, Number(val) || 0)) : 0;
-      return `<div class="comp">
-        <div class="comp-head"><span class="comp-name">${esc(name)} <small>${esc(key)}${sub ? ' · ' + esc(sub) : ''}</small></span>
-        <span class="comp-val">${has ? esc(val) + '%' : '—'}</span></div>
-        <div class="comp-bar"><span style="width:${width}%"></span></div>
-        <div class="comp-desc">${esc(has ? desc : (desc || '데이터 없음'))}</div>
-      </div>`;
-    };
-    const vDesc = v.V != null ? `표면 가중치 기준 1위 지목률. 가중 없는 표면 수로는 ${v.top_surface_count}/${v.surface_count}곳 (${v.V_unweighted_pct != null ? v.V_unweighted_pct : '—'}%).` : 'AI별 비교 데이터가 없어 계산할 수 없어요.';
-    const cDesc = cIdx != null ? '표면별 최다 언급 대비 이 브랜드의 언급 비율을 가중 평균. 100%면 모든 표면에서 최다 언급.' : 'AI별 비교 데이터가 없어 계산할 수 없어요.';
-    const sDesc = v.S != null ? `표면 답변의 50% 이상에서 언급된 표면 수: ${Math.round((v.S || 0) * (v.valid_surface_count || v.surface_count || 6))}/${v.valid_surface_count || v.surface_count} (기준 50%는 이 앱이 정한 값)` : '데이터 없음';
-    const tDesc = v.T != null ? `비교 가능한 최근 ${v.weeks_used || 0}주 중 1위였던 주 수.` : '순위 이력이 없어 계산할 수 없어요.';
-
-    const notes = [];
-    (v.notes || []).forEach((n) => notes.push(n));
-    if (v.surface_count) notes.push(`표면별 최다 언급은 최근 4주 언급 상위 ${p.matrix ? p.matrix.row_count : 50}개 브랜드(API limit=50) 기준입니다.`);
-    if (p.history && p.history.weeks && p.history.weeks.length) {
-      const vs = p.history.weeks.map((x) => x.methodology_version).filter(Boolean);
-      const uniq = [...new Set(vs)];
-      if (uniq.length > 1) notes.push(`이 흐름에는 방법론 ${uniq.join(' · ')} 구간이 포함되어 있습니다 (7.0은 4.x~6.x와 비교 가능).`);
-    }
-
-    return `
-    <article class="receipt" aria-labelledby="recTitle">
-      <header class="receipt-head">
-        <div class="receipt-kicker">AI Cross-Check Receipt</div>
-        <h1 class="receipt-cat" id="recTitle">${esc(cat.name_ko || cat.key)}</h1>
-        <div class="receipt-meta">${esc(w.week_label || '')} · ${esc(w.week_start || '')} 측정 · 방법론 v${esc(w.methodology_version || '—')}${p.total_ranked ? ` · 전체 ${fmtInt(p.total_ranked)}개 브랜드` : ''}</div>
-      </header>
-
-      <div class="verdict">
-        <div class="verdict-top">
-          <span class="stamp g-${esc(v.code || 'pending')}">${esc(v.label || '판정 보류')}</span>
-          <span class="stamp-code">${esc(v.code || 'pending')}</span>
-        </div>
-        <p class="verdict-headline">${esc(v.headline || '')}</p>
-        <p class="verdict-summary">${esc(v.summary || '')}</p>
-        ${leader ? `<div class="leader-line">
-          <span class="leader-cap">이번 주 종합 1위</span>
-          <span class="leader-name">${esc(leader.name)}</span>
-          ${deltaChip(leader.delta, leader.previous_rank)}
-        </div>` : ''}
-      </div>
-
-      ${v.code !== 'pending' ? `<div class="components">
-        ${comp('V', '1위 지목률', '', vIdx, vDesc)}
-        ${comp('C', '근접 합의도', '', cIdx, cDesc)}
-        ${comp('S', '언급 확산도', '', sIdx, sDesc)}
-        ${comp('T', '4주 수성력', '', tIdx, tDesc)}
-      </div>
-      <p class="metric-note">⚠︎ V·C·S·T·지문·HHI와 등급은 이 앱이 만든 조합 지표이며 <strong>GenRank.com 점수가 아닙니다</strong>. 순위(1위·score)와 언급 횟수(mentions/trials)는 GenRank.com API 원문 값입니다.</p>` : ''}
-
-      ${axesHtml(p)}
-
-      ${notes.length ? `<ul class="verdict-notes">${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
-
-      <div class="receipt-actions">
-        <button class="btn ${saved ? '' : 'primary'}" type="button" id="saveInterestBtn" aria-pressed="${saved ? 'true' : 'false'}">${saved ? '★ 관심 저장됨' : '☆ 관심 저장'}</button>
-        <button class="btn" type="button" id="verifyBtn">🔎 원문 API 데이터 검증</button>
-      </div>
-      <p class="sect-note">원문 발췌 지문(SHA-256 앞 8자리): <b data-rawhash>—</b> · 스냅샷 생성 ${esc(((p.meta || {}).generated_at) || '').slice(0, 16).replace('T', ' ')} UTC · <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com에서 이 카테고리 보기</a></p>
-
-      <div class="receipt-foot">
-        <span>출처: <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com</a></span>
-        <span>AI 추천 빈도 기준 · 품질·판매 순위 아님</span>
-      </div>
-    </article>`;
-  }
-
   function votesHtml(p) {
     const m = p.matrix;
     const v = p.verdict || {};
     if (!m || !v.per_surface || !v.per_surface.length) {
       return `<section class="sect" id="sect-votes">
-        <div class="sect-head"><h2>6표 패널</h2><p class="sect-sub">AI 서비스별 최다 언급</p></div>
+        <div class="sect-head"><h2>6개 AI 최다 언급 표</h2><p class="sect-sub">AI 서비스별 최다 언급</p></div>
         <p class="sect-lead">이 카테고리는 AI별 비교 데이터(최근 4주 표본)가 아직 없어요. 순위와 4주 흐름만 보여드립니다.</p>
       </section>`;
     }
@@ -942,12 +823,12 @@
     const citedAnswers = ((p.citations || {}).totals || {}).answers;
     return `<section class="sect" id="sect-votes">
       <div class="sect-head">
-        <h2>6표 패널</h2>
+        <h2>6개 AI 최다 언급 표</h2>
         <p class="sect-sub">최근 4주 (${esc(win.from_week || '—')} ~ ${esc(win.to_week || '—')}) · 표면별 답변 ${fmtInt(trialsPer)}개 기준 · 소표본</p>
       </div>
       <div class="vote-grid">${cards}</div>
       <p class="sect-note">‘종합 1위 지목’은 이 표면의 최다 언급이 이번 주 GenRank.com 종합 1위와 같다는 뜻입니다. 최다 언급이 같으면 공동 1위로 나눠 셉니다.
-      표본 분모가 다릅니다 — 6표의 <b>답변 ${fmtInt(trialsPer)}개/표면</b>은 최근 4주 창(주당 8개 × 4주), 아래 근거 출처의 <b>답변 ${citedAnswers != null ? fmtInt(citedAnswers) + '개' : '—'}</b>는 이번 주 1주(표면당 8개 × 6곳) 기준입니다.
+      표본 분모가 다릅니다 — AI별 최다 언급의 <b>답변 ${fmtInt(trialsPer)}개/표면</b>은 최근 4주 창(주당 8개 × 4주), 근거 출처의 <b>답변 ${citedAnswers != null ? fmtInt(citedAnswers) + '개' : '—'}</b>는 이번 주 1주(표면당 8개 × 6곳) 기준입니다.
       카테고리에는 함께 묶인 인접 품목이 포함될 수 있고, 같은 브랜드가 이름 표기에 따라 따로 집계될 수 있습니다(예: 이케아 / IKEA TROFAST Storage System).</p>
     </section>`;
   }
@@ -1152,27 +1033,85 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 내가 받은 답 — 지문·감사                                            */
+  /* 내가 받은 답 — 반문 리포트 (누락·유통기한·쏠림)                      */
   /* ------------------------------------------------------------------ */
 
   function auditSectionHtml(p) {
     const example = EXAMPLES.find((e) => e.key === p.category.key);
     const has = !!(state.auditText && state.auditText.trim());
+    const w = p.week || {};
+    const cat = p.category || {};
     return `<section class="sect sect-audit" id="sect-audit">
       <div class="sect-head">
-        <h2>내가 받은 답 — 지문·감사</h2>
-        <p class="sect-sub">다른 AI가 준 답을 붙여넣으면 이 카테고리의 6개 AI 언급 표본·주간 순위·인용 출처와 대조해 <b>답변 지문</b>을 계산합니다. (브라우저 안에서만 처리 · 답 원문은 저장·전송하지 않아요)</p>
+        <p class="eyebrow">반문 리포트 · ${esc(cat.name_ko || cat.key)} · ${esc(w.week_label || '')} (${esc(w.week_start || '')}, 방법론 v${esc(w.methodology_version || '—')}) 기준 · 출처: <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com</a></p>
+        <h2>AI가 준 추천에 대한 반문</h2>
+        <p class="sect-sub">ChatGPT·네이버 등에게 받은 추천 답을 붙여넣으면 이 카테고리의 <b>6개 AI 언급 표본·주간 순위·인용 출처</b>와 대조해 <b>누락·유통기한·쏠림</b>을 짚고, 그 AI 채팅창에 그대로 붙여넣을 <b>반문 3개</b>를 만듭니다. (브라우저 안에서만 처리 · 답 원문은 저장·전송하지 않아요)</p>
       </div>
       <div class="paste-box">
         <label class="sr-only" for="auditText">AI에게 받은 답 붙여넣기</label>
         <textarea id="auditText" class="paste-area" rows="4" placeholder="예: ${esc(example ? example.text : '아기침대는 꿈비, 이케아가 많이 추천돼요…')}">${has ? esc(state.auditText) : ''}</textarea>
         <div class="audit-actions">
-          <button class="btn primary" type="button" id="auditRunBtn">이 답 감사하기</button>
+          <button class="btn primary" type="button" id="auditRunBtn">반문 만들기</button>
           ${example ? `<button class="btn" type="button" data-example-here="1">예시 답 넣어 보기</button>` : ''}
           ${has ? '<button class="btn" type="button" id="auditClearBtn">지우기</button>' : ''}
         </div>
       </div>
-      <div id="auditReport" class="audit-report" aria-live="polite">${has ? '<p class="sect-sub">감사 결과를 계산 중…</p>' : ''}</div>
+      <div id="auditReport" class="audit-report" aria-live="polite">${has ? '<p class="sect-sub">반문을 계산 중…</p>' : '<p class="sect-sub">답을 붙여넣고 <b>반문 만들기</b>를 누르면 여기에 반문 리포트가 나옵니다.</p>'}</div>
+    </section>`;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 근거 데이터 — JS 없이도 텍스트로 읽는 접힌 패널                      */
+  /* ------------------------------------------------------------------ */
+
+  function verifyTableHtml(p) {
+    const rows = buildVerifyRows(p);
+    const rowHtml = rows.map((r) => `
+      <div class="verify-row ${r.match ? 'ok' : 'warn'}">
+        <div class="verify-label">${esc(r.label)}</div>
+        <div class="verify-display"><span>화면</span><b>${esc(r.displayed)}</b></div>
+        <div class="verify-raw"><span>원문</span><b>${esc(r.rawValue)}</b></div>
+        <div class="verify-path"><code>${esc(r.endpoint)}</code> · ${esc(r.path)}</div>
+        <div class="verify-match">${r.match ? '✓ 일치' : '∅ 대조 필요'}${r.derived ? ' · 계산식 공개' : ''}</div>
+      </div>`).join('');
+    return { rows, okCount: rows.filter((r) => r.match).length, rowHtml };
+  }
+
+  function evidenceHtml(p) {
+    const v = p.verdict || {};
+    const gap = v.rank_gap || {};
+    const mom = v.momentum || {};
+    const ix = (p.citations || {}).index || {};
+    const leader = v.leader || {};
+    const vt = verifyTableHtml(p);
+    const raw = p.raw || {};
+    const jsonBlock = (title, obj) => obj == null ? '' : `
+      <details class="raw-json">
+        <summary>${esc(title)} 원문 JSON</summary>
+        <pre>${esc(JSON.stringify(obj, null, 1))}</pre>
+      </details>`;
+    const digest = (p.meta || {}).raw_digest_8 || '—';
+    return `<section class="sect" id="sect-evidence">
+      <div class="sect-head">
+        <h2>근거 데이터 — 반문에 쓴 원문 수치</h2>
+        <p class="sect-sub">접힌 항목도 모두 HTML 텍스트로 들어 있습니다. 이번 주 종합 1위 <b>${esc(leader.name || '—')}</b> (${fmtNum(leader.score, 4)}) · 지난주 ${leader.previous_rank == null ? '—' : leader.previous_rank + '위'} → 이번 주 ${leader.rank == null ? '—' : leader.rank + '위'} · 1위 격차 ${gap.gap_pct != null ? gap.gap_pct + '%' : '—'} · 최근 4주 순위 ${(mom.weeks || []).map((w) => w.rank == null ? '—' : w.rank).join(' → ') || '—'} · 출처 유형 HHI ${ix.hhi != null ? Number(ix.hhi).toFixed(3) : '—'}</p>
+      </div>
+      <details class="evidence-details" id="evVotes"><summary>① 6개 AI 최다 언급 표 — 최근 4주 · 답변 32개/표면 (원문)</summary>${votesHtml(p)}</details>
+      <details class="evidence-details" id="evTrend"><summary>② 4주 흐름과 이번 주 순위표 (원문)</summary>${trendHtml(p)}</details>
+      <details class="evidence-details" id="evCite"><summary>③ 출처 구조 — 유형별 인용·HHI·도메인 (원문)</summary>${citationsHtml(p)}</details>
+      <details class="evidence-details" id="evDiff"><summary>④ 지난주(2026-51) → 이번 주(2026-52) 변동</summary>${diffSectionHtml(p)}</details>
+      <details class="evidence-details" id="evRaw"><summary>⑤ 원문 API 대조표 ${vt.okCount}/${vt.rows.length} 일치 · 원문 JSON · SHA-256 해시 ${esc(digest)}</summary>
+        <div class="verify-list">${vt.rowHtml}</div>
+        <div class="raw-block">
+          ${jsonBlock('rankings', raw.rankings)}
+          ${jsonBlock('matrix', raw.matrix)}
+          ${jsonBlock('history', raw.history)}
+          ${jsonBlock('citations', raw.citations)}
+        </div>
+        <p class="sect-note">엔드포인트: ${esc((raw.endpoints || []).join(' / '))}</p>
+        <p class="sect-note">“원문 발췌 해시”는 raw 객체의 정렬된 JSON 문자열을 SHA-256 해시한 앞 8자리입니다. 저장된 스냅샷 파일(data/featured/${esc(p.category.key)}.json)의 raw 필드와 같은 값입니다. 전체 대조표는 JS 없이 읽는 <a href="verify.html">정적 검증 페이지</a>에도 있습니다. · <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com에서 이 카테고리 보기</a></p>
+      </details>
+      <p class="sect-note">원문 발췌 해시(SHA-256 앞 8자리): <b data-rawhash>—</b> · 스냅샷 생성 ${esc(((p.meta || {}).generated_at || '').slice(0, 16).replace('T', ' '))} UTC</p>
     </section>`;
   }
 
@@ -1211,7 +1150,7 @@
     if (!text) { msg.textContent = 'AI에게 받은 답을 먼저 붙여넣어 주세요.'; return; }
     const det = detectCategory(text);
     if (!det) {
-      msg.textContent = '어떤 카테고리 답인지 자동으로 찾지 못했어요. 아래에서 카테고리를 검색해 고르면 붙여넣은 답으로 바로 감사해 드려요. (답은 이 화면에 잠시 보관됩니다)';
+      msg.textContent = '어떤 카테고리 답인지 자동으로 찾지 못했어요. 아래에서 카테고리를 검색해 고르면 붙여넣은 답으로 바로 반문을 만들어 드려요. (답은 이 화면에 잠시 보관됩니다)';
       state.auditText = text;
       $('#searchInput').focus();
       return;
@@ -1219,7 +1158,7 @@
     state.auditText = text;
     msg.textContent = '';
     const c = state.indexByKey.get(det.key);
-    msg.textContent = `‘${c ? c.name_ko : det.key}’ 카테고리의 답으로 인식했어요. 영수증과 감사 리포트를 불러옵니다…`;
+    msg.textContent = `‘${c ? c.name_ko : det.key}’ 카테고리의 답으로 인식했어요. 반문 리포트를 불러옵니다…`;
     openCategory(det.key, { push: true, audit: true });
   }
 
@@ -1234,33 +1173,39 @@
 
   function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
 
-  function computeFingerprint(p, matched) {
-    const m = p.matrix;
-    if (!m || !m.surfaces || !m.surfaces.length) return null;
-    const sums = m.surfaces.map((_, i) => matched.reduce((acc, f) => acc + ((f.row && f.row.mentions[i]) || 0), 0));
-    const total = sums.reduce((a, b) => a + b, 0);
-    if (!total) return null;
-    const shares = sums.map((s) => Math.round(1000 * s / total) / 10);
-    let best = 0; shares.forEach((v, i) => { if (v > shares[best]) best = i; });
-    return { shares, best, surface: m.surfaces[best], share_pct: shares[best], total_mentions: total };
+  // 브랜드 별칭: 같은 브랜드를 다르게 적은 이름을 한 계열로 묶는다 (예: 이케아 = IKEA TROFAST Storage System)
+  const BRAND_ALIAS_GROUPS = [
+    ['이케아', ['이케아', 'ikea', '스니글라르', 'sniglar']],
+    ['삼성전자', ['삼성전자', 'samsung']],
+    ['LG전자', ['lg전자', 'lg electronics']],
+    ['애플', ['애플', 'apple']],
+    ['다이슨', ['다이슨', 'dyson']],
+    ['필립스', ['필립스', 'philips']],
+    ['네스프레소', ['네스프레소', 'nespresso']],
+    ['드롱기', ['드롱기', 'delonghi']],
+  ];
+
+  function familyOf(name) {
+    const n = norm(name);
+    if (!n) return name;
+    for (const [fam, needles] of BRAND_ALIAS_GROUPS) {
+      if (needles.some((x) => n.includes(norm(x)))) return fam;
+    }
+    return name;
   }
 
-  function brandConsensus(p, name) {
-    const m = p.matrix;
-    if (!m || !m.surfaces || !m.rows) return null;
-    let weighted = 0, den = 0, topCount = 0;
-    m.surfaces.forEach((s, i) => {
-      const w = Number(s.weight) || 0;
-      const mentions = m.rows.map((r) => (r.mentions[i] || 0));
-      const max = Math.max(...mentions);
-      const tops = m.rows.filter((r, ri) => mentions[ri] === max && max > 0);
-      const inTop = tops.some((r) => r.name === name);
-      const share = inTop ? 1 / tops.length : 0;
-      weighted += w * share; den += w;
-      if (inTop) topCount++;
-    });
-    return { topCount, vPct: den ? Math.round(100 * weighted / den) : null, surfaceCount: m.surfaces.length };
+  function aliasNeedles(fam) {
+    const g = BRAND_ALIAS_GROUPS.find(([f]) => f === fam);
+    return g ? g[1] : [fam];
   }
+
+  const SUPERLATIVE_RE = /(가장|제일|최고|1위|인기|베스트|많이\s*추천|추천\s*1위|대세|끝판왕)/;
+  const CLAIM_LABEL = {
+    match: '이번 주 데이터와 일치',
+    mixed: '기준 주에 따라 엇갈림',
+    diff: '이번 주 데이터와 다름',
+    unknown: '데이터로 확인 불가',
+  };
 
   function findDomainsInText(text) {
     const out = [];
@@ -1271,7 +1216,6 @@
       const d = m[0].replace(/^https?:\/\//, '');
       if (!out.includes(d)) out.push(d);
     }
-    // 사이트 이름 힌트 (URL 없이 "쿠팡", "네이버 블로그"처럼 쓴 경우)
     const NAME_NEEDLES = ['쿠팡', '다나와', '올리브영', '커뮤니티', '정부', '공공', '뉴스', '언론', 'naver', 'coupang', '네이버 블로그', '네이버', '유튜브', '인스타'];
     for (const [needle, type] of SITE_TYPE_HINTS) {
       if (lower.includes(needle) && NAME_NEEDLES.includes(needle) && !out.some((d) => d.includes(needle))) {
@@ -1290,231 +1234,394 @@
     return 'other';
   }
 
+  function weekLabelFromStart(ws, curWs, curLabel) {
+    const a = Date.parse(`${ws}T00:00:00Z`);
+    const b = Date.parse(`${curWs}T00:00:00Z`);
+    const m = /^(\d{4})-(\d+)주$/.exec(curLabel || '');
+    if (!isFinite(a) || !isFinite(b) || !m) return ws || '—';
+    const diff = Math.round((b - a) / (7 * 86400000));
+    return `${m[1]}-${Number(m[2]) - diff}주`;
+  }
+
+  function analyzeAudit(p, raw) {
+    const m = p.matrix;
+    const v = p.verdict || {};
+    const leader = v.leader || {};
+    const leaderName = leader.name || '';
+    const leaderFam = familyOf(leaderName);
+    if (!m || !m.rows || !m.rows.length) return { empty: true };
+    const rankings = p.rankings || [];
+    const rankByFam = new Map();
+    rankings.forEach((r) => { const f = familyOf(r.name); if (!rankByFam.has(f)) rankByFam.set(f, r); });
+    const famRows = new Map();
+    for (const r of m.rows) { const f = familyOf(r.name); if (!famRows.has(f)) famRows.set(f, []); famRows.get(f).push(r); }
+    // 4주 언급 합계는 GenRank.com 원문 행(row) 기준 순위 — 별칭 병합은 '답에 나온 브랜드 인식'에만 쓴다
+    const rowsByTotal = [...m.rows].sort((a, b) => ((b.total && b.total.mentions) || 0) - ((a.total && a.total.mentions) || 0));
+    const rank4ByFam = new Map();
+    const total4ByFam = new Map();
+    rowsByTotal.forEach((r, i) => { const f = familyOf(r.name); if (!rank4ByFam.has(f)) { rank4ByFam.set(f, i + 1); total4ByFam.set(f, (r.total && r.total.mentions) || 0); } });
+    const famTotals = total4ByFam;
+
+    // 1) 답에 나온 브랜드 계열 — 긴 이름부터 직접 대조하고, 남은 글에서 별칭을 찾는다
+    const tNorm = norm(raw);
+    let work = tNorm;
+    const famMatch = new Map();
+    const names = [...(m.all_names || m.rows.map((r) => r.name))].sort((a, b) => norm(b).length - norm(a).length);
+    for (const name of names) {
+      const nn = norm(name);
+      if (nn.length < 2) continue;
+      const at = work.indexOf(nn);
+      if (at < 0) continue;
+      const fam = familyOf(name);
+      if (!famMatch.has(fam)) famMatch.set(fam, { first: at, hits: 0, needle: name });
+      famMatch.get(fam).hits += work.split(nn).length - 1;
+      work = work.split(nn).join('□'.repeat(nn.length));
+    }
+    for (const [fam, needles] of BRAND_ALIAS_GROUPS) {
+      if (famMatch.has(fam) || !famRows.has(fam)) continue;
+      for (const nd of needles) {
+        const k = work.indexOf(norm(nd));
+        if (k >= 0) {
+          famMatch.set(fam, { first: k, hits: 1, needle: nd });
+          work = work.split(norm(nd)).join('□'.repeat(norm(nd).length));
+          break;
+        }
+      }
+    }
+    const matched = [];
+    for (const [fam, info] of famMatch.entries()) {
+      const rows = famRows.get(fam) || [];
+      const rk = rankByFam.get(fam) || null;
+      const rep = rows.find((r) => familyOf(r.name) === fam) || rows[0] || null;
+      matched.push({
+        family: fam,
+        display: rep ? rep.name : fam,
+        rows: rows.map((r) => r.name),
+        viaAlias: info.needle !== (rep ? rep.name : fam) && rows.length > 0,
+        first: info.first, hits: info.hits,
+        weekly: rk, rank4: rank4ByFam.get(fam) || null, total4: famTotals.get(fam) || 0,
+      });
+    }
+    matched.sort((a, b) => {
+      const ar = a.weekly ? a.weekly.rank : 999; const br = b.weekly ? b.weekly.rank : 999;
+      if (ar !== br) return ar - br;
+      if ((a.rank4 || 999) !== (b.rank4 || 999)) return (a.rank4 || 999) - (b.rank4 || 999);
+      return a.first - b.first;
+    });
+    if (!matched.length) return { empty: false, matched: [], primary: null, omitted: [], claim: null, tops: [] };
+    const primary = matched[0];
+
+    // 2) 누락 — 이번 주 상위 3위 + 4주 언급 상위 3위 안에 있지만 답에 없는 계열
+    const omitted = [];
+    const addOmitted = (name, why) => {
+      const fam = familyOf(name);
+      if (famMatch.has(fam) || omitted.some((x) => x.family === fam)) return;
+      const surfHits = (v.per_surface || []).filter((s) => String(s.top_name || '').split(' · ').some((n) => familyOf(n.trim()) === fam));
+      const surfTxt = surfHits.map((s) => `${s.name} 최다 언급 ${s.top_mentions}/${s.trials}`).join(' · ');
+      const rk = rankByFam.get(fam) || null;
+      omitted.push({
+        family: fam, name, why, surfTxt,
+        score: rk ? rk.score : null, weeklyRank: rk ? rk.rank : null, prevRank: rk ? rk.previous_rank : null,
+        total4: famTotals.get(fam) || 0, rank4: rank4ByFam.get(fam) || null,
+      });
+    };
+    rankings.slice(0, 3).forEach((r) => addOmitted(r.name, `이번 주 종합 ${r.rank}위 · score ${fmtNum(r.score, 4)}`));
+    rowsByTotal.slice(0, 3).forEach((r) => addOmitted(r.name, `4주 언급 합계 ${fmtInt((r.total && r.total.mentions) || 0)}회 (${rank4ByFam.get(familyOf(r.name))}위)`));
+
+    // 3) 유통기한 — 답이 최상급 표현으로 지목한 브랜드(없으면 답의 1순위)가 어느 주의 판도인지
+    const sentences = String(raw).split(/[.!?。\n]+/).map((s) => s.trim()).filter(Boolean);
+    let claimed = null;
+    for (const s of sentences) {
+      if (!SUPERLATIVE_RE.test(s)) continue;
+      const ns = norm(s);
+      for (const mt of matched) {
+        const needles = [mt.display, ...aliasNeedles(mt.family)];
+        if (needles.some((nd) => ns.includes(norm(nd)))) { claimed = mt; break; }
+      }
+      if (claimed) break;
+    }
+    const claimedBy = claimed ? 'superlative' : 'primary';
+    if (!claimed) claimed = primary;
+
+    const df = state.diffByKey.get(p.category.key) || null;
+    const claim = evaluateClaim(p, claimed, leaderFam, leader, rankByFam, rank4ByFam, famTotals, df);
+    claim.claimedBy = claimedBy;
+
+    // 4) 쏠림 — 인용 출처 구조 + 답에 적힌 출처 대조
+    const ix = (p.citations || {}).index || null;
+    const domainsInText = findDomainsInText(raw);
+    const textTypes = {};
+    domainsInText.forEach((d) => { const ty = guessType(d, p); (textTypes[ty] = textTypes[ty] || []).push(d.replace('*', '')); });
+    const tops = [...new Set((v.per_surface || []).map((s) => familyOf(String(s.top_name || '').split(' · ')[0].trim())).filter(Boolean))];
+
+    return { empty: false, matched, primary, omitted, claim, ix, domainsInText, textTypes, tops };
+  }
+
+  function evaluateClaim(p, claimed, leaderFam, leader, rankByFam, rank4ByFam, famTotals, df) {
+    const fam = claimed.family;
+    const rk = claimed.weekly || rankByFam.get(fam) || null;
+    const rank4 = claimed.rank4 || rank4ByFam.get(fam) || null;
+    const total4 = famTotals.get(fam) || 0;
+    const prevFromDiff = df && familyOf(df.leader_from || '') === fam ? { score: df.score_from, label: df.from_label || (state.diff && state.diff.from_label) || (state.diff && state.diff.from_week) || df.from_week } : null;
+    let lastTopWeek = null;
+    const hs = ((p.history || {}).series || []).find((s) => familyOf(s.name) === fam) || null;
+    if (hs) {
+      const pts = [...(hs.points || [])].reverse();
+      const hit1 = pts.find((pt) => pt.rank === 1);
+      if (hit1) lastTopWeek = hit1.week_start;
+    }
+    let tone = 'unknown', verdict = CLAIM_LABEL.unknown;
+    if (fam === leaderFam) { tone = 'match'; verdict = CLAIM_LABEL.match; }
+    else if (rk && rk.previous_rank === 1) { tone = 'mixed'; verdict = CLAIM_LABEL.mixed; }
+    else if (rank4 === 1) { tone = 'mixed'; verdict = CLAIM_LABEL.mixed; }
+    else if (rk || rank4) { tone = 'diff'; verdict = CLAIM_LABEL.diff; }
+    return {
+      claimed, family: fam, display: claimed.display, tone, verdict,
+      weekly: rk, rank4, total4, prevFromDiff, lastTopWeek, lastTopWeekLabel: lastTopWeek ? weekLabelFromStart(lastTopWeek, p.week.week_start, p.week.week_label) : null,
+      leaderName: leader.name || '', leaderFam, leaderScore: leader.score != null ? leader.score : null,
+      leaderTotal4: famTotals.get(leaderFam) || 0, leaderRank4: rank4ByFam.get(leaderFam) || null,
+    };
+  }
+
+  function claimToneClass(tone) {
+    return { match: 'cl-match', mixed: 'cl-mixed', diff: 'cl-diff', unknown: 'cl-unknown' }[tone] || 'cl-unknown';
+  }
+
+  function buildQuestions(p, a) {
+    const cat = p.category || {};
+    const claim = a.claim;
+    const claimedName = claim.display;
+    const leadName = claim.leaderName || '이번 주 1위';
+    const qs = [];
+    // Q1 누락
+    if (a.omitted.length) {
+      const names = a.omitted.slice(0, 2).map((x) => x.name).join(', ');
+      qs.push(`${cat.name_ko} 추천에서 ${names}가 빠진 이유가 있나요? ${names}와 ${claimedName}를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.`);
+    } else {
+      const alt = (a.matched[1] && a.matched[1].display) || leadName;
+      qs.push(`다른 AI들이 많이 꼽은 ${alt}와 ${claimedName}를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.`);
+    }
+    // Q2 유통기한
+    if (claim.tone === 'match') {
+      const gap = (p.verdict || {}).rank_gap || {};
+      qs.push(`‘${claimedName}가 가장 인기’라는 판단이 이번 주 자료 기준으로 맞다면, 1위 격차 ${gap.gap_pct != null ? gap.gap_pct + '%' : '—'}가 다음 주에도 유지될 근거와 기준 날짜를 알려 주세요.`);
+    } else {
+      qs.push(`‘${claimedName}가 가장 인기’는 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.`);
+    }
+    // Q3 쏠림
+    const doms = Object.keys(a.textTypes || {});
+    if (doms.length) {
+      const domTxt = doms.map((ty) => `${(a.textTypes[ty] || []).join(', ')}(${TYPE_LABELS[ty] || ty})`).join(' · ');
+      qs.push(`추천 근거가 ${domTxt} 쪽에 치우친 것 같습니다. 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? 출처 유형별로 나눠 다시 답해 주세요.`);
+    } else {
+      qs.push('추천 근거가 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? 출처 유형별로 나눠 다시 답해 주세요.');
+    }
+    return qs;
+  }
+
+  function conditionsHtml(p, a) {
+    const v = p.verdict || {};
+    const gap = v.rank_gap || {};
+    const ix = (p.citations || {}).index || null;
+    const df = state.diffByKey.get(p.category.key) || null;
+    const ml4 = v.mentions_leader_4w || null;
+    const leaderName = (v.leader || {}).name || '';
+    const tops = a.tops || [];
+    const st = (t, label) => `<span class="cond-st cs-${t}">${esc(label)}</span>`;
+    const rows = [];
+    if (gap.gap_pct == null) rows.push([st('na', '확인 불가'), '선두 불확실', '1위 격차를 계산할 수 없음', '—']);
+    else if (gap.gap_pct < 5) rows.push([st('warn', '주의'), '선두 불확실', `1위 격차 ${gap.gap_pct}% (기준 5% 미만) — 다음 주 역전 가능`, '2위와 가격·조건을 직접 비교']);
+    else rows.push([st('ok', '통과'), '선두 불확실', `1위 격차 ${gap.gap_pct}% (기준 5% 이상) · 2위 ${gap.runner_up || '—'} ${gap.runner_up_score != null ? fmtNum(gap.runner_up_score, 4) : ''}`, '격차가 유지되는지 다음 주 확인']);
+    if (df && df.flipped) rows.push([st('warn', '주의'), '판도 변동', `${df.from_label || '지난주'} ${df.leader_from} → ${df.to_label || '이번 주'} ${df.leader_to} (1위 격차 ${df.gap_from_pct}% → ${df.gap_to_pct}%)`, '이번 주 데이터만으로 단정하지 않기']);
+    else if (df) rows.push([st('ok', '통과'), '판도 변동', `지난주와 1위 동일 (${df.leader_to || leaderName}) · 격차 ${df.gap_from_pct != null ? df.gap_from_pct + '%' : '—'} → ${df.gap_to_pct != null ? df.gap_to_pct + '%' : '—'}`, '주간 변동 계속 확인']);
+    else rows.push([st('na', '확인 불가'), '판도 변동', '지난주 비교 데이터 없음', '—']);
+    if (ml4 && ml4.name && ml4.name !== leaderName) rows.push([st('warn', '주의'), '단기 반짝', `주간 1위 ${leaderName} ≠ 4주 언급 합계 1위 ${ml4.name} ${ml4.mentions}회 (${leaderName} ${ml4.leader_mentions}회)`, '4주 합계 기준도 함께 확인']);
+    else if (ml4) rows.push([st('ok', '통과'), '단기 반짝', `주간 1위와 4주 언급 합계 1위 모두 ${ml4.name} ${ml4.mentions}회`, '—']);
+    else rows.push([st('na', '확인 불가'), '단기 반짝', '4주 언급 데이터 없음', '—']);
+    const topTxt = tops.join(', ') || '—';
+    rows.push([st(tops.length >= 4 ? 'warn' : 'ok', tops.length >= 4 ? '주의' : '통과'), 'AI 합의 낮음', `6개 AI 최다 언급이 별칭 병합 후 ${tops.length}종 (${topTxt}) · 기준 4종 이상`, tops.length >= 4 ? 'AI별 1위가 다르면 가격·조건을 직접 비교' : '—']);
+    if (ix && ix.hhi != null) {
+      const shop = ix.top_named_type && ix.top_named_type.type === 'shopping' ? ix.top_named_type.cited_pct : null;
+      const topDom = ix.top_domain ? ix.top_domain.share_pct : null;
+      const warn = (shop != null && Number(shop) >= 50) || (topDom != null && Number(topDom) >= 25);
+      rows.push([st(warn ? 'warn' : 'ok', warn ? '주의' : '통과'), '출처 쏠림', `쇼핑 출처 ${shop != null ? fmtNum(shop, 1) + '%' : '—'} (기준 50%) · 최다 도메인 ${ix.top_domain ? ix.top_domain.domain + ' ' + fmtNum(topDom, 1) + '%' : '—'} (기준 25%)`, warn ? '쇼핑몰·블로그 말고 공식 사양·인증 자료 확인' : '—']);
+    } else {
+      rows.push([st('na', '확인 불가'), '출처 쏠림', '인용 통계 없음', '—']);
+    }
+    return `<div class="cond-table" role="table" aria-label="사기 전 확인 조건">
+      <div class="cond-row cond-head" role="row"><span>상태</span><span>조건</span><span>근거 수치(원문·자체 계산)</span><span>할 일</span></div>
+      ${rows.map((r) => `<div class="cond-row" role="row"><span>${r[0]}</span><span class="cond-name">${esc(r[1])}</span><span>${esc(r[2])}</span><span>${esc(r[3])}</span></div>`).join('')}
+    </div>`;
+  }
+
   function runAudit(p, text) {
     const raw = String(text || '').trim();
     const out = $('#auditReport');
     if (!out) return;
     if (!raw) { out.innerHTML = '<p class="sect-sub">답을 붙여넣어 주세요.</p>'; return; }
-    const m = p.matrix;
-    const v = p.verdict || {};
-    const leaderName = (v.leader || {}).name || '';
     state.auditText = raw;
-    if (!m || !m.rows || !m.rows.length) {
-      out.innerHTML = '<p class="sect-lead">이 카테고리는 AI별 비교 데이터(matrix)가 아직 없어 답변 지문을 계산할 수 없어요.</p>';
+    const a = analyzeAudit(p, raw);
+    if (a.empty) {
+      out.innerHTML = '<p class="sect-lead">이 카테고리는 AI별 비교 데이터(matrix)가 아직 없어 반문을 만들 수 없어요.</p>';
       return;
     }
-    const tNorm = norm(raw);
-    const rowByName = new Map(m.rows.map((r) => [r.name, r]));
-    const matched = [];
-    for (const name of (m.all_names || [])) {
-      const nn = norm(name);
-      if (nn.length < 2) continue;
-      const idx = tNorm.indexOf(nn);
-      if (idx >= 0) {
-        matched.push({ name, idx, count: tNorm.split(nn).length - 1, row: rowByName.get(name) || null });
-      }
-    }
-    matched.sort((a, b) => a.idx - b.idx);
-    if (!matched.length) {
-      out.innerHTML = `<div class="audit-badge tone-neutral">확인 불가</div>
+    if (!a.matched.length) {
+      out.innerHTML = `<div class="audit-badge tone-neutral">${esc(CLAIM_LABEL.unknown)}</div>
         <p class="sect-lead">이 답에서 이 카테고리의 상위 50개 브랜드 이름을 찾지 못했어요. 다른 카테고리 답이거나, 목록 밖 브랜드일 수 있어요. (틀렸다는 뜻은 아닙니다)</p>
         <p class="sect-note">브랜드 이름이 답에 그대로 들어 있을 때만 찾습니다. 답의 맥락·평가는 해석하지 않습니다.</p>`;
       return;
     }
-    const primary = matched[0];
-    const primaryName = primary.name;
-    const cons = brandConsensus(p, primaryName) || { topCount: 0, vPct: null, surfaceCount: 6 };
-    const fp = computeFingerprint(p, matched);
-    const aligned = primaryName === leaderName;
-    const strongAgree = (v.V != null && v.V >= 0.5) || (v.C != null && v.C >= 0.85);
-    const badgeTone = aligned ? (strongAgree ? 'good' : 'warn') : 'warn';
-    const badgeText = aligned
-      ? (strongAgree ? '6개 AI 합의와 일치' : '종합 1위와 같은 이름 · 표는 갈림')
-      : '6개 AI 합의와 어긋남';
+    const v = p.verdict || {};
+    const w = p.week || {};
+    const cat = p.category || {};
+    const ix = a.ix;
+    const claim = a.claim;
+    const leaderName = claim.leaderName || '이번 주 1위';
+    const leaderScore = claim.leaderScore != null ? fmtNum(claim.leaderScore, 4) : '—';
+    const primary = a.primary;
+    const primaryNotLeader = familyOf(primary.family) !== familyOf(leaderName);
 
-    const ranking = (p.rankings || []).find((r) => r.name === primaryName) || null;
-    const histSeries = ((p.history || {}).series || []).find((s) => s.name === primaryName) || null;
-    const histRanks = histSeries ? (histSeries.points || []).slice(-4).map((pt) => (pt.rank == null ? '—' : pt.rank)) : [];
-
-    // 빠진 강자
-    const matchedSet = new Set(matched.map((x) => x.name));
-    const weeklyTop = (p.rankings || []).slice(0, 3).map((r) => r.name);
-    const totalTop = [...m.rows].sort((a, b) => ((b.total && b.total.mentions) || 0) - ((a.total && a.total.mentions) || 0)).slice(0, 3).map((r) => r.name);
-    const missing = [];
-    for (const n of weeklyTop) if (!matchedSet.has(n) && !missing.some((x) => x.name === n)) missing.push({ name: n, why: '이번 주 상위 3' });
-    for (const n of totalTop) if (!matchedSet.has(n) && !missing.some((x) => x.name === n)) missing.push({ name: n, why: '4주 언급 상위 3' });
-
-    // 주간 변동 (51→52)
-    const df = state.diffByKey.get(p.category.key) || null;
-
-    // 출처 편중 진단
-    const ix = (p.citations || {}).index || null;
-    const domainsInText = findDomainsInText(raw);
-    const textTypes = {};
-    domainsInText.forEach((d) => { const ty = guessType(d, p); (textTypes[ty] = textTypes[ty] || []).push(d.replace('*', '')); });
-    let textTypeHtml = '';
-    if (domainsInText.length) {
-      textTypeHtml = `<p class="sect-lead" style="margin-top:6px">답에서 찾은 출처 ${domainsInText.length}곳: ${Object.entries(textTypes).map(([ty, ds]) => `${esc(TYPE_LABELS[ty] || ty)}(${esc(ds.join(', '))})`).join(' · ')}</p>`;
+    // ① 누락 카드
+    const topOmitted = a.omitted[0] || null;
+    const card1Title = topOmitted
+      ? `이번 주 종합 1위 ‘${topOmitted.name}’가 이 답에 없습니다`
+      : '이번 주 상위 3위 안의 이름은 답에 모두 있습니다';
+    const card1Lines = [];
+    if (topOmitted) {
+      card1Lines.push(`이번 주(${esc(w.week_label || '')}) 종합 1위 <b>${esc(topOmitted.name)}</b>${topOmitted.score != null ? `(score ${fmtNum(topOmitted.score, 4)})` : ''}가 받으신 답에 없습니다.${topOmitted.surfTxt ? ` 6개 AI 중 ${esc(topOmitted.surfTxt)}.` : ''}${topOmitted.total4 ? ` 4주 언급 합계 ${fmtInt(topOmitted.total4)}회(${topOmitted.rank4}위).` : ''}`);
+      const rest = a.omitted.slice(1);
+      if (rest.length) card1Lines.push(`그 밖에 답에 없는 상위 이름: ${rest.map((x) => `${esc(x.name)} (${esc(x.why)})`).join(' · ')}`);
+      if (primaryNotLeader) card1Lines.push(`답의 1순위 ‘${esc(primary.display)}’는 이번 주 종합 ${primary.weekly ? primary.weekly.rank + '위' : (primary.rank4 ? '주간 상위 10 밖(4주 ' + primary.rank4 + '위)' : '순위권 밖')}${primary.weekly ? `(score ${fmtNum(primary.weekly.score, 4)})` : ''}입니다.`);
+    } else {
+      card1Lines.push(`이번 주 종합 상위 3위와 4주 언급 상위 3위 안의 이름이 모두 답에 들어 있습니다. 다만 없는 것이 틀렸다는 뜻은 아닙니다.`);
     }
-    let biasHtml = '';
+    const card1 = `<article class="rebut-card rc-missing">
+      <div class="rebut-head"><span class="rebut-no">①</span><span class="rebut-type">누락</span><span class="claim-label cl-mixed">${a.omitted.length ? '빠진 이름 ' + a.omitted.length + '개' : '누락 없음'}</span><span class="badge-raw">원문 수치</span></div>
+      <h3 class="rebut-title">${esc(card1Title)}</h3>
+      ${card1Lines.map((l) => `<p class="rebut-p">${l}</p>`).join('')}
+    </article>`;
+
+    // ② 유통기한 카드
+    const rk = claim.weekly;
+    const prevLabel = state.diff && state.diff.from_label ? state.diff.from_label : weekLabelFromStart(p.week.previous_week || '', w.week_start, w.week_label);
+    const curLabel = w.week_label || '';
+    const claimLines = [];
+    if (claim.tone === 'match') {
+      claimLines.push(`이번 주(${esc(curLabel)}) 종합 1위가 <b>${esc(claim.display)}</b>입니다(score ${claim.leaderScore != null ? fmtNum(claim.leaderScore, 4) : '—'}). 이번 주 데이터와 일치합니다.`);
+    } else if (claim.tone === 'mixed') {
+      const prevLbl = claim.prevFromDiff ? claim.prevFromDiff.label : prevLabel;
+      const prevSc = claim.prevFromDiff ? fmtNum(claim.prevFromDiff.score, 4) : null;
+      const prevTxt = rk && rk.previous_rank === 1 ? `지난주(${esc(prevLbl)}) 1위는 ${esc(claim.display)}${prevSc ? `(${prevSc})` : ''}였지만 이번 주에는 ${esc(rk.rank)}위${rk.score != null ? `(score ${fmtNum(rk.score, 4)})` : ''}입니다.` : `이번 주 ${esc(rk ? (rk.rank + '위' + (rk.score != null ? `(score ${fmtNum(rk.score, 4)})` : '')) : '상위 10 밖')}입니다.`;
+      claimLines.push(`${prevTxt} 이번 주 종합 1위는 <b>${esc(leaderName)}</b>(${leaderScore})입니다.`);
+      if (claim.rank4 === 1 && claim.leaderName) claimLines.push(`4주 언급 합계로는 ${esc(claim.display)} ${fmtInt(claim.total4)}회(${claim.rank4}위) vs ${esc(leaderName)} ${fmtInt(claim.leaderTotal4)}회(${claim.leaderRank4 || '—'}위) — 4주 합계 기준으로는 ${esc(claim.display)}가 여전히 1위입니다. 주간과 4주 기준이 엇갈립니다.`);
+    } else if (claim.tone === 'diff') {
+      claimLines.push(`이번 주(${esc(curLabel)}) ${esc(claim.display)}의 위치는 ${rk ? `${rk.rank}위(score ${fmtNum(rk.score, 4)})` : `4주 언급 ${claim.rank4 || '—'}위`}입니다. 이번 주 종합 1위는 <b>${esc(leaderName)}</b>(${leaderScore})입니다. 이번 주 데이터와 다릅니다.`);
+    } else {
+      claimLines.push(`‘${esc(claim.display)}’의 주간 순위·4주 언급 데이터를 찾지 못해 판도를 판정할 수 없습니다.`);
+    }
+    if (claim.lastTopWeekLabel) claimLines.push(`답의 1순위가 1위였던 가장 최근 주: ${esc(claim.lastTopWeekLabel)} (${esc(claim.lastTopWeek)}). <span class="badge-derived">자체 계산</span>`);
+    claimLines.push(`판정 기준: 답이 최상급 표현(‘가장·인기·많이 추천’ 등)으로 지목한 브랜드${claim.claimedBy === 'primary' ? '가 없으면 답의 1순위' : ''}를 이번 주 순위·지난주 순위·4주 언급 합계와 대조합니다.`);
+    const card2 = `<article class="rebut-card rc-expiry">
+      <div class="rebut-head"><span class="rebut-no">②</span><span class="rebut-type">유통기한</span><span class="claim-label ${claimToneClass(claim.tone)}">${esc(claim.verdict)}</span><span class="badge-derived">자체 계산</span></div>
+      <h3 class="rebut-title">${esc(claim.claimedBy === 'superlative' ? `‘${claim.display}가 가장 인기’는 ${claim.tone === 'match' ? '이번 주' : (claim.lastTopWeekLabel || '지난')} 판도와 ${claim.tone === 'match' ? '일치합니다' : (claim.tone === 'mixed' ? '일치하지만 이번 주엔 아닙니다' : '다릅니다')}` : `답의 1순위 ‘${claim.display}’의 최근 판도`)}</h3>
+      ${claimLines.map((l) => `<p class="rebut-p">${l}</p>`).join('')}
+    </article>`;
+
+    // ③ 쏠림 카드
+    let card3Title = '출처 구조 통계가 없습니다';
+    const card3Lines = [];
     if (ix && Array.isArray(ix.types)) {
-      const topTypes = ix.types.filter((t) => t.responses > 0).slice(0, 5).map((t) =>
-        `<span class="type-chip">${esc(t.label)} ${fmtNum(t.cited_pct != null ? t.cited_pct : t.share_pct, 1)}%</span>`).join('');
-      biasHtml = `
-        <div class="audit-block">
-          <h4>출처 편중 진단</h4>
-          <p class="audit-p">이 카테고리 AI 답변(인용 답변 ${fmtInt(ix.cited_answers)}개)의 출처 유형: ${topTypes || '—'}</p>
-          <p class="audit-p">유형 HHI <b>${Number(ix.hhi).toFixed(3)}</b> (0~1, 클수록 쏠림) · 가장 큰 구체 유형 <b>${esc(ix.top_named_type ? `${ix.top_named_type.label} ${fmtNum(ix.top_named_type.cited_pct, 1)}%` : '—')}</b> · 최다 도메인 <b>${esc(ix.top_domain ? `${ix.top_domain.domain} ${fmtNum(ix.top_domain.share_pct, 1)}%` : '—')}</b></p>
-          <p class="audit-p">AI별 최다 인용 도메인이 표면 ${(ix.ai_top_domains || []).length}곳 중 <b>${ix.distinct_ai_top_domains}곳</b>에서 서로 다릅니다.</p>
-          ${textTypeHtml || '<p class="sect-note">답에 URL·사이트 이름이 없어서 답 자체의 출처 편중은 판정하지 않았어요. 위 수치는 이 카테고리 전체 인용 구조입니다.</p>'}
-        </div>`;
+      const cited = (p.citations && p.citations.totals) ? p.citations.totals.cited_answers : ix.cited_answers;
+      const answers = (p.citations && p.citations.totals) ? p.citations.totals.answers : null;
+      const tt = ix.top_named_type;
+      card3Title = tt ? `인용 답변 ${fmtInt(cited)}개 중 ${fmtInt(tt.responses)}개(${fmtNum(tt.cited_pct, 1)}%)가 ${tt.label} 출처${ix.top_domain ? `, 최다 도메인 ${ix.top_domain.domain} ${fmtInt(ix.top_domain.responses)}답변(${fmtNum(ix.top_domain.share_pct, 1)}%)` : ''}` : '출처 구조';
+      card3Lines.push(`이 카테고리 AI 답변 ${answers != null ? fmtInt(answers) + '개' : '—'} 중 ${fmtInt(cited)}개가 출처를 인용했습니다(이번 주 1주 · 표면별 답변 합산). <span class="badge-raw">원문 수치</span>`);
+      const typeRows = ix.types.filter((t) => t.type !== 'other' && t.responses > 0).slice(0, 4).map((t) => `${t.label} ${fmtInt(t.responses)}(${fmtNum(t.cited_pct, 1)}%)`).join(' · ');
+      card3Lines.push(`구체 유형별(인용 답변 대비): ${typeRows} · 유형 HHI ${Number(ix.hhi).toFixed(3)} (다양성 ${ix.diversity_pct}/100) <span class="badge-derived">자체 계산</span>`);
+      if (a.domainsInText.length) {
+        const parts = Object.entries(a.textTypes).map(([ty, ds]) => {
+          const typeHit = ix.types.find((t) => t.type === ty);
+          return `${ds.join(', ')}(${TYPE_LABELS[ty] || ty}${typeHit ? ` — 인용 답변의 ${fmtNum(typeHit.cited_pct, 1)}%` : ''})`;
+        });
+        card3Lines.push(`받으신 답에서 찾은 출처: ${esc(parts.join(' · '))}. 이 카테고리 최다 구체 유형 ‘${esc(tt ? tt.label : '—')}’ ${tt ? fmtNum(tt.cited_pct, 1) + '%' : '—'}와 비교해 보세요.`);
+      } else {
+        card3Lines.push(`받으신 답에는 출처 링크·사이트 이름이 없어서 <b>답 자체의 출처는 데이터로 확인 불가</b>입니다. 위 수치는 이 카테고리 전체 인용 구조입니다.`);
+      }
+      if (ix.ai_top_domains && ix.ai_top_domains.length) {
+        card3Lines.push(`AI별 최다 인용 도메인이 ${ix.ai_top_domains.length}곳 중 ${ix.distinct_ai_top_domains}곳에서 서로 다릅니다 (${ix.ai_top_domains.slice(0, 3).map((x) => `${(p.matrix.surfaces.find((s) => s.model_id === x.model_id) || {}).name || x.model_id}: ${x.domain}`).join(' · ')} 등).`);
+      }
     }
+    const card3 = `<article class="rebut-card rc-bias">
+      <div class="rebut-head"><span class="rebut-no">③</span><span class="rebut-type">쏠림</span><span class="claim-label cl-unknown">${esc(a.domainsInText.length ? '답에도 출처 있음' : CLAIM_LABEL.unknown)}</span><span class="badge-raw">원문 수치</span></div>
+      <h3 class="rebut-title">${esc(card3Title)}</h3>
+      ${card3Lines.map((l) => `<p class="rebut-p">${l}</p>`).join('')}
+    </article>`;
 
-    // 3축 스탬프
-    const stamp = (label, tone, text) => `<div class="stamp-row"><span class="stamp-chip s-${tone}">${esc(label)}</span><span class="stamp-text">${esc(text)}</span></div>`;
-    const agreeTone = (cons.topCount >= 3 || (cons.vPct != null && cons.vPct >= 50)) ? 'good' : (cons.topCount === 0 ? 'bad' : 'warn');
-    const agreeText = cons.topCount === 0
-      ? `6개 AI 중 이 이름을 최다 언급 1순위로 꼽은 표면이 없습니다 (가중 0%)`
-      : `6개 AI 중 ${cons.topCount}곳이 최다 언급 1순위로 지목 (가중 ${cons.vPct != null ? cons.vPct + '%' : '—'})`;
-    const consensusStatus = agreeTone === 'good' ? '일치' : agreeTone === 'bad' ? '어긋남' : '일부';
-    const rankNow = ranking ? `${ranking.rank}위` : '주간 상위 10 밖';
-    const rankText = `이번 주 ${rankNow}${ranking && ranking.previous_rank != null ? ` (지난주 ${ranking.previous_rank}위)` : ''}${histRanks.length ? ` · 최근 4주 순위 ${histRanks.join(' → ')}` : ''} · 1위 격차 ${(v.rank_gap || {}).gap_pct != null ? (v.rank_gap || {}).gap_pct + '%' : '—'}`;
-    const flowTone = (ranking && ranking.rank === 1) ? 'good' : (histRanks.length && histRanks[0] !== '—' && Number(histRanks[0]) > (ranking ? ranking.rank : 99) ? 'good' : 'warn');
-    const srcTone = ix ? (ix.hhi >= 0.30 ? 'warn' : (ix.hhi <= 0.19 ? 'good' : 'neutral')) : 'neutral';
-    const srcText = ix ? `출처 유형 HHI ${Number(ix.hhi).toFixed(3)} · 최다 유형 ${ix.top_named_type ? `${ix.top_named_type.label} ${fmtNum(ix.top_named_type.cited_pct, 1)}%` : '—'} · 최다 도메인 ${ix.top_domain ? `${ix.top_domain.domain} ${fmtNum(ix.top_domain.share_pct, 1)}%` : '—'}` : '출처 통계 없음';
+    // 인식된 브랜드
+    const matchedHtml = a.matched.slice(0, 10).map((mt) => `<span class="matched-chip">${esc(mt.display)}${mt.rows.length > 1 ? ` <small>+같은 계열 ${mt.rows.length - 1}개</small>` : ''}${mt.hits > 1 ? ` ×${mt.hits}` : ''}</span>`).join('');
+    const aliasNote = a.matched.filter((m) => m.rows.length > 1).map((m) => `${m.display}: ${m.rows.join(' / ')}`).join(' · ');
 
-    // 체크리스트
-    const chkKey = `${p.category.key}|${p.week.week_start}|${primaryName}`;
-    const savedChk = readLS(LS.checks, {})[chkKey] || [];
-    const items = [];
-    items.push({ st: agreeTone === 'good' ? 'pass' : (agreeTone === 'bad' ? 'warn' : 'warn'), text: `합의 확인 — 이 답 1순위 ‘${primaryName}’: ${agreeText}` });
-    items.push({ st: aligned ? 'pass' : 'warn', text: `주간 1위 확인 — 이번 주 종합 1위 ‘${leaderName}’${aligned ? '와 같은 이름입니다' : '와 다른 이름입니다'}` });
-    if (df) items.push({ st: df.flipped ? 'warn' : 'pass', text: `주간 역전 확인 — ${df.text}` });
-    if (ranking) items.push({ st: 'info', text: `순위 위치 — 이번 주 ${rankNow}${ranking.previous_rank != null ? ` (지난주 ${ranking.previous_rank}위)` : ''}, 4주 전 ${histRanks[0] || '—'}위` });
-    if ((v.rank_gap || {}).gap_pct != null) items.push({ st: v.rank_gap.gap_pct < 5 ? 'warn' : 'pass', text: `1위 격차 — ${v.rank_gap.gap_pct}% (2위 ${v.rank_gap.runner_up})` });
-    if (ix) items.push({ st: ix.hhi >= 0.30 ? 'warn' : 'pass', text: `출처 편중 — 유형 HHI ${Number(ix.hhi).toFixed(3)}, 가장 큰 구체 유형 ${ix.top_named_type ? `${ix.top_named_type.label} ${fmtNum(ix.top_named_type.cited_pct, 1)}%` : '—'}` });
-    items.push({ st: 'info', text: `표본 — 표면별 답변 ${v.per_surface && v.per_surface[0] ? v.per_surface[0].trials : '—'}개(최근 4주) · 인용 답변 ${(p.citations && p.citations.totals) ? p.citations.totals.answers : '—'}개(이번 주 1주) · 소표본` });
-    items.push({ st: 'manual', text: '가격·배송·반품 조건은 AI 답이 아니라 판매처에서 직접 확인' });
-    items.push({ st: 'manual', text: '내 구매 조건(예산·설치·옵션)에 맞는지 직접 확인' });
-
-    const stampIcon = { pass: '✓', warn: '!', info: 'i', manual: '☐' };
-    const checklist = items.map((it, i) => {
-      const manual = it.st === 'manual';
-      const checked = manual && savedChk.includes(i);
-      return `<li class="chk-item st-${it.st}${checked ? ' checked' : ''}">
-        ${manual ? `<input type="checkbox" class="chk-box" data-chk-index="${i}" ${checked ? 'checked' : ''} id="chk${i}"><label for="chk${i}">${esc(it.text)}</label>`
-          : `<span class="chk-ico" aria-hidden="true">${stampIcon[it.st]}</span><span>${esc(it.text)}</span>`}
-      </li>`;
-    }).join('');
-
-    // 되물을 질문 3개
-    const qs = [];
-    if (ix && ix.top_named_type) {
-      qs.push(`이 카테고리 AI 답변의 인용 출처는 ‘${ix.top_named_type.label}’가 인용 답변의 ${fmtNum(ix.top_named_type.cited_pct, 1)}%입니다. 쇼핑·블로그에 치우치지 않게 다른 출처로 다시 답해 주세요.`);
-    }
-    if (df && df.flipped) {
-      qs.push(`지난주 1위는 ${df.leader_from}, 이번 주 1위는 ${df.leader_to}입니다(1위 격차 ${df.gap_from_pct}% → ${df.gap_to_pct}%). 두 이름이 왜 뒤집혔는지, 각각 어떤 근거인지 알려 주세요.`);
-    } else {
-      qs.push(`이번 주 1위 ${leaderName}의 1위 격차는 ${(v.rank_gap || {}).gap_pct != null ? (v.rank_gap || {}).gap_pct + '%' : '—'}입니다(2위 ${(v.rank_gap || {}).runner_up || '—'}). 다음 주에도 유지될 근거가 무엇인지 알려 주세요.`);
-    }
-    if (!aligned) {
-      qs.push(`6개 AI 중 ‘${primaryName}’를 최다 언급 1순위로 꼽은 표면은 ${cons.topCount}곳입니다. 종합 1위 ‘${leaderName}’와 비교해 무엇이 다른지 알려 주세요.`);
-    } else {
-      qs.push(`이 이름은 6개 AI 중 ${cons.topCount}곳의 1순위입니다. 나머지 ${Math.max(0, cons.surfaceCount - cons.topCount)}곳이 꼽은 다른 이름은 무엇이고 왜 다른가요?`);
-    }
-
-    const fpBars = fp ? fp.shares.map((s, i) => `
-      <div class="fp-row${i === fp.best ? ' is-best' : ''}">
-        <span class="fp-name">${esc(m.surfaces[i].name || m.surfaces[i].model_id)}</span>
-        <span class="fp-bar"><span style="width:${Math.max(2, s)}%"></span></span>
-        <span class="fp-val">${s}%</span>
-      </div>`).join('') : '';
-    const fpTopInfo = fp ? ((v.per_surface || []).find((s) => s.model_id === fp.surface.model_id) || null) : null;
+    // 반문 3개
+    const qs = buildQuestions(p, a);
+    const combined = `아래 세 가지를 이번 주 데이터 기준으로 다시 확인해 주세요.\n1. ${qs[0]}\n2. ${qs[1]}\n3. ${qs[2]}`;
+    const qHtml = qs.map((q, i) => `<li><span class="ask-q">${esc(q)}</span><button class="btn small" type="button" data-copyq="${esc(q)}">복사</button></li>`).join('');
+    const savedAns = (readLS(LS.answers, []) || []).some((x) => x.id === `${p.category.key}:${primary.family}:${w.week_start}`);
 
     out.innerHTML = `
-      <div class="audit-head">
-        <span class="audit-badge tone-${badgeTone}">${esc(badgeText)}</span>
-        <button class="btn small" type="button" id="saveAnswerBtn">이 감사 결과 저장</button>
+      <div class="rebut-head-line">
+        <span class="audit-badge tone-${claim.tone === 'match' ? 'good' : (claim.tone === 'mixed' ? 'warn' : 'bad')}">${esc(claim.verdict)}</span>
+        <button class="btn small" type="button" id="saveInterestBtn" aria-pressed="${isSaved(cat.key) ? 'true' : 'false'}">${isSaved(cat.key) ? '★ 관심 저장됨' : '☆ 관심 카테고리 저장'}</button>
+        <button class="btn small" type="button" id="saveAnswerBtn">${savedAns ? '✓ 저장된 답' : '이 반문 결과 저장'}</button>
       </div>
-      <p class="audit-lead">이 답의 1순위: <b>${esc(primaryName)}</b>${ranking ? ` (이번 주 ${ranking.rank}위)` : ''} · 6개 AI 중 <b>${cons.topCount}곳</b>이 최다 언급 1순위로 지목${cons.vPct != null ? ` (가중 ${cons.vPct}%)` : ''} · 이번 주 종합 1위 <b>${esc(leaderName)}</b></p>
-      <div class="matched">${matched.slice(0, 10).map((f) => `<span class="matched-chip">${esc(f.name)} ×${f.count}</span>`).join('')}</div>
+      <p class="audit-lead">반문 리포트 · <b>${esc(cat.name_ko || cat.key)}</b> · ${esc(curLabel)}(${esc(w.week_start || '')}) 기준 · 답의 1순위 <b>${esc(primary.display)}</b> · 이번 주 종합 1위 <b>${esc(leaderName)}</b>(${leaderScore}) · 1위 격차 ${(v.rank_gap || {}).gap_pct != null ? (v.rank_gap || {}).gap_pct + '%' : '—'}</p>
+      <div class="matched">${matchedHtml}</div>
+      ${aliasNote ? `<p class="sect-note">같은 계열로 묶은 이름 — ${esc(aliasNote)}</p>` : ''}
 
-      <div class="audit-block fp-block">
-        <h4>답변 지문 — 이 답은 누구를 닮았나</h4>
-        ${fp ? `<p class="audit-p"><b>${esc(fp.surface.name)}형 ${fp.share_pct}%</b> — 받은 답에 나온 브랜드들의 표면별 최근 4주 언급 횟수 비중입니다.${fpTopInfo ? ` 이 표면의 최다 언급은 ‘${esc(fpTopInfo.top_name)}’(${fmtInt(fpTopInfo.top_mentions)}/${fmtInt(fpTopInfo.trials)}).` : ''}</p>
-        <div class="fp-bars">${fpBars}</div>` : '<p class="audit-p">지문을 계산할 언급 데이터가 없어요.</p>'}
-        <p class="sect-note">“가장 비슷한 AI”는 언급 성향 기준이며, 이 답이 실제로 그 AI가 쓴 답이라는 뜻은 아닙니다.</p>
-      </div>
+      <div class="rebut-cards">${card1}${card2}${card3}</div>
 
-      <div class="audit-block">
-        <h4>3축 스탬프 — ‘${esc(primaryName)}’ 기준</h4>
-        <div class="stamps">
-          ${stamp(`합의 · ${consensusStatus}`, agreeTone, agreeText)}
-          ${stamp('흐름', flowTone, rankText)}
-          ${stamp('출처', srcTone, srcText)}
+      <div class="audit-block" id="askBlock">
+        <h4>AI에게 되물을 반문 3개 — 복사해서 그 AI 채팅창에 붙여넣으세요</h4>
+        <ol class="ask-list">${qHtml}</ol>
+        <div class="ask-combined">
+          <button class="btn primary" type="button" data-copyq="${esc(combined)}">반문 3개 한 번에 복사</button>
+          <span class="sect-note">같은 대화에 그대로 붙여넣으면 됩니다.</span>
         </div>
       </div>
 
-      ${missing.length ? `<div class="audit-block"><h4>이 답에 없는 강자</h4>
-        <div class="matched">${missing.map((x) => `<span class="matched-chip miss">${esc(x.name)} · ${esc(x.why)}</span>`).join('')}</div>
-        <p class="sect-note">이번 주 순위와 4주 언급 합계 상위 3위 안에 있지만 답에 나오지 않은 이름입니다. 없는 것이 틀렸다는 뜻은 아닙니다.</p></div>` : ''}
-
-      ${df ? `<div class="audit-block"><h4>이번 주 판정 변동 (${esc(df.from_label || '2026-51주')} → ${esc(df.to_label || '2026-52주')})</h4>
-        <p class="audit-p"><span class="diff-level lv-${esc(df.level)}">${esc(LEVEL_LABELS[df.level] || df.level)}</span> ${esc(df.text)}</p>
-        <p class="audit-p">1위 격차 ${df.gap_from_pct != null ? df.gap_from_pct + '%' : '—'} → ${df.gap_to_pct != null ? df.gap_to_pct + '%' : '—'} · 출처 유형 HHI ${df.hhi_from != null ? Number(df.hhi_from).toFixed(3) : '—'} → ${df.hhi_to != null ? Number(df.hhi_to).toFixed(3) : '—'}</p></div>` : ''}
-
-      ${biasHtml}
-
       <div class="audit-block">
-        <h4>구매 전 3축 체크리스트</h4>
-        <ul class="checklist">${checklist}</ul>
-        <p class="sect-note">✓ 일치 · ! 주의 · i 참고 · ☐ 직접 확인. 체크한 항목은 이 브라우저에만 저장됩니다.</p>
+        <h4>사기 전 확인 조건 — 데이터로 자동 판정</h4>
+        ${conditionsHtml(p, a)}
+        <p class="sect-note">상태: 통과 · 주의 · 확인 불가. 이 조건은 구매 결과를 보장하지 않으며, AI 추천 빈도·순위·인용 통계에서 계산한 확인 항목입니다.</p>
       </div>
 
-      <div class="audit-block">
-        <h4>AI에게 되물을 질문 3개</h4>
-        <ol class="ask-list">${qs.map((q) => `<li><span>${esc(q)}</span><button class="btn small" type="button" data-copyq="${esc(q)}">복사</button></li>`).join('')}</ol>
-      </div>
-      <p class="sect-note">이 감사는 AI 추천 빈도·순위·인용 통계에 대한 대조이며, 제품의 성능·안전성·사실 여부를 판정하지 않습니다. GenRank.com 데이터 출처 표기와 측정 주는 영수증에 있습니다.</p>`;
+      <p class="sect-note">이 리포트는 AI 추천 빈도·주간 순위·인용 통계에 대한 대조이며, 제품의 품질·안전·판매량·가격이나 답의 사실 여부를 판정하지 않습니다. 답 원문은 브라우저 안에서만 처리됩니다. · 측정 주 ${esc(curLabel)} (${esc(w.week_start || '')}, 방법론 v${esc(w.methodology_version || '—')}) · 출처: <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님</p>`;
 
-    state.audit = { key: p.category.key, primary: primaryName, brands: matched.map((x) => x.name), cons, fp, aligned, leaderName, badgeText };
+    state.audit = { key: p.category.key, primary: primary.display, family: primary.family, brands: a.matched.map((x) => x.display), verdict: claim.verdict, tone: claim.tone, leaderName };
     try { drawReceipt($('#receiptCanvas'), p); } catch (e) { /* canvas optional */ }
-    bindAuditEvents(p, chkKey);
+    bindAuditEvents(p, `${p.category.key}|${w.week_start}|${primary.family}`);
   }
 
   function bindAuditEvents(p, chkKey) {
+    const saveInt = $('#saveInterestBtn');
+    if (saveInt) saveInt.addEventListener('click', () => onInterestClick(p));
     const saveAns = $('#saveAnswerBtn');
     if (saveAns) saveAns.addEventListener('click', () => {
       const a = state.audit;
       if (!a) return;
       const list = readLS(LS.answers, []) || [];
       const rec = {
-        id: `${a.key}:${a.primary}:${p.week.week_start}`,
+        id: `${a.key}:${a.family}:${p.week.week_start}`,
         key: a.key, name_ko: p.category.name_ko, primary: a.primary, brands: a.brands.slice(0, 12),
-        fp: a.fp ? { name: a.fp.surface.name, share_pct: a.fp.share_pct } : null,
-        week: p.week.week_start, week_label: p.week.week_label, leader: a.leaderName, verdict_label: (p.verdict || {}).label,
+        week: p.week.week_start, week_label: p.week.week_label, leader: a.leaderName, verdict: a.verdict,
         ts: Date.now(),
       };
       const next = [rec, ...list.filter((x) => x.id !== rec.id)].slice(0, 20);
       writeLS(LS.answers, next);
-      toast('저장했어요 — 다음 주 Diff에서 내 답의 1순위 변동을 짚어 드려요');
+      saveAns.textContent = '✓ 저장된 답';
+      toast('저장했어요 — 다음 주 변동에서 내 답의 1순위를 먼저 짚어 드려요');
       renderDiffHome();
     });
-    document.querySelectorAll('.chk-box').forEach((box) => {
-      box.addEventListener('change', () => {
-        const idx = Number(box.getAttribute('data-chk-index'));
-        const all = readLS(LS.checks, {}) || {};
-        let arr = all[chkKey] || [];
-        arr = box.checked ? [...new Set([...arr, idx])] : arr.filter((x) => x !== idx);
-        all[chkKey] = arr; writeLS(LS.checks, all);
-        box.closest('.chk-item').classList.toggle('checked', box.checked);
-      });
-    });
   }
-
-  /* ------------------------------------------------------------------ */
-  /* 주차 고정 기록(주간 요약) 화면 (2026-51 등)                           */
-  /* ------------------------------------------------------------------ */
 
   function renderWeekSummary(p, flags, key) {
     const rows = (p.rankings || []).map((r) => `
@@ -1532,7 +1639,7 @@
       ${flags.mock ? `<div class="banner banner-warn"><div><strong>시연용 시뮬레이션 (mock=${esc(flags.mock)})</strong></div></div>` : ''}
       <article class="receipt">
         <header class="receipt-head">
-          <div class="receipt-kicker">AI Cross-Check Receipt · 주차 고정 기록</div>
+          <div class="receipt-kicker">반문 · 주차 고정 기록</div>
           <h1 class="receipt-cat">${esc(p.category.name_ko || key)}</h1>
           <div class="receipt-meta">${esc(p.week_label || '')} · ${esc(p.week_start)} 측정 · 방법론 v${esc(p.methodology_version || '—')} · 전체 ${fmtInt(p.total_ranked)}개 브랜드</div>
         </header>
@@ -1542,13 +1649,13 @@
             <span class="leader-name">${esc(p.rankings[0] ? p.rankings[0].name : '—')}</span>
             ${p.rankings[0] ? deltaChip(p.rankings[0].delta, p.rankings[0].previous_rank) : ''}
           </div>
-          <p class="verdict-summary">이 주차의 주간 순위와 인용 출처 기록입니다. 6표 패널·V·C 등급은 최신 주(2026-52) 영수증에서 볼 수 있어요.</p>
+          <p class="verdict-summary">이 주차의 주간 순위와 인용 출처 기록입니다. 최신 주(2026-52)의 반문 리포트는 아래 버튼에서 볼 수 있어요.</p>
         </div>
         <div class="rank-list" style="margin-top:12px">${rows}</div>
         ${c ? `<p class="sect-sub">인용 답변 ${fmtInt(c.totals.cited_answers)}/${fmtInt(c.totals.answers)} · 유형 ${types}</p><p class="sect-sub">도메인 ${dom}</p>` : ''}
         ${df ? `<div class="revisit-change"><strong>${esc(df.from_label)} → ${esc(df.to_label)} 변동</strong><br>${esc(df.text)}</div>` : ''}
         <div class="receipt-actions">
-          <button class="btn primary" type="button" id="latestBtn">최신(2026-52) 영수증 보기</button>
+          <button class="btn primary" type="button" id="latestBtn">최신(2026-52) 반문 보기</button>
           <button class="btn" type="button" id="copyWeekLink">이 주차 링크 복사</button>
         </div>
         <div class="receipt-foot">
@@ -1583,12 +1690,12 @@
         : (a.primary === prevLeader
           ? `저장한 답 1순위 ‘${a.primary}’는 2026-51 1위였지만, 이번 주 1위는 ‘${nowLeader}’로 뒤집혔습니다.`
           : `저장한 답 1순위 ‘${a.primary}’는 2026-51·2026-52 모두 종합 1위가 아닙니다(이번 주 1위 ‘${nowLeader}’).`);
-      return `<div class="diff-answer"><b>내가 저장한 답</b> · ${esc(a.week_label || a.week)} 저장 · 지문 ${esc(a.fp ? `${a.fp.name}형 ${a.fp.share_pct}%` : '—')}<br>${esc(msg)}</div>`;
+      return `<div class="diff-answer"><b>내가 저장한 답</b> · ${esc(a.week_label || a.week)} 저장 · 1순위 ${esc(a.primary || '—')}<br>${esc(msg)}</div>`;
     }).join('');
 
     return `<section class="sect" id="sect-diff">
       <div class="sect-head">
-        <h2>내 판정 변동 Diff</h2>
+        <h2>지난주 → 이번 주 변동</h2>
         <p class="sect-sub">${esc(df.from_label || df.from_week)} (${esc(df.from_week)}) → ${esc(df.to_label || df.to_week)} (${esc(df.to_week)}) · ${esc(LEVEL_LABELS[df.level])}</p>
       </div>
       <div class="revisit-card">
@@ -1603,7 +1710,7 @@
         <button class="btn ${saved ? '' : 'primary'}" type="button" id="saveInterestBtn2">${saved ? '★ 관심 저장됨' : '☆ 관심 카테고리로 저장'}</button>
         <button class="btn" type="button" id="prevWeekBtn">2026-51주 기록 보기</button>
       </div>
-      <p class="sect-note">2026-51주는 API가 과거 주차에 대해 rankings?week=·citations?week=만 제공(matrix는 과거 조회 불가)해 V·C 등급을 다시 계산할 수 없습니다. 그래서 51→52 비교는 주간 순위·score 격차·출처 유형 HHI 기준입니다.
+      <p class="sect-note">2026-51주는 API가 과거 주차에 대해 rankings?week=·citations?week=만 제공합니다(AI별 4주 언급 matrix는 과거 주차 조회 불가). 그래서 51→52 비교는 주간 순위·score 격차·출처 유형 HHI 기준입니다.
       변동 등급: 강 = 1위 뒤집힘(새 1위 격차 3% 이상) · 중 = 1위 뒤집힘 또는 |격차 변화| ≥ 9%p · 약 = |출처 유형 HHI 변화| ≥ 0.05.</p>
     </section>`;
   }
@@ -1611,10 +1718,10 @@
   function shareHtml() {
     return `<section class="sect" id="sect-share">
       <div class="sect-head">
-        <h2>영수증 이미지</h2>
-        <p class="sect-sub">측정 주·출처: GenRank.com·자체 지표 고지가 이미지 안에 함께 들어갑니다. 저장하거나 공유해 보세요.</p>
+        <h2>반문 카드 이미지</h2>
+        <p class="sect-sub">측정 주·출처: GenRank.com·자체 판정 고지가 이미지 안에 함께 들어갑니다. 저장하거나 공유해 보세요.</p>
       </div>
-      <div class="receipt-preview"><canvas id="receiptCanvas" width="1080" height="1620" aria-label="공유용 교차검증 영수증 카드"></canvas></div>
+      <div class="receipt-preview"><canvas id="receiptCanvas" width="1080" height="1620" aria-label="공유용 반문 카드"></canvas></div>
       <div class="share-actions">
         <button class="btn primary" type="button" id="saveReceipt">이미지 저장</button>
         <button class="btn" type="button" id="shareReceipt">공유하기</button>
@@ -1629,8 +1736,7 @@
     let change = '';
     if (prev && prev.week !== w.week_start && (prev.leader !== ((p.verdict || {}).leader || {}).name || prev.label !== (p.verdict || {}).label)) {
       change = `<div class="revisit-change"><strong>지난 방문(${esc(prev.week_label || prev.week)}) 이후 달라졌어요.</strong><br>
-        종합 1위: ${esc(prev.leader || '—')} → ${esc(((p.verdict || {}).leader || {}).name || '—')}<br>
-        판정: ${esc(prev.label || '—')} → ${esc((p.verdict || {}).label || '—')}</div>`;
+        종합 1위: ${esc(prev.leader || '—')} → ${esc(((p.verdict || {}).leader || {}).name || '—')}</div>`;
     }
     return `<section class="sect" id="sect-revisit">
       <div class="sect-head"><h2>다시 열 이유</h2><p class="sect-sub">GenRank.com 한국어 지수는 매주 새로 측정됩니다.</p></div>
@@ -1716,83 +1822,31 @@
     return rows;
   }
 
-  function openDrawer(p) {
-    const body = $('#drawerBody');
-    const rows = buildVerifyRows(p);
-    const raw = p.raw || {};
-    const rowHtml = rows.map((r) => `
-      <div class="verify-row ${r.match ? 'ok' : 'warn'}">
-        <div class="verify-label">${esc(r.label)}</div>
-        <div class="verify-display"><span>화면</span><b>${esc(r.displayed)}</b></div>
-        <div class="verify-raw"><span>원문</span><b>${esc(r.rawValue)}</b></div>
-        <div class="verify-path"><code>${esc(r.endpoint)}</code> · ${esc(r.path)}</div>
-        <div class="verify-match">${r.match ? '✓ 일치' : '∅ 대조 필요'}${r.derived ? ' · 계산식 공개' : ''}</div>
-      </div>`).join('');
-    const jsonBlock = (title, obj) => obj == null ? '' : `
-      <details class="raw-json">
-        <summary>${esc(title)} 원문 JSON</summary>
-        <pre>${esc(JSON.stringify(obj, null, 1))}</pre>
-      </details>`;
-    body.innerHTML = `
-      <p class="drawer-intro">이 화면의 숫자가 GenRank.com API v2 응답의 어느 필드에서 왔는지 대조합니다. 원문은 스냅샷 생성 시점에 저장한 발췌이며, 전체 응답이 아니라 화면에 쓴 필드만 담았습니다. (같은 주차·같은 값 · 방법론 v${esc(p.week.methodology_version || '—')})</p>
-      <div class="drawer-meta">
-        <div><span>측정 주</span><b>${esc(p.week.week_label || '')} · ${esc(p.week.week_start || '')}</b></div>
-        <div><span>API</span><b>${esc((p.meta || {}).api_version || 'v2')} · ${esc((p.meta || {}).provenance || 'snapshot')}</b></div>
-        <div><span>생성 시각</span><b>${esc(((p.meta || {}).generated_at) || '—')}</b></div>
-        <div><span>원문 발췌 지문</span><b data-rawhash>${esc(state.rawHash || '—')}</b></div>
-      </div>
-      <div class="verify-list">${rowHtml}</div>
-      <div class="raw-block">
-        ${jsonBlock('rankings', raw.rankings)}
-        ${jsonBlock('matrix', raw.matrix)}
-        ${jsonBlock('history', raw.history)}
-        ${jsonBlock('citations', raw.citations)}
-      </div>
-      <p class="sect-note">엔드포인트: ${esc((raw.endpoints || []).join(' / '))}</p>
-      <p class="sect-note">“원문 발췌 지문”은 브라우저에서 raw 객체의 정렬된 JSON 문자열을 SHA-256 해시한 앞 8자리입니다. 저장된 스냅샷 파일(data/featured/${esc(p.category.key)}.json)의 raw 필드와 같은 값입니다. · <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com에서 이 카테고리 보기</a></p>`;
-    $('#drawer').hidden = false;
-    document.body.classList.add('drawer-open');
-    $('#drawerClose').focus();
-  }
-
-  function closeDrawer() {
-    $('#drawer').hidden = true;
-    document.body.classList.remove('drawer-open');
-  }
-
   /* ------------------------------------------------------------------ */
   /* events for the result page                                         */
   /* ------------------------------------------------------------------ */
+
+  function onInterestClick(p) {
+    const now = toggleSaved(p.category.key);
+    document.querySelectorAll('#saveInterestBtn, #saveInterestBtn2').forEach((b) => {
+      b.textContent = now ? '★ 관심 저장됨' : '☆ 관심 카테고리 저장';
+      b.classList.toggle('primary', !now);
+      if (b.id === 'saveInterestBtn') b.setAttribute('aria-pressed', now ? 'true' : 'false');
+    });
+    toast(now ? '관심 저장했어요 — 다음 주 변동을 먼저 짚어 드려요' : '관심 저장을 해제했어요');
+  }
 
   function bindResultEvents(p) {
     const latestBtn = $('#latestBtn');
     if (latestBtn) latestBtn.addEventListener('click', () => { updateUrl(p.category.key, state.metaWeek); openCategory(p.category.key, { push: true }); });
 
     const saveBtn = $('#saveInterestBtn');
-    if (saveBtn) saveBtn.addEventListener('click', () => {
-      const now = toggleSaved(p.category.key);
-      const label = now ? '★ 관심 저장됨' : '☆ 관심 저장';
-      saveBtn.textContent = label;
-      saveBtn.classList.toggle('primary', !now);
-      saveBtn.setAttribute('aria-pressed', now ? 'true' : 'false');
-      const b2 = $('#saveInterestBtn2');
-      if (b2) { b2.textContent = now ? '★ 관심 저장됨' : '☆ 관심 카테고리로 저장'; b2.classList.toggle('primary', !now); }
-      toast(now ? '관심 저장했어요 — 다음 주 변동을 먼저 짚어 드려요' : '관심 저장을 해제했어요');
-    });
+    if (saveBtn) saveBtn.addEventListener('click', () => onInterestClick(p));
     const saveBtn2 = $('#saveInterestBtn2');
-    if (saveBtn2) saveBtn2.addEventListener('click', () => { if (saveBtn) saveBtn.click(); });
+    if (saveBtn2) saveBtn2.addEventListener('click', () => onInterestClick(p));
     const prevBtn = $('#prevWeekBtn');
     if (prevBtn) prevBtn.addEventListener('click', () => openCategory(p.category.key, { week: (state.diff && state.diff.from_week) || '2026-12-13', push: true }));
 
-    const verifyBtn = $('#verifyBtn');
-    if (verifyBtn) verifyBtn.addEventListener('click', () => openDrawer(p));
-
-    const abA = $('#abA'), abB = $('#abB');
-    if (abA && abB) {
-      abB.value = '1'; abA.value = '0';
-      abA.addEventListener('change', renderAB); abB.addEventListener('change', renderAB);
-      renderAB();
-    }
     const auditRun = $('#auditRunBtn');
     if (auditRun) auditRun.addEventListener('click', () => {
       const ta = $('#auditText');
@@ -1878,73 +1932,56 @@
     const cat = p.category || {};
     const w = p.week || {};
     const FONT = 'system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
-    const color = GRADE_COLORS[v.code] || GRADE_COLORS.pending;
     const ix = (p.citations || {}).index || null;
     const gap = v.rank_gap || {};
-    const mom = v.momentum || {};
+    const aud = (state.audit && state.audit.key === cat.key) ? state.audit : null;
 
     ctx.fillStyle = '#fffdf8'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#1b1a17';
     for (let x = 0; x < W; x += 36) ctx.fillRect(x, 0, 20, 10);
     const M = 64; let y = 116;
     ctx.textAlign = 'left'; ctx.fillStyle = '#6f695e'; ctx.font = `800 30px ${FONT}`;
-    ctx.fillText('AI 교차검증 영수증', M, y);
+    ctx.fillText('반문 · AI 추천 답변 이의제기 리포트', M, y);
     ctx.textAlign = 'right'; ctx.font = `700 26px ${FONT}`;
     ctx.fillText(`${w.week_label || ''} · ${w.week_start || ''}`, W - M, y);
     ctx.textAlign = 'left';
     y += 78; ctx.fillStyle = '#1b1a17'; ctx.font = `900 58px ${FONT}`;
     const catLines = wrapLines(ctx, cat.name_ko || cat.key || '', W - M * 2);
     y = drawLines(ctx, catLines.slice(0, 2), M, y, 66);
-    y += 4; ctx.font = `900 50px ${FONT}`;
-    const label = v.label || '판정 보류';
-    const tw = ctx.measureText(label).width;
-    ctx.strokeStyle = color; ctx.lineWidth = 6; roundRect(ctx, M, y, tw + 56, 90, 16); ctx.stroke();
-    ctx.fillStyle = color; ctx.fillText(label, M + 28, y + 62);
-    y += 90 + 38;
-    ctx.fillStyle = '#1b1a17'; ctx.font = `800 42px ${FONT}`;
-    const hLines = wrapLines(ctx, v.headline || '', W - M * 2);
-    y = drawLines(ctx, hLines.slice(0, 2), M, y, 52);
-    y += 4; ctx.fillStyle = '#3d3a34'; ctx.font = `500 27px ${FONT}`;
-    const sLines = wrapLines(ctx, v.summary || '', W - M * 2);
-    y = drawLines(ctx, sLines.slice(0, 3), M, y, 38);
-    y += 10; ctx.fillStyle = '#6f695e'; ctx.font = `700 24px ${FONT}`;
+    y += 10; ctx.fillStyle = '#6f695e'; ctx.font = `700 26px ${FONT}`;
     ctx.fillText('이번 주 종합 1위', M, y);
-    y += 78; ctx.fillStyle = '#1b1a17'; ctx.font = `900 76px ${FONT}`;
+    y += 20; ctx.fillStyle = '#1b1a17'; ctx.font = `900 72px ${FONT}`;
     ctx.fillText(truncate(ctx, (v.leader || {}).name || '—', W - M * 2), M, y);
-    y += 28; ctx.strokeStyle = '#d3cabb'; ctx.lineWidth = 3; ctx.setLineDash([12, 10]);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#3d3a34'; ctx.font = `700 30px ${FONT}`;
+    ctx.fillText(`${v.leader && v.leader.score != null ? v.leader.score : '—'} · 격차 ${gap.gap_pct != null ? gap.gap_pct + '%' : '—'}`, W - M, y);
+    ctx.textAlign = 'left';
+    y += 30; ctx.strokeStyle = '#d3cabb'; ctx.lineWidth = 3; ctx.setLineDash([12, 10]);
+    ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke(); ctx.setLineDash([]);
+    y += 54;
+
+    if (aud) {
+      ctx.fillStyle = '#1b1a17'; ctx.font = `800 32px ${FONT}`;
+      ctx.fillText('이 답에 대한 판정', M, y);
+      y += 44;
+      ctx.font = `700 30px ${FONT}`; ctx.fillStyle = '#3d3a34';
+      ctx.fillText(truncate(ctx, `답의 1순위: ${aud.primary}`, W - M * 2), M, y); y += 40;
+      ctx.fillText(truncate(ctx, `유통기한: ${aud.verdict || '—'} · 이번 주 1위: ${aud.leaderName || '—'}`, W - M * 2), M, y); y += 40;
+      ctx.fillText(truncate(ctx, `인식된 브랜드: ${(aud.brands || []).slice(0, 4).join(', ')}`, W - M * 2), M, y); y += 34;
+    } else {
+      ctx.fillStyle = '#3d3a34'; ctx.font = `600 27px ${FONT}`;
+      ctx.fillText(truncate(ctx, (v.headline || ''), W - M * 2), M, y); y += 44;
+    }
+
+    y += 26; ctx.strokeStyle = '#d3cabb'; ctx.lineWidth = 3; ctx.setLineDash([12, 10]);
     ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke(); ctx.setLineDash([]);
     y += 50;
 
-    // 3축 한 줄
+    // 6개 AI 최다 언급
     ctx.fillStyle = '#1b1a17'; ctx.font = `800 30px ${FONT}`;
-    ctx.fillText('3축 교차 신호', M, y);
-    y += 40; ctx.fillStyle = '#3d3a34'; ctx.font = `600 25px ${FONT}`;
-    const axis1 = `① 표심 V ${v.V_pct != null ? v.V_pct + '%' : '—'} · C ${v.C_pct != null ? v.C_pct + '%' : '—'} (${v.top_surface_count != null ? v.top_surface_count : '—'}/6곳 지목)`;
-    const axis2 = `② 순위 ${mom.previous_rank == null ? '—' : mom.previous_rank + '위 → 1위'} · 격차 ${gap.gap_pct != null ? gap.gap_pct + '%' : '—'}${gap.runner_up ? ' (2위 ' + gap.runner_up + ')' : ''}`;
-    const axis3 = ix ? `③ 출처 HHI ${Number(ix.hhi).toFixed(3)} · 최다 유형 ${ix.top_named_type ? ix.top_named_type.label + ' ' + Number(ix.top_named_type.cited_pct).toFixed(1) + '%' : '—'} · 최다 도메인 ${ix.top_domain ? ix.top_domain.domain : '—'}` : '③ 출처 통계 없음';
-    ctx.fillText(truncate(ctx, axis1, W - M * 2), M, y); y += 34;
-    ctx.fillText(truncate(ctx, axis2, W - M * 2), M, y); y += 34;
-    ctx.fillText(truncate(ctx, axis3, W - M * 2), M, y);
-    y += 30;
-
-    // audit line (if present)
-    if (state.audit && state.audit.key === p.category.key) {
-      ctx.fillStyle = '#1b1a17'; ctx.font = `700 26px ${FONT}`;
-      const fpTxt = state.audit.fp ? ` · 지문 ${state.audit.fp.surface.name}형 ${state.audit.fp.share_pct}%` : '';
-      ctx.fillText(truncate(ctx, `내 답 감사: 1순위 ${state.audit.primary} — ${state.audit.badgeText}${fpTxt}`, W - M * 2), M, y);
-      y += 34;
-    }
-
-    ctx.strokeStyle = '#d3cabb'; ctx.setLineDash([12, 10]);
-    ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke(); ctx.setLineDash([]);
-    y += 48;
-
-    // 6 votes
-    ctx.fillStyle = '#1b1a17'; ctx.font = `800 30px ${FONT}`;
-    ctx.fillText('6표 패널', M, y);
+    ctx.fillText('6개 AI 최다 언급', M, y);
     ctx.fillStyle = '#6f695e'; ctx.font = `600 22px ${FONT}`;
     const win = (p.matrix && p.matrix.window) || {};
-    ctx.fillText(`최근 4주 ${win.from_week || ''} ~ ${win.to_week || ''}`, M + 150, y);
+    ctx.fillText(`최근 4주 ${win.from_week || ''} ~ ${win.to_week || ''} · 답변 32개/표면`, M + 290, y);
     y += 38;
     ctx.font = `700 20px ${FONT}`; ctx.fillStyle = '#9a9488';
     ctx.fillText('AI 서비스', M, y); ctx.fillText('최다 언급', 392, y);
@@ -1956,23 +1993,23 @@
       const topName = s.top_tie_count > 1 ? '공동 ' + (s.top_name || '').split(' · ')[0] + ` +${s.top_tie_count - 1}` : (s.top_name || '—');
       ctx.font = `700 27px ${FONT}`; ctx.fillStyle = '#1b1a17';
       ctx.fillText(truncate(ctx, s.name || s.model_id || '', 296), M, y);
-      ctx.fillStyle = s.is_leader_top ? color : '#1b1a17';
+      ctx.fillStyle = s.is_leader_top ? '#1f4d3f' : '#1b1a17';
       ctx.fillText(truncate(ctx, topName, 380), 392, y);
       ctx.fillStyle = '#3d3a34'; ctx.font = `600 25px ${FONT}`; ctx.textAlign = 'right';
       ctx.fillText(`${s.top_mentions}/${s.trials}`, 860, y);
       ctx.fillStyle = '#6f695e'; ctx.fillText(`${s.weight_pct != null ? s.weight_pct : '—'}%`, W - M, y);
       ctx.textAlign = 'left';
     });
-    y += 30; ctx.strokeStyle = '#d3cabb'; ctx.setLineDash([12, 10]);
+    y += 34; ctx.strokeStyle = '#d3cabb'; ctx.setLineDash([12, 10]);
     ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(W - M, y); ctx.stroke(); ctx.setLineDash([]);
     y += 46;
     ctx.fillStyle = '#6f695e'; ctx.font = `600 22px ${FONT}`;
-    ctx.fillText('V·C·S·T·지문·HHI와 등급은 이 앱의 자체 조합 지표 (GenRank.com 점수 아님) · 가중치: GenRank.com /models', M, y);
+    ctx.fillText(truncate(ctx, ix ? `출처 유형 HHI ${Number(ix.hhi).toFixed(3)} · 최다 유형 ${ix.top_named_type ? ix.top_named_type.label + ' ' + Number(ix.top_named_type.cited_pct).toFixed(1) + '%' : '—'} · 최다 도메인 ${ix.top_domain ? ix.top_domain.domain : '—'}` : '출처 통계 없음', W - M * 2), M, y);
     y += 38; ctx.font = `800 25px ${FONT}`; ctx.fillStyle = '#1b1a17';
     ctx.fillText('출처: GenRank.com · genrank.com/ko-kr/c/' + (cat.key || ''), M, y);
     y += 32; ctx.font = `600 22px ${FONT}`; ctx.fillStyle = '#6f695e';
     ctx.fillText(`측정 주 ${w.week_label || ''} (week_start ${w.week_start || ''}) · 방법론 v${w.methodology_version || '—'}`, M, y);
-    y += 30; ctx.fillText('AI 추천 빈도 기준 · 품질·판매 순위 아님', M, y);
+    y += 30; ctx.fillText('AI 추천 빈도 기준 · 품질·판매 순위 아님 · 누락·유통기한·쏠림 판정은 이 앱의 자체 대조 지표', M, y);
     y += 30;
     const shareUrl = `${APP_URL()}?key=${encodeURIComponent(cat.key || '')}&w=${encodeURIComponent(w.week_start || '')}`;
     ctx.fillStyle = '#1f4d3f'; ctx.font = `700 22px ${FONT}`;
@@ -1995,10 +2032,10 @@
     if (!blob) { toast('이미지 저장을 지원하지 않는 브라우저예요'); return; }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = `crosscheck-receipt-${p.category.key}-${p.week.week_start}.png`;
+    a.href = url; a.download = `rebuttal-card-${p.category.key}-${p.week.week_start}.png`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast('영수증 이미지를 저장했어요');
+    toast('반문 카드 이미지를 저장했어요');
   }
 
   function shareUrlFor(p) {
@@ -2012,14 +2049,14 @@
       if (canvas && navigator.canShare && navigator.share) {
         const blob = await canvasToBlob(canvas);
         if (blob) {
-          const file = new File([blob], `crosscheck-receipt-${p.category.key}.png`, { type: 'image/png' });
+          const file = new File([blob], `rebuttal-card-${p.category.key}.png`, { type: 'image/png' });
           if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: `AI 교차검증 영수증 · ${p.category.name_ko}`, text: (p.verdict || {}).headline || '', url });
+            await navigator.share({ files: [file], title: `반문 · ${p.category.name_ko}`, text: 'AI 추천 답변 이의제기 리포트', url });
             return;
           }
         }
       }
-      if (navigator.share) { await navigator.share({ title: `AI 교차검증 영수증 · ${p.category.name_ko}`, text: (p.verdict || {}).headline || '', url }); return; }
+      if (navigator.share) { await navigator.share({ title: `반문 · ${p.category.name_ko}`, text: 'AI 추천 답변 이의제기 리포트', url }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
     await copyShareLink(p);
   }

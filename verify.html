@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반문 — 정적 검증 페이지 (JS 없이 읽는 증거) · 2026-52주</title>
+<style>
+  :root { --ink:#1b1a17; --ink2:#3d3a34; --muted:#6f695e; --line:#d3cabb; --paper:#f6f2ea; --card:#fffdf8; --accent:#1f4d3f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 16px 60px; background: var(--paper); color: var(--ink); font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; font-size: 14px; line-height: 1.65; }
+  main { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 24px; line-height: 1.3; margin: 0 0 6px; letter-spacing: -.02em; }
+  h2 { font-size: 18px; margin: 34px 0 10px; padding-top: 12px; border-top: 2px solid var(--ink); }
+  h3 { font-size: 15px; margin: 18px 0 6px; color: var(--accent); }
+  p, li { word-break: keep-all; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+  .ok { color: #17633d; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #efe9dc; font-weight: 800; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  pre { margin: 6px 0; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: auto; font-size: 11.5px; line-height: 1.5; max-height: 420px; }
+  .wrap { overflow-x: auto; }
+  a { color: #1d4f91; }
+  .tag { display:inline-block; padding:1px 7px; border-radius:999px; border:1px solid currentColor; font-size:11.5px; font-weight:800; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>반문 — 정적 검증 페이지 <small style="font-weight:500;color:var(--muted)">(JavaScript 없이 읽는 증거)</small></h1>
+    <p class="meta">측정 주 <b>2026-52주</b> (week_start <b>2026-12-20</b>, 방법론 <b>v7.2</b>, GenRank.com API v2 · v2.11.1) · 스냅샷 생성 2026-12-21T02:12:44.090890+00:00 · 대표 카테고리 <b>유아 가구 및 아기침대</b> (<code>products-baby-nursery</code>)<br>
+    출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님 · 이 페이지의 모든 값은 저장소 파일에서 <code>scripts/build_verify.py</code>가 그대로 읽어 만들었습니다. · <a href="./">반문 앱으로 돌아가기</a></p>
+  </header>
+
+  <section class="card" id="reproduce">
+    <h3 style="margin-top:0">0. 원문 스냅샷과 재계산 명령</h3>
+    <p>스냅샷 파일: <code>data/featured/products-baby-nursery.json</code><br>
+    파일 전체 SHA-256: <code>4273d75f5218570e3eed131b122360d41d5d66a2c7336f1c2710f99a7ce21b25</code><br>
+    원문 발췌(<code>raw</code>) 정렬 JSON SHA-256 앞 8자리: <b>7110dac7</b> (meta.raw_digest_8 = <code>7110dac7</code>) · 전체: <code>7110dac7b6c146aa519a01130082ee9322a6519efe62a396efeb1bb7f340a881</code></p>
+    <pre># 파일 해시
+sha256sum data/featured/products-baby-nursery.json
+# → 4273d75f5218570e3eed131b122360d41d5d66a2c7336f1c2710f99a7ce21b25
+
+# 원문 발췌(raw) 정렬 JSON 해시 → 앞 8자리 == 7110dac7
+python3 scripts/build_verify.py   # 이 파일을 다시 만들면서 raw_digest_8=7110dac7 를 다시 계산합니다
+
+# 이 페이지 다시 만들기 (단위 테스트·QA 로그 실행 후)
+python3 scripts/build_static_example.py
+python3 scripts/build_verify.py</pre>
+  </section>
+
+  <h2>1. 화면 계산치 ↔ GenRank.com API v2 원문 대조표 (26/26행 일치)</h2>
+  <p class="meta">앱의 “근거 데이터 → ⑤ 원문 API 대조표”와 같은 표를 <code>buildVerifyRows()</code>와 같은 규칙으로 서버에서 다시 계산한 것입니다. 원문(<code>raw</code>)은 스냅샷 생성 시점에 저장한 API 응답 발췌이며, 전체 응답이 아니라 화면에 쓴 필드만 담았습니다.</p>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>화면에 보이는 값</th><th>API 라우트 · 필드 경로</th><th>원문 값</th><th>화면 표시 값</th><th>계산식</th><th>일치</th></tr></thead>
+    <tbody>
+<tr class="ok"><td>종합 1위 이름</td><td><code>rankings</code><br><code>rankings[0].name</code></td><td><code>도노도노</code></td><td><b>도노도노</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>종합 순위</td><td><code>rankings</code><br><code>rankings[0].rank</code></td><td><code>1</code></td><td><b>1위</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>종합 점수(score)</td><td><code>rankings</code><br><code>rankings[0].score</code></td><td><code>104.8437</code></td><td><b>104.8437</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>지난주 순위</td><td><code>rankings</code><br><code>rankings[0].previous_rank</code></td><td><code>2</code></td><td><b>2위</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>측정 주</td><td><code>rankings</code><br><code>week_start</code></td><td><code>2026-12-20</code></td><td><b>2026-12-20</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>방법론</td><td><code>rankings</code><br><code>methodology_version</code></td><td><code>7.2</code></td><td><b>v7.2</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>2위·runner-up score</td><td><code>rankings</code><br><code>rankings[1].score</code></td><td><code>96.2586</code></td><td><b>96.2586</b></td><td>꿈비</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>1위 격차</td><td><code>rankings</code><br><code>계산: (rankings[0].score − rankings[1].score) / rankings[0].score × 100</code></td><td><code>104.8437, 96.2586</code></td><td><b>8.2%</b></td><td>8.2%</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>6개 AI 최다 언급 · GPT-6 Luna</td><td><code>matrix</code><br><code>surfaces[0].name=&quot;GPT-6 Luna&quot; · rows[이케아].cells[0].{mentions,trials}</code></td><td><code>이케아 6/32</code></td><td><b>이케아 6/32</b></td><td>가중 25.0%</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>6개 AI 최다 언급 · Naver AI Briefing</td><td><code>matrix</code><br><code>surfaces[1].name=&quot;Naver AI Briefing&quot; · rows[IKEA TROFAST Storage System].cells[1].{mentions,trials}</code></td><td><code>IKEA TROFAST Storage System 6/32</code></td><td><b>IKEA TROFAST Storage System 6/32</b></td><td>가중 23.0%</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>6개 AI 최다 언급 · Claude Haiku 5.5</td><td><code>matrix</code><br><code>surfaces[2].name=&quot;Claude Haiku 5.5&quot; · rows[보니스마트 원목침대].cells[2].{mentions,trials}</code></td><td><code>보니스마트 원목침대 7/32</code></td><td><b>보니스마트 원목침대 7/32</b></td><td>가중 19.0%</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>6개 AI 최다 언급 · Gemini 3.5 Flash-Lite</td><td><code>matrix</code><br><code>surfaces[3].name=&quot;Gemini 3.5 Flash-Lite&quot; · rows[꿈비].cells[3].{mentions,trials}</code></td><td><code>꿈비 12/32</code></td><td><b>꿈비 12/32</b></td><td>가중 16.0%</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>6개 AI 최다 언급 · Google AI Overviews</td><td><code>matrix</code><br><code>surfaces[4].name=&quot;Google AI Overviews&quot; · rows[이케아].cells[4].{mentions,trials}</code></td><td><code>이케아 6/32</code></td><td><b>이케아 6/32 (공동 3)</b></td><td>가중 9.0%</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>6개 AI 최다 언급 · Naver AI Tab</td><td><code>matrix</code><br><code>surfaces[5].name=&quot;Naver AI Tab&quot; · rows[도노도노].cells[5].{mentions,trials}</code></td><td><code>도노도노 7/32</code></td><td><b>도노도노 7/32</b></td><td>가중 8.0%</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>표면 가중치</td><td><code>matrix</code><br><code>surfaces[0].weight, surfaces[1].weight</code></td><td><code>25, 23</code></td><td><b>25.0% / 23.0% / 19.0% / 16.0% / 9.0% / 8.0%</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>최근 4주 순위 흐름</td><td><code>history</code><br><code>points[-4:].rank (종합 1위 도노도노)</code></td><td><code>2 → 2 → 2 → 1</code></td><td><b>2 → 2 → 2 → 1</b></td><td>2026-11-29 → 2026-12-20</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>인용 답변 / 답변</td><td><code>citations</code><br><code>answers[].{asked, answers, cited_answers} 합</code></td><td><code>cited 46 / answers 48 (asked 48)</code></td><td><b>46 / 48</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>최다 인용 도메인</td><td><code>citations</code><br><code>domains[0].{domain, responses}</code></td><td><code>blog.naver.com 13답변</code></td><td><b>blog.naver.com 13답변</b></td><td>점유 28.3% = 13/46</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>출처 유형 HHI</td><td><code>citations</code><br><code>types[].by_model[].responses 합 → 비중 제곱합 (계산)</code></td><td><code>type responses: portal 17, social 11, community 1, directory 1, shopping 24, media 7, public 2, other 31</code></td><td><b>0.227</b></td><td>HHI = Σ(r/94)² = 0.227 · 합계 94</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>최다 구체 유형 비율 (쇼핑)</td><td><code>citations</code><br><code>types[shopping].by_model[].responses 합 ÷ answers[].cited_answers 합</code></td><td><code>24 / 46 = 52.2%</code></td><td><b>쇼핑 52.2%</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>최다 도메인 점유</td><td><code>citations</code><br><code>domains[0].responses ÷ answers[].cited_answers 합</code></td><td><code>13 / 46 = 28.3%</code></td><td><b>28.3%</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>4주 언급 합계 1·2위</td><td><code>matrix</code><br><code>rows[꿈비].total.mentions / rows[도노도노].total.mentions (스냅샷 행)</code></td><td><code>꿈비 35 · 도노도노 31</code></td><td><b>주간 1위 도노도노 ≠ 4주 합계 1위 꿈비</b></td><td>4주 창 2026-11-29~2026-12-20 · 답변 192(=32×6)</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>6표 최다 언급이 서로 다른 계열 수 (별칭 병합 후)</td><td><code>matrix</code><br><code>verdict.per_surface[].top_name → 이케아 계열 = 이케아 / IKEA TROFAST Storage System / 아기 침대(SNIGLAR 스니글라르) / 이케아 스니글라르</code></td><td><code>GPT-6 Luna 이케아 · Naver AI Briefing IKEA TROFAST Storage System · Claude Haiku 5.5 보니스마트 원목침대 · Gemini 3.5 Flash-Lite 꿈비 · Google AI Overviews 이케아·일룸·한샘 · Naver AI Tab 도노도노</code></td><td><b>4종: 이케아, 보니스마트 원목침대, 꿈비, 도노도노</b></td><td>합의 낮음 기준: 4종 이상 → 주의</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>2026-51주 1위</td><td><code>rankings?week=2026-12-13 (archive)</code><br><code>rankings[0].{name, score}</code></td><td><code>꿈비 102.9247</code></td><td><b>지난주 1위 꿈비</b></td><td>data/archive/2026-12-13/products-baby-nursery.json</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>2026-51주 1위 격차</td><td><code>rankings?week=2026-12-13 (archive)</code><br><code>계산: (rankings[0].score − rankings[1].score) / rankings[0].score × 100</code></td><td><code>102.9247, 102.1763</code></td><td><b>0.7%</b></td><td>0.7%</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>51→52 1위 역전</td><td><code>archive 2026-12-13 vs 2026-52 snapshot</code><br><code>diff.json categories[key].{leader_from, leader_to, flipped}</code></td><td><code>꿈비 → 도노도노</code></td><td><b>꿈비 → 도노도노 · 역전 True</b></td><td>격차 0.7% → 8.2%</td><td>✓ 일치</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>2. GenRank.com API v2 원문 JSON 발췌 (<code>payload.raw</code>)</h2>
+  <p class="meta">호출 엔드포인트:</p>
+  <ul>
+<li><code>GET /categories/products-baby-nursery/rankings?language=ko&amp;limit=10</code></li>
+<li><code>GET /categories/products-baby-nursery/matrix?language=ko&amp;limit=50</code></li>
+<li><code>GET /categories/products-baby-nursery/history?language=ko&amp;weeks=8&amp;top=10</code></li>
+<li><code>GET /categories/products-baby-nursery/citations?language=ko&amp;limit=8&amp;urls=2</code></li>
+  </ul>
+  <h3 id="raw-rankings">rankings</h3>
+<pre>{
+ &quot;week_start&quot;: &quot;2026-12-20&quot;,
+ &quot;previous_week&quot;: &quot;2026-12-13&quot;,
+ &quot;methodology_version&quot;: &quot;7.2&quot;,
+ &quot;total&quot;: 553,
+ &quot;rankings&quot;: [
+  {
+   &quot;id&quot;: &quot;18a3d830-8716-4612-b114-16d62d6157af&quot;,
+   &quot;slug&quot;: &quot;도노도노&quot;,
+   &quot;name&quot;: &quot;도노도노&quot;,
+   &quot;rank&quot;: 1,
+   &quot;score&quot;: 104.8437,
+   &quot;previous_rank&quot;: 2
+  },
+  {
+   &quot;id&quot;: &quot;4b1bdee5-3723-47f2-b93e-fe05cffec36e&quot;,
+   &quot;slug&quot;: &quot;꿈비&quot;,
+   &quot;name&quot;: &quot;꿈비&quot;,
+   &quot;rank&quot;: 2,
+   &quot;score&quot;: 96.2586,
+   &quot;previous_rank&quot;: 1
+  },
+  {
+   &quot;id&quot;: &quot;19183c7d-6ad6-4429-8d5f-ffd227b496bb&quot;,
+   &quot;slug&quot;: &quot;이케아&quot;,
+   &quot;name&quot;: &quot;이케아&quot;,
+   &quot;rank&quot;: 3,
+   &quot;score&quot;: 74.5604,
+   &quot;previous_rank&quot;: 3
+  }
+ ]
+}</pre><h3 id="raw-matrix">matrix</h3>
+<pre>{
+ &quot;window&quot;: {
+  &quot;from_week&quot;: &quot;2026-11-29&quot;,
+  &quot;to_week&quot;: &quot;2026-12-20&quot;
+ },
+ &quot;surfaces&quot;: [
+  {
+   &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+   &quot;name&quot;: &quot;GPT-6 Luna&quot;,
+   &quot;role&quot;: &quot;scored&quot;,
+   &quot;weight&quot;: 25
+  },
+  {
+   &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+   &quot;name&quot;: &quot;Naver AI Briefing&quot;,
+   &quot;role&quot;: &quot;scored&quot;,
+   &quot;weight&quot;: 23
+  },
+  {
+   &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+   &quot;name&quot;: &quot;Claude Haiku 5.5&quot;,
+   &quot;role&quot;: &quot;scored&quot;,
+   &quot;weight&quot;: 19
+  },
+  {
+   &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+   &quot;name&quot;: &quot;Gemini 3.5 Flash-Lite&quot;,
+   &quot;role&quot;: &quot;scored&quot;,
+   &quot;weight&quot;: 16
+  },
+  {
+   &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+   &quot;name&quot;: &quot;Google AI Overviews&quot;,
+   &quot;role&quot;: &quot;scored&quot;,
+   &quot;weight&quot;: 9
+  },
+  {
+   &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+   &quot;name&quot;: &quot;Naver AI Tab&quot;,
+   &quot;role&quot;: &quot;scored&quot;,
+   &quot;weight&quot;: 8
+  }
+ ],
+ &quot;rows&quot;: [
+  {
+   &quot;id&quot;: &quot;18a3d830-8716-4612-b114-16d62d6157af&quot;,
+   &quot;slug&quot;: &quot;도노도노&quot;,
+   &quot;name&quot;: &quot;도노도노&quot;,
+   &quot;rank&quot;: 1,
+   &quot;cells&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 5
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 4
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 4
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 6
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 5
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 7
+    }
+   ],
+   &quot;total&quot;: {
+    &quot;trials&quot;: 192,
+    &quot;mentions&quot;: 31
+   }
+  },
+  {
+   &quot;id&quot;: &quot;4b1bdee5-3723-47f2-b93e-fe05cffec36e&quot;,
+   &quot;slug&quot;: &quot;꿈비&quot;,
+   &quot;name&quot;: &quot;꿈비&quot;,
+   &quot;rank&quot;: 2,
+   &quot;cells&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 5
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 3
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 4
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 12
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 5
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 6
+    }
+   ],
+   &quot;total&quot;: {
+    &quot;trials&quot;: 192,
+    &quot;mentions&quot;: 35
+   }
+  },
+  {
+   &quot;id&quot;: &quot;19183c7d-6ad6-4429-8d5f-ffd227b496bb&quot;,
+   &quot;slug&quot;: &quot;이케아&quot;,
+   &quot;name&quot;: &quot;이케아&quot;,
+   &quot;rank&quot;: 3,
+   &quot;cells&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 6
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 0
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 3
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 10
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 6
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 0
+    }
+   ],
+   &quot;total&quot;: {
+    &quot;trials&quot;: 192,
+    &quot;mentions&quot;: 25
+   }
+  },
+  {
+   &quot;id&quot;: &quot;c75595fe-c107-49fb-aff7-819a52998f02&quot;,
+   &quot;slug&quot;: &quot;ikea-trofast-storage-system&quot;,
+   &quot;name&quot;: &quot;IKEA TROFAST Storage System&quot;,
+   &quot;rank&quot;: 6,
+   &quot;cells&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 2
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 6
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 0
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 5
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 2
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 0
+    }
+   ],
+   &quot;total&quot;: {
+    &quot;trials&quot;: 192,
+    &quot;mentions&quot;: 15
+   }
+  },
+  {
+   &quot;id&quot;: &quot;7410ec0d-b587-4b35-a8f4-fc42e8d38085&quot;,
+   &quot;slug&quot;: &quot;보니스마트-원목침대&quot;,
+   &quot;name&quot;: &quot;보니스마트 원목침대&quot;,
+   &quot;rank&quot;: 21,
+   &quot;cells&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 0
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 0
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 7
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 1
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 0
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;trials&quot;: 32,
+     &quot;mentions&quot;: 0
+    }
+   ],
+   &quot;total&quot;: {
+    &quot;trials&quot;: 192,
+    &quot;mentions&quot;: 8
+   }
+  }
+ ],
+ &quot;rows_returned&quot;: 50
+}</pre><h3 id="raw-history">history</h3>
+<pre>{
+ &quot;weeks&quot;: [
+  {
+   &quot;week_start&quot;: &quot;2026-11-15&quot;,
+   &quot;methodology_version&quot;: &quot;4.3&quot;
+  },
+  {
+   &quot;week_start&quot;: &quot;2026-11-22&quot;,
+   &quot;methodology_version&quot;: &quot;4.3&quot;
+  },
+  {
+   &quot;week_start&quot;: &quot;2026-11-29&quot;,
+   &quot;methodology_version&quot;: &quot;4.3&quot;
+  },
+  {
+   &quot;week_start&quot;: &quot;2026-12-06&quot;,
+   &quot;methodology_version&quot;: &quot;7.0&quot;
+  },
+  {
+   &quot;week_start&quot;: &quot;2026-12-13&quot;,
+   &quot;methodology_version&quot;: &quot;7.1&quot;
+  },
+  {
+   &quot;week_start&quot;: &quot;2026-12-20&quot;,
+   &quot;methodology_version&quot;: &quot;7.2&quot;
+  }
+ ],
+ &quot;entity&quot;: {
+  &quot;id&quot;: &quot;18a3d830-8716-4612-b114-16d62d6157af&quot;,
+  &quot;slug&quot;: &quot;도노도노&quot;,
+  &quot;name&quot;: &quot;도노도노&quot;,
+  &quot;current_rank&quot;: 1
+ },
+ &quot;points&quot;: [
+  {
+   &quot;week_start&quot;: &quot;2026-11-01&quot;,
+   &quot;entity_id&quot;: &quot;18a3d830-8716-4612-b114-16d62d6157af&quot;,
+   &quot;rank&quot;: 1,
+   &quot;score&quot;: 94.0931
+  },
+  {
+   &quot;week_start&quot;: &quot;2026-11-08&quot;,
+   &quot;entity_id&quot;: &quot;18a3d830-8716-4612-b114-16d62d6157af&quot;,
+   &quot;rank&quot;: 2,
+   &quot;score&quot;: 86.9159
+  },
+  {
+   &quot;week_start&quot;: &quot;2026-11-15&quot;,
+   &quot;entity_id&quot;: &quot;18a3d830-8716-4612-b114-16d62d6157af&quot;,
+   &quot;rank&quot;: 3,
+   &quot;score&quot;: 88.5416
+  },
+  {
+   &quot;week_start&quot;: &quot;2026-11-22&quot;,
+   &quot;entity_id&quot;: &quot;18a3d830-8716-4612-b114-16d62d6157af&quot;,
+   &quot;rank&quot;: 2,
+   &quot;score&quot;: 89.6234
+  },
+  {
+   &quot;week_start&quot;: &quot;2026-11-29&quot;,
+   &quot;entity_id&quot;: &quot;18a3d830-8716-4612-b114-16d62d6157af&quot;,
+   &quot;rank&quot;: 2,
+   &quot;score&quot;: 89.559
+  },
+  {
+   &quot;week_start&quot;: &quot;2026-12-06&quot;,
+   &quot;entity_id&quot;: &quot;18a3d830-8716-4612-b114-16d62d6157af&quot;,
+   &quot;rank&quot;: 2,
+   &quot;score&quot;: 96.1169
+  },
+  {
+   &quot;week_start&quot;: &quot;2026-12-13&quot;,
+   &quot;entity_id&quot;: &quot;18a3d830-8716-4612-b114-16d62d6157af&quot;,
+   &quot;rank&quot;: 2,
+   &quot;score&quot;: 102.1763
+  },
+  {
+   &quot;week_start&quot;: &quot;2026-12-20&quot;,
+   &quot;entity_id&quot;: &quot;18a3d830-8716-4612-b114-16d62d6157af&quot;,
+   &quot;rank&quot;: 1,
+   &quot;score&quot;: 104.8437
+  }
+ ]
+}</pre><h3 id="raw-citations">citations</h3>
+<pre>{
+ &quot;week_start&quot;: &quot;2026-12-20&quot;,
+ &quot;weeks&quot;: [
+  &quot;2026-12-20&quot;,
+  &quot;2026-12-13&quot;,
+  &quot;2026-12-06&quot;,
+  &quot;2026-11-29&quot;,
+  &quot;2026-11-22&quot;,
+  &quot;2026-11-15&quot;
+ ],
+ &quot;answers&quot;: [
+  {
+   &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+   &quot;asked&quot;: 8,
+   &quot;answers&quot;: 8,
+   &quot;cited_answers&quot;: 8
+  },
+  {
+   &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+   &quot;asked&quot;: 8,
+   &quot;answers&quot;: 8,
+   &quot;cited_answers&quot;: 8
+  },
+  {
+   &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+   &quot;asked&quot;: 8,
+   &quot;answers&quot;: 8,
+   &quot;cited_answers&quot;: 8
+  },
+  {
+   &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+   &quot;asked&quot;: 8,
+   &quot;answers&quot;: 8,
+   &quot;cited_answers&quot;: 8
+  },
+  {
+   &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+   &quot;asked&quot;: 8,
+   &quot;answers&quot;: 8,
+   &quot;cited_answers&quot;: 6
+  },
+  {
+   &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+   &quot;asked&quot;: 8,
+   &quot;answers&quot;: 8,
+   &quot;cited_answers&quot;: 8
+  }
+ ],
+ &quot;types&quot;: [
+  {
+   &quot;type&quot;: &quot;portal&quot;,
+   &quot;by_model&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;responses&quot;: 8,
+     &quot;questions&quot;: 8,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;responses&quot;: 1,
+     &quot;questions&quot;: 1,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;responses&quot;: 3,
+     &quot;questions&quot;: 3,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;responses&quot;: 5,
+     &quot;questions&quot;: 5,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    }
+   ]
+  },
+  {
+   &quot;type&quot;: &quot;social&quot;,
+   &quot;by_model&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;responses&quot;: 7,
+     &quot;questions&quot;: 7,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;responses&quot;: 4,
+     &quot;questions&quot;: 4,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    }
+   ]
+  },
+  {
+   &quot;type&quot;: &quot;community&quot;,
+   &quot;by_model&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;responses&quot;: 1,
+     &quot;questions&quot;: 1,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    }
+   ]
+  },
+  {
+   &quot;type&quot;: &quot;directory&quot;,
+   &quot;by_model&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;responses&quot;: 1,
+     &quot;questions&quot;: 1,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    }
+   ]
+  },
+  {
+   &quot;type&quot;: &quot;shopping&quot;,
+   &quot;by_model&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;responses&quot;: 3,
+     &quot;questions&quot;: 3,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;responses&quot;: 1,
+     &quot;questions&quot;: 1,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;responses&quot;: 3,
+     &quot;questions&quot;: 3,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;responses&quot;: 3,
+     &quot;questions&quot;: 3,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;responses&quot;: 6,
+     &quot;questions&quot;: 6,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;responses&quot;: 8,
+     &quot;questions&quot;: 8,
+     &quot;answers&quot;: 8
+    }
+   ]
+  },
+  {
+   &quot;type&quot;: &quot;media&quot;,
+   &quot;by_model&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;responses&quot;: 5,
+     &quot;questions&quot;: 5,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;responses&quot;: 2,
+     &quot;questions&quot;: 2,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    }
+   ]
+  },
+  {
+   &quot;type&quot;: &quot;reference&quot;,
+   &quot;by_model&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    }
+   ]
+  },
+  {
+   &quot;type&quot;: &quot;public&quot;,
+   &quot;by_model&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;responses&quot;: 2,
+     &quot;questions&quot;: 2,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    }
+   ]
+  },
+  {
+   &quot;type&quot;: &quot;other&quot;,
+   &quot;by_model&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;responses&quot;: 8,
+     &quot;questions&quot;: 8,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;responses&quot;: 5,
+     &quot;questions&quot;: 5,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;responses&quot;: 7,
+     &quot;questions&quot;: 7,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;responses&quot;: 7,
+     &quot;questions&quot;: 7,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;responses&quot;: 4,
+     &quot;questions&quot;: 4,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    }
+   ]
+  }
+ ],
+ &quot;domains&quot;: [
+  {
+   &quot;domain&quot;: &quot;blog.naver.com&quot;,
+   &quot;type&quot;: &quot;portal&quot;,
+   &quot;responses&quot;: 13,
+   &quot;questions&quot;: 8,
+   &quot;models&quot;: 2,
+   &quot;by_model&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;responses&quot;: 8,
+     &quot;questions&quot;: 8,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;responses&quot;: 5,
+     &quot;questions&quot;: 5,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    }
+   ],
+   &quot;urls&quot;: [
+    {
+     &quot;url&quot;: &quot;https://blog.naver.com/100mapapa/224510591208&quot;,
+     &quot;title&quot;: &quot;아기침대 종류별 완벽 비교! 신생아침대·범퍼침대·데이베드·패밀리침대 장단점과 대표 브랜드·가격대 총정리&quot;,
+     &quot;responses&quot;: 1
+    }
+   ]
+  },
+  {
+   &quot;domain&quot;: &quot;youtube.com&quot;,
+   &quot;type&quot;: &quot;social&quot;,
+   &quot;responses&quot;: 9,
+   &quot;questions&quot;: 7,
+   &quot;models&quot;: 2,
+   &quot;by_model&quot;: [
+    {
+     &quot;model_id&quot;: &quot;openai/gpt-6-luna&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-overview&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;anthropic/claude-haiku-5.5&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;google/gemini-3.5-flash-lite&quot;,
+     &quot;responses&quot;: 7,
+     &quot;questions&quot;: 7,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/google-ai-overview&quot;,
+     &quot;responses&quot;: 2,
+     &quot;questions&quot;: 2,
+     &quot;answers&quot;: 8
+    },
+    {
+     &quot;model_id&quot;: &quot;serpapi/naver-ai-mode&quot;,
+     &quot;responses&quot;: 0,
+     &quot;questions&quot;: 0,
+     &quot;answers&quot;: 8
+    }
+   ],
+   &quot;urls&quot;: [
+    {
+     &quot;url&quot;: &quot;https://www.youtube.com/watch?v=-SUFG85jUxo&quot;,
+     &quot;title&quot;: null,
+     &quot;responses&quot;: 2
+    }
+   ]
+  }
+ ]
+}</pre>
+
+  <h2>3. 2026-51 → 2026-52 변동 Diff 실측 (<code>data/diff.json</code>)</h2>
+  <p class="meta">대표 52개 카테고리 비교 · 1위 역전 <b>11</b>곳 · 변동 등급 강 7 · 중 13 · 약 2 · 변동 없음 30. 생성 2026-12-21T02:21:32.230405+00:00.</p>
+  <h3>1위 역전 11곳 (전체 목록)</h3>
+  <div class="wrap"><table><thead><tr><th>카테고리</th><th>key</th><th>51주 → 52주 1위</th><th>1위 격차</th><th>등급</th><th>diff.text</th></tr></thead><tbody>
+<tr><td>공기청정기 및 냉난방 가전</td><td><code>products-home-air</code></td><td>Samsung Electronics → LG전자</td><td>0.4% → 18.0%</td><td>strong</td><td>Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%)</td></tr>
+<tr><td>정수기</td><td><code>products-home-water-purifiers</code></td><td>코웨이 아이콘 정수기 3 → 코웨이</td><td>1.3% → 16.6%</td><td>strong</td><td>코웨이 아이콘 정수기 3 → 코웨이 (1위 역전 · 격차 1.3% → 16.6%)</td></tr>
+<tr><td>헤어케어</td><td><code>products-beauty-haircare</code></td><td>다슈 포맨 오리지널 슈퍼 매트 헤어왁스 → 모로칸오일 트리트먼트 오리지널</td><td>0.0% → 13.7%</td><td>strong</td><td>다슈 포맨 오리지널 슈퍼 매트 헤어왁스 → 모로칸오일 트리트먼트 오리지널 (1위 역전 · 격차 0.0% → 13.7%)</td></tr>
+<tr><td>호텔 및 숙박</td><td><code>places-accommodations</code></td><td>서울 신라호텔 → 파라다이스시티</td><td>2.9% → 11.8%</td><td>strong</td><td>서울 신라호텔 → 파라다이스시티 (1위 역전 · 격차 2.9% → 11.8%)</td></tr>
+<tr><td>유아 가구 및 아기침대</td><td><code>products-baby-nursery</code></td><td>꿈비 → 도노도노</td><td>0.7% → 8.2%</td><td>strong</td><td>꿈비 → 도노도노 (1위 역전 · 격차 0.7% → 8.2%)</td></tr>
+<tr><td>세제 및 청소용품</td><td><code>products-home-cleaning</code></td><td>커클랜드 울트라 클린 → 자연퐁 스팀워시</td><td>0.5% → 6.6%</td><td>strong</td><td>커클랜드 울트라 클린 → 자연퐁 스팀워시 (1위 역전 · 격차 0.5% → 6.6%)</td></tr>
+<tr><td>장난감</td><td><code>products-baby-toys</code></td><td>스마트베어 튤립 사운드북 → 레고</td><td>2.2% → 3.6%</td><td>strong</td><td>스마트베어 튤립 사운드북 → 레고 (1위 역전 · 격차 2.2% → 3.6%)</td></tr>
+<tr><td>핸드백 및 지갑</td><td><code>products-fashion-bags</code></td><td>루이 비통 → 셀린느</td><td>8.0% → 2.5%</td><td>medium</td><td>루이 비통 → 셀린느 (1위 역전 · 격차 8.0% → 2.5%)</td></tr>
+<tr><td>가구</td><td><code>products-home-furniture</code></td><td>이케아 → 한샘</td><td>5.6% → 1.1%</td><td>medium</td><td>이케아 → 한샘 (1위 역전 · 격차 5.6% → 1.1%)</td></tr>
+<tr><td>라면 및 간편식</td><td><code>products-food-instant</code></td><td>불닭볶음면 → 농심 신라면</td><td>0.1% → 1.8%</td><td>medium</td><td>불닭볶음면 → 농심 신라면 (1위 역전 · 격차 0.1% → 1.8%)</td></tr>
+<tr><td>교육용 및 STEM 완구</td><td><code>products-baby-educational-toys</code></td><td>맥포머스 → 마그네타일 (Magna-Tiles)</td><td>2.8% → 1.9%</td><td>medium</td><td>맥포머스 → 마그네타일 (Magna-Tiles) (1위 역전 · 격차 2.8% → 1.9%)</td></tr>
+  </tbody></table></div>
+  <h3>1위 유지 · 격차/출처 급변 11곳</h3>
+  <div class="wrap"><table><thead><tr><th>카테고리</th><th>key</th><th>diff.text</th><th>1위 격차</th><th>출처 유형 HHI</th><th>등급</th></tr></thead><tbody>
+<tr><td>TV 및 디스플레이</td><td><code>products-electronics-tvs</code></td><td>1위 Samsung S95H OLED 유지 · 격차 4.3% → 20.1%</td><td>4.3% → 20.1%</td><td>0.216 → 0.214</td><td>medium</td></tr>
+<tr><td>분유</td><td><code>products-baby-formula</code></td><td>1위 압타밀 유지 · 격차 41.2% → 26.7%</td><td>41.2% → 26.7%</td><td>0.197 → 0.194</td><td>medium</td></tr>
+<tr><td>베이비 모니터 및 안전용품</td><td><code>products-baby-safety</code></td><td>1위 아가드 유지 · 격차 21.1% → 34.9%</td><td>21.1% → 34.9%</td><td>0.231 → 0.24</td><td>medium</td></tr>
+<tr><td>향수</td><td><code>products-beauty-fragrance</code></td><td>1위 Byredo Blanche 유지 · 격차 16.5% → 29.7%</td><td>16.5% → 29.7%</td><td>0.195 → 0.184</td><td>medium</td></tr>
+<tr><td>치과</td><td><code>services-health-dental</code></td><td>1위 서울대학교치과병원 유지 · 격차 27.3% → 16.5%</td><td>27.3% → 16.5%</td><td>0.235 → 0.312</td><td>medium</td></tr>
+<tr><td>신발 및 스니커즈</td><td><code>products-fashion-shoes</code></td><td>1위 락포트 (Rockport) 유지 · 격차 36.4% → 25.7%</td><td>36.4% → 25.7%</td><td>0.205 → 0.213</td><td>medium</td></tr>
+<tr><td>커피</td><td><code>products-food-coffee</code></td><td>1위 스타벅스 유지 · 격차 5.6% → 16.2%</td><td>5.6% → 16.2%</td><td>0.252 → 0.232</td><td>medium</td></tr>
+<tr><td>골프 장비</td><td><code>products-sports-golf</code></td><td>1위 Ping 유지 · 격차 12.7% → 2.9%</td><td>12.7% → 2.9%</td><td>0.212 → 0.226</td><td>medium</td></tr>
+<tr><td>커피머신</td><td><code>products-home-coffee-machines</code></td><td>1위 Breville Barista Express 유지 · 격차 10.5% → 0.9%</td><td>10.5% → 0.9%</td><td>0.218 → 0.205</td><td>medium</td></tr>
+<tr><td>오디오 및 헤드폰</td><td><code>products-electronics-audio</code></td><td>1위 Apple AirPods Pro 3 유지 · 출처 유형 HHI 0.199 → 0.252</td><td>0.8% → 5.2%</td><td>0.199 → 0.252</td><td>weak</td></tr>
+<tr><td>스파 및 마사지</td><td><code>services-beauty-spa</code></td><td>1위 반얀트리 클럽 앤 스파 서울 유지 · 출처 유형 HHI 0.267 → 0.332</td><td>22.2% → 20.2%</td><td>0.267 → 0.332</td><td>weak</td></tr>
+  </tbody></table></div>
+  <div class="card">
+    <h3 style="margin-top:0">아기침대 51 → 52 상세 (앱의 “유통기한” 판정 근거)</h3>
+    <ul>
+      <li>2026-51주(<code>data/archive/2026-12-13/products-baby-nursery.json</code>): 1위 <b>꿈비</b> 102.9247 · 2위 도노도노 102.1763 · 격차 0.7%</li>
+      <li>2026-52주: 1위 <b>도노도노</b> 104.8437 · 2위 꿈비 96.2586 · 격차 8.2% · 지난주 대비 previous_rank 2</li>
+      <li>diff.json 텍스트: <b>꿈비 → 도노도노 (1위 역전 · 격차 0.7% → 8.2%)</b> (등급 strong) · 출처 유형 HHI 0.214 → 0.227</li>
+      <li>4주 언급 합계(원문 <code>matrix</code> 행): 꿈비 35 · 도노도노 31 · 이케아 25 — 주간 1위(도노도노)와 4주 합계 1위(꿈비)가 다릅니다.</li>
+    </ul>
+  </div>
+
+  <h2>4. 오류 · 빈 상태 재현 (누구나 URL로)</h2>
+  <p class="meta">아래 상태는 로컬 dev 서버(<code>scripts/dev_server.py</code> — Vercel 함수 <code>api/category.py</code>와 같은 핸들러)에서 2026-12-21 실측했습니다. <code>?mock=</code> 주소는 브라우저에서 같은 오류 화면을 재현하는 시연용 파라미터이며 문서 자체는 HTTP 200으로 응답합니다(화면 상단에 “시연용 시뮬레이션 (mock=…)” 배너 표시).</p>
+  <div class="wrap"><table><thead><tr><th>상황</th><th>재현 URL</th><th>HTTP 상태</th><th>화면에 렌더링되는 텍스트 원문</th><th>검증</th></tr></thead><tbody>
+<tr><td>검색 결과 0건</td><td><code>/?mock=empty</code></td><td>문서 200 (클라이언트 시뮬레이션)</td><td>‘없는카테고리’과 맞는 측정 카테고리가 없어요. / ‘아기침대’, ‘유모차’, ‘노트북’처럼 일반명으로 검색해 보세요.</td><td>qa: mock empty shows search empty — PASS</td></tr>
+<tr><td>API 404 (없는 카테고리)</td><td><code>/api/category?key=no-such-cat-xyz → HTTP 404 · 화면 /?key=no-such-cat-xyz</code></td><td>API 404 application/json · 문서 200</td><td>{&quot;error&quot;:&quot;GenRank.com에서 이 카테고리를 찾을 수 없어요&quot;,&quot;code&quot;:&quot;NOT_FOUND&quot;,&quot;key&quot;:&quot;no-such-cat-xyz&quot;} → 화면: &quot;이 카테고리를 찾을 수 없어요&quot; + 인기 카테고리로 이동</td><td>qa: real 404 error card / mock 404 error card — PASS</td></tr>
+<tr><td>API 429 (호출 한도)</td><td><code>/?mock=429&amp;key=products-baby-nursery</code></td><td>문서 200 (클라이언트 시뮬레이션 · 실제 함수는 429 + Retry-After)</td><td>지금은 호출이 몰렸어요 / GenRank.com 호출 한도에 도달했어요. 약 30초 뒤에 다시 시도해 주세요. + 다시 시도 버튼</td><td>qa: mock 429 retry-after card — PASS</td></tr>
+<tr><td>API 503 → 저장본 폴백</td><td><code>/?mock=503&amp;key=products-baby-nursery</code></td><td>문서 200 (503 수신 시 data/featured 스냅샷 자동 전환)</td><td>저장된 주간 스냅샷으로 보여드려요 / 실시간 API 호출이 어려워 2026-52주 (2026-12-20) 저장본을 사용했습니다. 수치는 같은 주 기준입니다. + 반문 리포트 정상 표시</td><td>qa: mock 503 falls back to snapshot — PASS</td></tr>
+<tr><td>API 지연(timeout) → 3초 스켈레톤 → 폴백</td><td><code>/?mock=timeout&amp;key=products-baby-nursery</code></td><td>문서 200</td><td>불러오는 중… (스켈레톤) → 저장된 주간 스냅샷으로 보여드려요</td><td>qa: mock timeout shows loading skeleton first / then fallback banner — PASS</td></tr>
+<tr><td>X-GenRank-Stale (이전 계산값)</td><td><code>/?mock=stale&amp;key=products-baby-nursery</code></td><td>문서 200</td><td>GenRank.com 응답이 잠시 지연되어 이전 계산값을 보여드려요 · 기준 시각: …</td><td>qa: mock stale banner — PASS</td></tr>
+<tr><td>잘못된 key (형식 오류)</td><td><code>/api/category?key=bad%20key</code></td><td>API 400 application/json</td><td>{&quot;error&quot;:&quot;key 파라미터가 없거나 형식이 올바르지 않아요&quot;,&quot;code&quot;:&quot;VALIDATION_ERROR&quot;,&quot;key&quot;:&quot;bad key&quot;}</td><td>api/category.py validate_key()</td></tr>
+<tr><td>주차 고정 기록 (2026-51)</td><td><code>/?key=products-baby-nursery&amp;w=2026-12-13</code></td><td>문서 200 · archive JSON 200</td><td>반문 · 주차 고정 기록 / 2026-51주 종합 1위 꿈비 102.92 … / 2026-51주 종합 1위 … + 51→52 변동</td><td>qa: 2026-51 week summary renders — PASS</td></tr>
+  </tbody></table></div>
+
+  <h2>5. 테스트 · 360px 모바일 QA 로그 (실행 원문)</h2>
+  <h3>단위 테스트 — <code>python3 -m unittest discover -s tests -v</code> (<code>docs/unittest.log</code>)</h3>
+  <pre>test_citation_index (test_verdict.TestAxesAndRaw.test_citation_index) ... ok
+test_momentum_reversal (test_verdict.TestAxesAndRaw.test_momentum_reversal) ... ok
+test_momentum_steady_leader (test_verdict.TestAxesAndRaw.test_momentum_steady_leader) ... ok
+test_payload_three_axes_and_raw (test_verdict.TestAxesAndRaw.test_payload_three_axes_and_raw) ... ok
+test_rank_gap (test_verdict.TestAxesAndRaw.test_rank_gap) ... ok
+test_summary_carries_index (test_verdict.TestAxesAndRaw.test_summary_carries_index) ... ok
+test_4week_total_leader_difference_is_flagged (test_verdict.TestBabyCrib2026W52.test_4week_total_leader_difference_is_flagged) ... ok
+test_closeness_and_spread (test_verdict.TestBabyCrib2026W52.test_closeness_and_spread) ... ok
+test_grade_is_split (test_verdict.TestBabyCrib2026W52.test_grade_is_split) ... ok
+test_payload_shape (test_verdict.TestBabyCrib2026W52.test_payload_shape) ... ok
+test_persistence (test_verdict.TestBabyCrib2026W52.test_persistence) ... ok
+test_ties_on_google_ai_overviews (test_verdict.TestBabyCrib2026W52.test_ties_on_google_ai_overviews) ... ok
+test_weighted_vote_share (test_verdict.TestBabyCrib2026W52.test_weighted_vote_share) ... ok
+test_T_breaks_on_incomparable_major (test_verdict.TestEdgeCases.test_T_breaks_on_incomparable_major) ... ok
+test_leader_not_in_matrix_rows (test_verdict.TestEdgeCases.test_leader_not_in_matrix_rows) ... ok
+test_missing_matrix_is_pending_not_zero (test_verdict.TestEdgeCases.test_missing_matrix_is_pending_not_zero) ... ok
+test_missing_rankings_is_pending (test_verdict.TestEdgeCases.test_missing_rankings_is_pending) ... ok
+test_previous_rank_null_means_new (test_verdict.TestEdgeCases.test_previous_rank_null_means_new) ... ok
+test_summarize_citations (test_verdict.TestEdgeCases.test_summarize_citations) ... ok
+test_tie_splits_vote (test_verdict.TestEdgeCases.test_tie_splits_vote) ... ok
+test_comparable_bridge_7x (test_verdict.TestHelpers.test_comparable_bridge_7x) ... ok
+test_grade_for_thresholds (test_verdict.TestHelpers.test_grade_for_thresholds) ... ok
+test_iso_week_label (test_verdict.TestHelpers.test_iso_week_label) ... ok
+test_closeness_is_high (test_verdict.TestOtt2026W52.test_closeness_is_high) ... ok
+test_grade (test_verdict.TestOtt2026W52.test_grade) ... ok
+test_no_4week_total_flag (test_verdict.TestOtt2026W52.test_no_4week_total_flag) ... ok
+test_vote_share_is_minority (test_verdict.TestOtt2026W52.test_vote_share_is_minority) ... ok
+test_alias_merge_ikea_variants (test_verdict.TestRebuttalStaticEvidence.test_alias_merge_ikea_variants) ... ok
+test_example_analysis_matches_snapshot_numbers (test_verdict.TestRebuttalStaticEvidence.test_example_analysis_matches_snapshot_numbers) ... ok
+test_identity_vocabulary_removed (test_verdict.TestRebuttalStaticEvidence.test_identity_vocabulary_removed) ... ok
+test_static_example_in_index_is_built_from_same_snapshot (test_verdict.TestRebuttalStaticEvidence.test_static_example_in_index_is_built_from_same_snapshot) ... ok
+test_verify_html_has_raw_table_and_digest (test_verdict.TestRebuttalStaticEvidence.test_verify_html_has_raw_table_and_digest) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.016s
+
+OK
+</pre>
+  <h3>Playwright 360×800 iPhone UA QA — 로컬 (<code>docs/qa-local.log</code>)</h3>
+  <pre>PASS home hero headline (되물으세요) — AI가 준 추천, 사기 전에 한 번 되물으세요
+PASS home has audit textarea+button
+PASS audit button label 반문 만들기 — 반문 만들기
+PASS 3 example answer chips — 3
+PASS hero category chips &gt;= 6 — 8
+PASS home asof week+source — 이번 주 측정: 2026-52주 (2026-12-20 측정) · 방법론 v7.2 · 카테고리 622개 · 출처: GenRank.com
+PASS week diff panel visible — 2026-51주 → 2026-52주
+PASS diff rows &gt;= 4 — 8
+PASS diff has baby flip (꿈비 → 도노도노) — 공기청정기 및 냉난방 가전 예시 Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%) 강 정수기 예시 
+PASS static example report visible on home
+PASS static example has 누락·유통기한·쏠림 cards — 3
+PASS static example numbers match snapshot — …
+PASS static example verdict label
+PASS static example has 반문 3개 + prompt + 조건 5 — 5
+PASS static example alias note IKEA TROFAST
+PASS footer links verify.html + demo
+PASS old identity vocabulary absent on home
+PASS home no horizontal overflow at 360
+PASS search empty state visible — ‘zzzz없는카테고리’과 맞는 측정 카테고리가 없어요.  ‘아기침대’, ‘유모차’, ‘노트북’처럼 일반명으로
+PASS search &#x27;아기침대&#x27; candidates — 1
+PASS result shows audit paste box
+PASS result shows 반문 리포트 header
+PASS evidence details 5 panels — 5
+PASS evidence text in DOM (vote cards 6, HHI 0.227, 104.8437) — 6
+PASS verify rows &gt;= 18 all matched — 19
+PASS raw JSON blocks 4 — 4
+PASS raw digest shown and equals meta.raw_digest_8 — 7110dac7 vs 7110dac7
+PASS JS canonical sha256 == python raw_digest_8 — 7110dac7 vs 7110dac7
+PASS result no horizontal overflow at 360
+PASS 3 rebuttal cards rendered — 3
+PASS card1 누락 도노도노 missing
+PASS card2 유통기한 label 기준 주에 따라 엇갈림
+PASS card3 쏠림 52.2% + blog.naver.com 28.3%
+PASS matched brands include 꿈비 + 이케아 alias group — 4
+PASS ask 3 questions + 1 combined copy — 4
+PASS conditions 5 rows (통과/주의) — 5
+PASS conditions include 줄어든 판도 변동 0.7%→8.2%
+PASS honesty note (품질·안전 판정 아님)
+PASS report shows 출처 GenRank.com + week
+PASS old identity vocabulary absent in report
+PASS rebuttal card canvas drawn — 286338
+PASS copy prompt button works — 질문을 복사했어요
+PASS save answer toast + label — 저장했어요 — 다음 주 변동에서 내 답의 1순위를 먼저 짚어 드려요
+PASS save interest toggles — ★ 관심 저장됨
+PASS home saved list shows ★ 아기침대 with diff — ★ 유아 가구 및 아기침대 꿈비 → 도노도노 (1위 역전 · 격차 0.7% → 8.2%) 강
+PASS 2026-51 week summary renders — 반문 · 주차 고정 기록 유아 가구 및 아기침대 2026-51주 · 2026-12-13 측정 · 방법론 v7
+PASS 2026-51 summary has diff 1위 역전
+PASS mock 404 error card — 시연용 시뮬레이션 (mock=404) 오류 상태를 재현한 화면입니다. 배너가 없으면 실제 API 응답으로 동작합니다. 🧾 이 
+PASS real 404 (unknown key) error card — 🧾 이 카테고리를 찾을 수 없어요 GenRank.com에 아직 이 카테고리의 주간 순위가 없거나, 이름이 바뀌었을 수 있어요.
+PASS mock 429 retry-after card — 시연용 시뮬레이션 (mock=429) 오류 상태를 재현한 화면입니다. 배너가 없으면 실제 API 응답으로 동작합니다. 🧾 지금
+PASS mock 503 falls back to snapshot — 시연용 시뮬레이션 (mock=503) 실시간 API 503 오류 시 저장된 주간 스냅샷으로 자동 전환된 화면입니다. 저장된 주
+PASS mock timeout shows loading skeleton first — 4
+PASS mock timeout then fallback banner
+PASS mock stale banner
+PASS mock empty shows search empty
+PASS API 404 status for unknown key — 404
+PASS API 400 status for invalid key — 400
+PASS live API result (dev server) shows 도노도노 104.8437
+PASS live API payload digest present — 7110dac7
+PASS no mock banner on live path
+PASS verify.html static table 26/26 + digest 7110dac7
+PASS verify.html has raw JSON, diff flips, error table, QA logs
+PASS touch targets &gt;= 44px — [[&#x27;.back-btn&#x27;, 44], [&#x27;#auditRunBtn&#x27;, 46], [&#x27;#saveInterestBtn&#x27;, 44], [&#x27;#saveAnswerBtn&#x27;, 44], [&#x27;.share-actions .btn&#x27;, 52], [&#x27;#askBlock [data-copyq]&#x27;, 44]]
+PASS no console errors
+
+SUMMARY: 64 passed, 0 failed
+</pre>
+  <h3>Playwright 360×800 iPhone UA QA — 라이브 배포 (<code>docs/qa-live.log</code>)</h3>
+  <pre>(live QA log will be produced after deploy)
+</pre>
+
+  <h2>6. 이 페이지에서 확인할 수 있는 것 / 없는 것</h2>
+  <ul>
+    <li><b>확인 가능</b>: 이번 주(<code>week_start 2026-12-20</code>) 순위·score, 6개 AI 표면별 언급 횟수(mentions/trials), 최근 4주 순위 이력, 인용 답변 수·출처 유형·도메인, 2026-51주 대비 변동, 화면 수치와의 1:1 대조, 오류 화면 문구, 테스트 통과 로그.</li>
+    <li><b>확인 불가</b>: 제품의 품질·안전성·판매량·가격 적정성, AI 답변의 사실 여부, 2026-51주의 AI별 4주 언급(API가 과거 주차 matrix를 제공하지 않음). “유통기한” 판정은 이번 주 순위·지난주 순위·4주 언급 합계만 대조한 자체 계산입니다.</li>
+    <li>이전 버전의 등급(V·C·S·T)과 답변 유사도(%) 표기는 3차 개편에서 화면에서 제거했습니다. 남은 파생 지표는 1위 격차 %, 출처 유형 HHI, 별칭 병합 후 최다 언급 계열 수, 유통기한 판정이며 모두 위 원문 수치에서 계산 과정을 보여 줍니다.</li>
+  </ul>
+  <p class="meta">출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님 · 측정 주 2026-52주 (2026-12-20, 방법론 v7.2).</p>
+</main>
+</body>
+</html>

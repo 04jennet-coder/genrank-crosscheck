@@ -1,0 +1,37 @@
+test_citation_index (test_verdict.TestAxesAndRaw.test_citation_index) ... ok
+test_momentum_reversal (test_verdict.TestAxesAndRaw.test_momentum_reversal) ... ok
+test_momentum_steady_leader (test_verdict.TestAxesAndRaw.test_momentum_steady_leader) ... ok
+test_payload_three_axes_and_raw (test_verdict.TestAxesAndRaw.test_payload_three_axes_and_raw) ... ok
+test_rank_gap (test_verdict.TestAxesAndRaw.test_rank_gap) ... ok
+test_summary_carries_index (test_verdict.TestAxesAndRaw.test_summary_carries_index) ... ok
+test_4week_total_leader_difference_is_flagged (test_verdict.TestBabyCrib2026W52.test_4week_total_leader_difference_is_flagged) ... ok
+test_closeness_and_spread (test_verdict.TestBabyCrib2026W52.test_closeness_and_spread) ... ok
+test_grade_is_split (test_verdict.TestBabyCrib2026W52.test_grade_is_split) ... ok
+test_payload_shape (test_verdict.TestBabyCrib2026W52.test_payload_shape) ... ok
+test_persistence (test_verdict.TestBabyCrib2026W52.test_persistence) ... ok
+test_ties_on_google_ai_overviews (test_verdict.TestBabyCrib2026W52.test_ties_on_google_ai_overviews) ... ok
+test_weighted_vote_share (test_verdict.TestBabyCrib2026W52.test_weighted_vote_share) ... ok
+test_T_breaks_on_incomparable_major (test_verdict.TestEdgeCases.test_T_breaks_on_incomparable_major) ... ok
+test_leader_not_in_matrix_rows (test_verdict.TestEdgeCases.test_leader_not_in_matrix_rows) ... ok
+test_missing_matrix_is_pending_not_zero (test_verdict.TestEdgeCases.test_missing_matrix_is_pending_not_zero) ... ok
+test_missing_rankings_is_pending (test_verdict.TestEdgeCases.test_missing_rankings_is_pending) ... ok
+test_previous_rank_null_means_new (test_verdict.TestEdgeCases.test_previous_rank_null_means_new) ... ok
+test_summarize_citations (test_verdict.TestEdgeCases.test_summarize_citations) ... ok
+test_tie_splits_vote (test_verdict.TestEdgeCases.test_tie_splits_vote) ... ok
+test_comparable_bridge_7x (test_verdict.TestHelpers.test_comparable_bridge_7x) ... ok
+test_grade_for_thresholds (test_verdict.TestHelpers.test_grade_for_thresholds) ... ok
+test_iso_week_label (test_verdict.TestHelpers.test_iso_week_label) ... ok
+test_closeness_is_high (test_verdict.TestOtt2026W52.test_closeness_is_high) ... ok
+test_grade (test_verdict.TestOtt2026W52.test_grade) ... ok
+test_no_4week_total_flag (test_verdict.TestOtt2026W52.test_no_4week_total_flag) ... ok
+test_vote_share_is_minority (test_verdict.TestOtt2026W52.test_vote_share_is_minority) ... ok
+test_alias_merge_ikea_variants (test_verdict.TestRebuttalStaticEvidence.test_alias_merge_ikea_variants) ... ok
+test_example_analysis_matches_snapshot_numbers (test_verdict.TestRebuttalStaticEvidence.test_example_analysis_matches_snapshot_numbers) ... ok
+test_identity_vocabulary_removed (test_verdict.TestRebuttalStaticEvidence.test_identity_vocabulary_removed) ... ok
+test_static_example_in_index_is_built_from_same_snapshot (test_verdict.TestRebuttalStaticEvidence.test_static_example_in_index_is_built_from_same_snapshot) ... ok
+test_verify_html_has_raw_table_and_digest (test_verdict.TestRebuttalStaticEvidence.test_verify_html_has_raw_table_and_digest) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.016s
+
+OK

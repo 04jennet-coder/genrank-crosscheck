@@ -1,4 +1,4 @@
-/* AI 교차검증 영수증 — mobile-first styles (base width 360px) */
+/* 반문 — AI 추천 답변 이의제기 리포트 · mobile-first styles (base width 360px) */
 
 :root {
   --paper: #f6f2ea;
@@ -576,3 +576,58 @@ body.drawer-open { overflow: hidden; }
   .skel { animation: none; }
   * { transition: none !important; }
 }
+
+
+/* ---------- 반문 리포트 (누락·유통기한·쏠림) ---------- */
+.eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .01em; color: var(--accent); }
+.sect-audit .sect-head .eyebrow { font-weight: 700; color: var(--muted); }
+.rebut-head-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 6px; }
+.rebut-head-line .btn.small { min-height: 44px; }
+.rebut-cards { display: grid; gap: 10px; margin: 12px 0; }
+.rebut-card { border: 1px solid var(--line-2); border-radius: 14px; background: #fff; padding: 12px 13px; box-shadow: var(--shadow); }
+.rebut-card.rc-missing { border-left: 5px solid #b05c06; }
+.rebut-card.rc-expiry { border-left: 5px solid #2456c9; }
+.rebut-card.rc-bias { border-left: 5px solid #7a3e9d; }
+.rebut-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.rebut-no { font-size: 16px; font-weight: 900; color: var(--ink); }
+.rebut-type { font-size: 13.5px; font-weight: 850; color: var(--ink); }
+.rebut-title { margin: 2px 0 8px; font-size: 15.5px; line-height: 1.42; font-weight: 850; letter-spacing: -.01em; color: var(--ink); word-break: keep-all; }
+.rebut-p { margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: var(--ink-2); word-break: keep-all; }
+.rebut-p b { color: var(--ink); }
+.claim-label { display: inline-block; font-size: 11.5px; font-weight: 850; padding: 2px 8px; border-radius: 999px; border: 1.5px solid currentColor; white-space: nowrap; }
+.claim-label.cl-match { color: #1b7a4b; background: #eaf5ee; }
+.claim-label.cl-mixed { color: #9a5205; background: #fbf1e3; }
+.claim-label.cl-diff { color: #a3301e; background: #f9ebe8; }
+.claim-label.cl-unknown { color: #55504a; background: #f1eee6; }
+.badge-raw, .badge-derived { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+.badge-raw { color: #1d4f91; background: #e8effa; }
+.badge-derived { color: #6b3f8f; background: #f2e9f8; }
+.matched-chip small { font-weight: 600; opacity: .8; }
+.ask-q { word-break: keep-all; }
+.ask-combined { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.prompt-box { margin: 10px 0 0; padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 10px; background: #faf7f0; font-family: var(--font); font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; word-break: keep-all; color: var(--ink-2); }
+.cond-table { display: grid; gap: 6px; margin-top: 6px; }
+.cond-row { display: grid; grid-template-columns: 62px 86px 1fr; gap: 4px 8px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+.cond-row > span:nth-child(4) { grid-column: 2 / 4; color: var(--muted); font-size: 11.5px; }
+.cond-row.cond-head { display: none; }
+.cond-name { font-weight: 800; color: var(--ink); }
+.cond-st { display: inline-block; font-size: 11px; font-weight: 850; padding: 2px 7px; border-radius: 999px; border: 1.5px solid currentColor; white-space: nowrap; }
+.cond-st.cs-ok { color: #1b7a4b; background: #eaf5ee; }
+.cond-st.cs-warn { color: #9a5205; background: #fbf1e3; }
+.cond-st.cs-na { color: #55504a; background: #f1eee6; }
+@media (min-width: 620px) {
+  .cond-row { grid-template-columns: 64px 96px 1.5fr 1fr; align-items: start; }
+  .cond-row > span:nth-child(4) { grid-column: auto; }
+  .cond-row.cond-head { display: grid; background: transparent; border: 0; padding: 0 9px; font-size: 11px; font-weight: 800; color: var(--muted); }
+}
+.evidence-details { margin: 8px 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.evidence-details > summary { cursor: pointer; padding: 12px 13px; font-size: 13px; font-weight: 800; color: var(--ink); list-style-position: inside; min-height: 44px; display: flex; align-items: center; }
+.evidence-details[open] > summary { border-bottom: 1px solid var(--line); }
+.evidence-details > .sect, .evidence-details > .verify-list, .evidence-details > .raw-block { padding: 10px 12px; margin: 0; border: 0; }
+.evidence-details .sect-head { margin-bottom: 6px; }
+.static-example { border: 1px solid var(--line-2); background: var(--card); }
+.static-example .audit-block { background: #fff; }
+.static-example .rebut-card { box-shadow: none; }
+.brand-text small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+
+#auditReport .ask-list .btn.small, #auditReport .ask-combined .btn, #auditReport .rebut-head-line .btn.small { min-height: 44px; min-width: 44px; }
