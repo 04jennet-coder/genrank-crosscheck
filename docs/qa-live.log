@@ -1,0 +1,60 @@
+PASS home hero audit headline — AI가 준 추천, 6개 AI 중 누구를 닮았을까?
+PASS home has audit textarea+button
+PASS 3 example answer chips — 3
+PASS hero category chips >= 6 — 8
+PASS home asof week+source — 이번 주 측정: 2026-52주 (2026-12-20 측정) · 방법론 v7.2 · 카테고리 622개 · 출처: GenRank.com
+PASS diff panel visible — 2026-51주 → 2026-52주
+PASS diff rows >= 4 — 8
+PASS diff demo tag shown when no saved — 6
+PASS diff has baby flip (꿈비 → 도노도노) — 공기청정기 및 냉난방 가전 예시 Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%) 강 정수기 예시 
+PASS home no horizontal overflow at 360
+PASS search empty state visible — ‘zzzz없는카테고리’과 맞는 측정 카테고리가 없어요.  ‘아기침대’, ‘유모차’, ‘노트북’처럼 일반명으로
+PASS search '아기침대' candidates — 1
+PASS receipt verdict split + 도노도노
+PASS receipt week+source footnote
+PASS axes 3 cards — 3
+PASS flags rendered — 3
+PASS flag leader flip — 1위 역전 지난주 2위 → 이번 주 1위 (도노도노) AI별 출처 분리 AI별 최다 인용 도메인이 표면 6곳 중 5곳에서 서로 다릅니다 주간↔4
+PASS 6 vote cards — 6
+PASS sparkline svg >= 4 — 5
+PASS cite rows >= 3 — 5
+PASS bias block HHI shown — 출처 편중 지수 유형 HHI 0.227 · 다양성 77/100  인용 답변 46개가 어떤 유형의 사이트를 인용했는지(한 답변이 여러 유형을 인용
+PASS votes note denominators (32 vs 48)
+PASS receipt canvas drawn — 338218
+PASS result no horizontal overflow at 360
+PASS raw digest shown on receipt — 7110dac7 vs 7110dac7
+PASS JS canonical sha256 == python raw_digest_8 — 7110dac7 vs 7110dac7
+PASS audit badge mismatch — 6개 AI 합의와 어긋남 이 감사 결과 저장  이 답의 1순위: 꿈비 (이번 주 2위) · 6개 AI 중 1곳이 최다 언급 1
+PASS audit fingerprint shown
+PASS audit primary 꿈비 + matched — 7
+PASS audit missing strong brand 도노도노
+PASS audit checklist 9 items — 9
+PASS audit ask 3 questions — 3
+PASS audit 3 stamps — 3
+PASS manual checklist checkbox works
+PASS save answer toast — 저장했어요 — 다음 주 Diff에서 내 답의 1순위 변동을 짚어 드려요
+PASS verify drawer opens
+PASS verify rows >= 12 — 19
+PASS verify rows all matched — warn=0
+PASS drawer shows raw JSON sections — 4
+PASS drawer mentions digest
+PASS verify drawer closes
+PASS save interest toggles — ★ 관심 저장됨
+PASS home saved list shows ★ 아기침대 with diff — ★ 유아 가구 및 아기침대 꿈비 → 도노도노 (1위 역전 · 격차 0.7% → 8.2%) 강
+PASS saved list hides demo 예시
+PASS 2026-51 week summary renders — AI CROSS-CHECK RECEIPT · 주차 고정 기록 유아 가구 및 아기침대 2026-51주 · 20
+PASS 2026-51 summary has diff
+PASS mock 404 error card — 시연용 시뮬레이션 (mock=404) 오류 상태를 재현한 화면입니다. 배너가 없으면 실제 API 응답으로 동
+PASS mock 429 retry-after card — 시연용 시뮬레이션 (mock=429) 오류 상태를 재현한 화면입니다. 배너가 없으면 실제 API 응답으로 동작합니다. 🧾 지금은 호출이 몰렸어요
+PASS mock 503 falls back to snapshot — 시연용 시뮬레이션 (mock=503) 실시간 API 503 오류 시 저장된 주간 스냅샷으로 자동 전환된 화면입니다. 저장된 주간 스냅샷으로 보여
+PASS mock timeout shows loading skeleton first — 4
+PASS mock timeout then fallback banner
+PASS mock stale banner
+PASS mock empty shows search empty
+PASS live API receipt (dev server)
+PASS live API payload digest present — 7110dac7
+PASS no mock banner on live path
+PASS touch targets >= 44px — [['.back-btn', 44], ['#verifyBtn', 52], ['#saveInterestBtn', 52], ['#abA', 44], ['#abB', 44], ['.share-actions .btn', 52]]
+PASS no console errors
+
+SUMMARY: 58 passed, 0 failed
