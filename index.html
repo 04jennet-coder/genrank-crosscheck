@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 교차검증 영수증 · 사기 전 6개 AI 교차검증</title>
+<meta name="description" content="아기침대·유모차·노트북처럼 큰 지출을 앞두고, GenRank.com이 매주 6개 AI 서비스에 같은 질문을 던져 모은 결과로 AI마다 추천이 어떻게 다른지와 지금 사도 되는지를 한 장의 영수증으로 보여줍니다.">
+<meta name="theme-color" content="#f7f4ee">
+<meta property="og:title" content="AI 교차검증 영수증">
+<meta property="og:description" content="큰돈 쓰기 전, 여섯 AI의 답을 영수증 한 장으로. GenRank.com 데이터 기반.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="topbar">
+  <a class="brand" href="./" id="brandLink" aria-label="AI 교차검증 영수증 홈">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12v19l-2.5-1.8L13 21.5l-2.5-1.8L8 21.5l-2-1.6z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>
+    </span>
+    <span class="brand-text">AI 교차검증 영수증</span>
+  </a>
+  <span class="topbar-week" id="topbarWeek">불러오는 중…</span>
+</header>
+
+<main id="main">
+  <!-- ============================== HOME ============================== -->
+  <section id="view-home" class="view" aria-labelledby="heroTitle">
+    <section class="hero">
+      <p class="eyebrow">큰 지출 전 · 6개 AI 교차검증</p>
+      <h1 class="hero-title" id="heroTitle">큰돈 쓰기 전,<br>여섯 AI의 답을<br>영수증 한 장으로.</h1>
+      <p class="hero-lede">아기침대부터 노트북까지. GenRank.com이 매주 6개 AI 서비스에 같은 질문을 던져 모은 결과로, <strong>AI마다 추천이 어떻게 다른지</strong>와 <strong>지금 사도 되는지</strong>를 한 장의 영수증으로 판정합니다.</p>
+
+      <form class="search" id="searchForm" role="search" autocomplete="off">
+        <label class="sr-only" for="searchInput">카테고리 검색</label>
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </span>
+        <input id="searchInput" class="search-input" type="search" inputmode="search" enterkeyhint="search"
+               placeholder="아기침대, 유모차, 노트북…" aria-describedby="searchHint">
+        <button class="search-btn" type="submit">찾기</button>
+      </form>
+      <p class="sr-only" id="searchHint">카테고리 이름이나 질문에 나오는 단어로 검색합니다.</p>
+
+      <div class="chips" id="heroChips" aria-label="인기 카테고리"></div>
+      <p class="asof" id="heroAsof"></p>
+    </section>
+
+    <section class="panel" id="searchPanel" hidden aria-live="polite">
+      <div class="panel-head">
+        <h2 class="panel-title" id="searchTitle">검색 결과</h2>
+        <button class="link-btn" id="clearSearch" type="button">닫기</button>
+      </div>
+      <div id="searchResults" class="cand-list"></div>
+      <div id="searchEmpty" class="empty" hidden>
+        <p class="empty-title">이 이름의 카테고리는 아직 없어요.</p>
+        <p class="empty-sub">‘아기침대’, ‘유모차’, ‘노트북’처럼 일반명으로 검색해 보세요.</p>
+        <div class="chips" id="emptyChips"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="recentPanel" hidden>
+      <div class="panel-head">
+        <h2 class="panel-title">내가 본 목록</h2>
+        <button class="link-btn" id="clearRecent" type="button">비우기</button>
+      </div>
+      <div id="recentList" class="recent-list"></div>
+    </section>
+
+    <section class="panel" id="changesPanel" hidden>
+      <div class="panel-head">
+        <h2 class="panel-title">이번 주 1위가 바뀐 카테고리</h2>
+      </div>
+      <p class="panel-sub" id="changesSub"></p>
+      <div id="changesList" class="changes-list"></div>
+    </section>
+
+    <section class="howto" aria-labelledby="howtoTitle">
+      <h2 class="howto-title" id="howtoTitle">영수증은 이렇게 읽습니다</h2>
+      <ol class="howto-list">
+        <li><strong>판정</strong> GenRank.com의 이번 주 종합 1위를 기준으로, 6개 AI가 각각 누구를 가장 많이 불렀는지(1위 지목률 V)와 얼마나 고르게 언급했는지(근접 합의도 C)를 봅니다.</li>
+        <li><strong>6표 패널</strong> 표면별로 가장 많이 언급된 이름과 ‘답변 N개 중 M개 언급’을 그대로 보여줍니다.</li>
+        <li><strong>4주 흐름·출처</strong> 최근 4주 순위 변화와, 그 순위를 만든 답변이 어떤 사이트를 인용했는지 확인합니다.</li>
+      </ol>
+      <p class="disclaimer">AI가 추천한 빈도 기준 · 품질·판매 순위 아님. 조합 지표(V·C·S·T)는 GenRank.com 점수가 아닌 이 앱의 자체 지표입니다. 원본 데이터 출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a></p>
+    </section>
+  </section>
+
+  <!-- ============================== RESULT ============================== -->
+  <section id="view-result" class="view" hidden aria-live="polite">
+    <div class="result-top">
+      <button class="back-btn" id="backBtn" type="button">← 다른 카테고리 검색</button>
+    </div>
+    <div id="resultBody"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p><strong>출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a></strong> · AI 추천 빈도 기준 · 품질·판매 순위 아님</p>
+  <p>GenRank.com 공개 API v2로 받은 주간 데이터를 서버에서 집계해 보여줍니다. 이 앱의 판정(V·C·S·T)과 영수증은 GenRank.com의 결론이 아닌 자체 조합 지표입니다.</p>
+</footer>
+
+<div class="sticky-note" id="stickyNote" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
