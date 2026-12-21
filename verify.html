@@ -1085,7 +1085,7 @@ test_static_example_in_index_is_built_from_same_snapshot (test_verdict.TestRebut
 test_verify_html_has_raw_table_and_digest (test_verdict.TestRebuttalStaticEvidence.test_verify_html_has_raw_table_and_digest) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 0.016s
+Ran 32 tests in 0.013s
 
 OK
 </pre>
@@ -1158,7 +1158,72 @@ PASS no console errors
 SUMMARY: 64 passed, 0 failed
 </pre>
   <h3>Playwright 360×800 iPhone UA QA — 라이브 배포 (<code>docs/qa-live.log</code>)</h3>
-  <pre>(live QA log will be produced after deploy)
+  <pre>PASS home hero headline (되물으세요) — AI가 준 추천, 사기 전에 한 번 되물으세요
+PASS home has audit textarea+button
+PASS audit button label 반문 만들기 — 반문 만들기
+PASS 3 example answer chips — 3
+PASS hero category chips &gt;= 6 — 8
+PASS home asof week+source — 이번 주 측정: 2026-52주 (2026-12-20 측정) · 방법론 v7.2 · 카테고리 622개 · 출처: GenRank.com
+PASS week diff panel visible — 2026-51주 → 2026-52주
+PASS diff rows &gt;= 4 — 8
+PASS diff has baby flip (꿈비 → 도노도노) — 공기청정기 및 냉난방 가전 예시 Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%) 강 정수기 예시 
+PASS static example report visible on home
+PASS static example has 누락·유통기한·쏠림 cards — 3
+PASS static example numbers match snapshot — …
+PASS static example verdict label
+PASS static example has 반문 3개 + prompt + 조건 5 — 5
+PASS static example alias note IKEA TROFAST
+PASS footer links verify.html + demo
+PASS old identity vocabulary absent on home
+PASS home no horizontal overflow at 360
+PASS search empty state visible — ‘zzzz없는카테고리’과 맞는 측정 카테고리가 없어요.  ‘아기침대’, ‘유모차’, ‘노트북’처럼 일반명으로
+PASS search &#x27;아기침대&#x27; candidates — 1
+PASS result shows audit paste box
+PASS result shows 반문 리포트 header
+PASS evidence details 5 panels — 5
+PASS evidence text in DOM (vote cards 6, HHI 0.227, 104.8437) — 6
+PASS verify rows &gt;= 18 all matched — 19
+PASS raw JSON blocks 4 — 4
+PASS raw digest shown and equals meta.raw_digest_8 — 7110dac7 vs 7110dac7
+PASS JS canonical sha256 == python raw_digest_8 — 7110dac7 vs 7110dac7
+PASS result no horizontal overflow at 360
+PASS 3 rebuttal cards rendered — 3
+PASS card1 누락 도노도노 missing
+PASS card2 유통기한 label 기준 주에 따라 엇갈림
+PASS card3 쏠림 52.2% + blog.naver.com 28.3%
+PASS matched brands include 꿈비 + 이케아 alias group — 4
+PASS ask 3 questions + 1 combined copy — 4
+PASS conditions 5 rows (통과/주의) — 5
+PASS conditions include 줄어든 판도 변동 0.7%→8.2%
+PASS honesty note (품질·안전 판정 아님)
+PASS report shows 출처 GenRank.com + week
+PASS old identity vocabulary absent in report
+PASS rebuttal card canvas drawn — 290626
+PASS copy prompt button works — 질문을 복사했어요
+PASS save answer toast + label — 저장했어요 — 다음 주 변동에서 내 답의 1순위를 먼저 짚어 드려요
+PASS save interest toggles — ★ 관심 저장됨
+PASS home saved list shows ★ 아기침대 with diff — ★ 유아 가구 및 아기침대 꿈비 → 도노도노 (1위 역전 · 격차 0.7% → 8.2%) 강
+PASS 2026-51 week summary renders — 반문 · 주차 고정 기록 유아 가구 및 아기침대 2026-51주 · 2026-12-13 측정 · 방법론 v7
+PASS 2026-51 summary has diff 1위 역전
+PASS mock 404 error card — 시연용 시뮬레이션 (mock=404) 오류 상태를 재현한 화면입니다. 배너가 없으면 실제 API 응답으로 동작합니다. 🧾 이 
+PASS real 404 (unknown key) error card — 🧾 이 카테고리를 찾을 수 없어요 GenRank.com에 아직 이 카테고리의 주간 순위가 없거나, 이름이 바뀌었을 수 있어요.
+PASS mock 429 retry-after card — 시연용 시뮬레이션 (mock=429) 오류 상태를 재현한 화면입니다. 배너가 없으면 실제 API 응답으로 동작합니다. 🧾 지금
+PASS mock 503 falls back to snapshot — 시연용 시뮬레이션 (mock=503) 실시간 API 503 오류 시 저장된 주간 스냅샷으로 자동 전환된 화면입니다. 저장된 주
+PASS mock timeout shows loading skeleton first — 4
+PASS mock timeout then fallback banner
+PASS mock stale banner
+PASS mock empty shows search empty
+PASS API 404 status for unknown key — 404
+PASS API 400 status for invalid key — 400
+PASS live API result (dev server) shows 도노도노 104.8437
+PASS live API payload digest present — 7110dac7
+PASS no mock banner on live path
+PASS verify.html static table 26/26 + digest 7110dac7
+PASS verify.html has raw JSON, diff flips, error table, QA logs
+PASS touch targets &gt;= 44px — [[&#x27;.back-btn&#x27;, 44], [&#x27;#auditRunBtn&#x27;, 46], [&#x27;#saveInterestBtn&#x27;, 44], [&#x27;#saveAnswerBtn&#x27;, 44], [&#x27;.share-actions .btn&#x27;, 52], [&#x27;#askBlock [data-copyq]&#x27;, 44]]
+PASS no console errors
+
+SUMMARY: 64 passed, 0 failed
 </pre>
 
   <h2>6. 이 페이지에서 확인할 수 있는 것 / 없는 것</h2>

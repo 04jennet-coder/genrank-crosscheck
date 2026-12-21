@@ -234,6 +234,7 @@ with sync_playwright() as p:
     vt = page.locator("body").inner_text()
     note("verify.html static table 26/26 + digest 7110dac7", "26/26" in vt and "7110dac7" in vt and "104.8437" in vt and "102.9247" in vt)
     note("verify.html has raw JSON, diff flips, error table, QA logs", "IKEA TROFAST Storage System" in vt and "1위 역전" in vt and "mock=429" in vt and "SUMMARY" in vt)
+    page.screenshot(path=str(OUT / "10_verify_html.png"))
 
     # 10. touch target sizes (main buttons >= 44px) — back on result page
     page.goto(BASE + "/?mock=stale&key=products-baby-nursery", wait_until="networkidle")
