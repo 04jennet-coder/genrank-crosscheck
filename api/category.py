@@ -15,6 +15,7 @@ write the weekly static snapshot under data/featured/.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -150,6 +151,8 @@ def compute_verdict(rankings: list, matrix: dict | None, history: dict | None) -
         "per_surface": [],
         "weeks_used": 0,
         "leader_rank_history": [],
+        "rank_gap": None,
+        "momentum": None,
         "notes": [],
         "reason": None,
     }
@@ -170,6 +173,30 @@ def compute_verdict(rankings: list, matrix: dict | None, history: dict | None) -
         "previous_rank": leader.get("previous_rank"),
         "delta": (leader.get("previous_rank") - leader.get("rank", 1))
         if leader.get("previous_rank") is not None else None,
+    }
+
+    # ---- 1위 격차 (rank gap, from GenRank.com raw scores) ------------------ #
+    # gap_pct = (score[1st] - score[2nd]) / score[1st] * 100, within the same
+    # category and week only (scores are not comparable across categories).
+    if len(rankings) >= 2 and (_safe_float(leader.get("score"), 0.0) or 0.0) > 0:
+        s1 = _safe_float(leader.get("score"), 0.0)
+        s2 = _safe_float(rankings[1].get("score"), 0.0)
+        out["rank_gap"] = {
+            "leader_score": round(s1, 4),
+            "runner_up": rankings[1].get("name"),
+            "runner_up_score": round(s2, 4),
+            "gap_pct": round(100.0 * (s1 - s2) / s1, 1),
+        }
+
+    # momentum defaults (no history yet)
+    out["momentum"] = {
+        "previous_rank": leader.get("previous_rank"),
+        "delta": out["leader"]["delta"],
+        "rank_4w_ago": None,
+        "change_4w": None,
+        "streak_at_1": None,
+        "reversed_4w": False,
+        "weeks": [],
     }
 
     # ---- T: 4-week hold (independent of matrix) --------------------------- #
@@ -213,6 +240,31 @@ def compute_verdict(rankings: list, matrix: dict | None, history: dict | None) -
                 "4주 수성력 T: 비교 가능한 최근 %d주 중 %d주를 1위로 지킴" % (len(hist_weeks), held)
             )
         # (weeks beyond the last 4 are simply not used for T)
+
+        # ---- 주간 순위 모멘텀 (momentum / reversal) ----------------------- #
+        seq = [r["rank"] for r in ranks]
+        known = [r for r in seq if r is not None]
+        last_rank = seq[-1] if seq else None
+        streak = 0
+        for rk in reversed(seq):
+            if rk == 1:
+                streak += 1
+            else:
+                break
+        prior_known = [r for r in seq[:-1] if r is not None]
+        rank_before_streak = seq[-streak - 1] if (seq and streak and len(seq) > streak) else None
+        reversed_4w = bool(last_rank == 1 and rank_before_streak not in (None, 1))
+        first_rank = next((r for r in seq if r is not None), None)
+        out["momentum"] = {
+            "previous_rank": leader.get("previous_rank"),
+            "delta": out["leader"]["delta"],
+            "rank_4w_ago": first_rank,
+            "change_4w": (first_rank - 1) if (first_rank is not None and last_rank == 1) else None,
+            "streak_at_1": streak if seq else None,
+            "rank_before_streak": rank_before_streak,
+            "reversed_4w": reversed_4w,
+            "weeks": ranks,
+        }
 
     # ---- matrix-based components (V, C, S) -------------------------------- #
     if not matrix or not (matrix.get("surfaces") or []) or not (matrix.get("rows") or []):
@@ -471,7 +523,7 @@ def verdict_copy(verdict: dict, leader: dict, code: str):
 # Summaries for the UI
 # --------------------------------------------------------------------------- #
 
-def summarize_matrix(matrix: dict | None, limit_rows: int = 12) -> dict | None:
+def summarize_matrix(matrix: dict | None, limit_rows: int = 50) -> dict | None:
     if not matrix or not (matrix.get("surfaces") or []) or not (matrix.get("rows") or []):
         return None
     surfaces = []
@@ -503,14 +555,14 @@ def summarize_matrix(matrix: dict | None, limit_rows: int = 12) -> dict | None:
     }
 
 
-def summarize_history(history: dict | None, leader: dict | None, weeks_keep: int = 6) -> dict | None:
+def summarize_history(history: dict | None, leader: dict | None, weeks_keep: int = 6, series_keep: int = 10) -> dict | None:
     if not history:
         return None
     weeks = sorted(history.get("weeks") or [], key=lambda w: w.get("week_start") or "")
     weeks = weeks[-weeks_keep:]
     week_starts = [w.get("week_start") for w in weeks]
     entities = history.get("entities") or []
-    # keep the leader first, then current top 5
+    # keep the leader first, then current top N
     ordered = []
     if leader:
         for e in entities:
@@ -518,12 +570,12 @@ def summarize_history(history: dict | None, leader: dict | None, weeks_keep: int
                 ordered.append(e)
                 break
     for e in entities:
-        if len(ordered) >= 5:
+        if len(ordered) >= series_keep:
             break
         if e not in ordered:
             ordered.append(e)
     series = []
-    for e in ordered[:5]:
+    for e in ordered[:series_keep]:
         pts = []
         for wk in week_starts:
             rank = None
@@ -544,6 +596,89 @@ TYPE_KO = {
     "portal": "포털", "social": "소셜", "community": "커뮤니티", "directory": "리뷰·중개",
     "shopping": "쇼핑", "media": "언론", "reference": "참고 자료", "public": "공공", "other": "그 밖",
 }
+
+
+def compute_citation_index(cit: dict | None) -> dict | None:
+    """출처 편중/다양성 지수 (this app's own derived index, NOT a GenRank.com score).
+
+    Uses the complete `types` breakdown of the citations response (all nine
+    source types, folded over every domain of the week, not cut by `limit`).
+
+    * hhi            Herfindahl index over the nine type shares (0..1).
+                     A higher value means the answers lean on fewer source types.
+    * diversity_pct  100 * (1 - hhi) : simple diversity score (0..100).
+    * top_type       the type with the largest share of citing answers.
+    * top_domain     the most cited domain and its share of all citing answers.
+    * ai_top_domains per-surface most-cited domain (from the domains returned,
+                     limit=8) and how many distinct domains the surfaces rely on.
+    """
+    if not cit:
+        return None
+    types_raw = cit.get("types") or []
+    rows = []
+    for t in types_raw:
+        responses = sum(int(b.get("responses") or 0) for b in (t.get("by_model") or []))
+        rows.append({"type": t.get("type"), "label": TYPE_KO.get(t.get("type"), t.get("type")), "responses": responses})
+    total = sum(r["responses"] for r in rows)
+    if total <= 0:
+        return None
+    for r in rows:
+        r["share_pct"] = round(100.0 * r["responses"] / total, 1)
+    rows.sort(key=lambda r: -r["responses"])
+    shares = [r["responses"] / total for r in rows if r["responses"] > 0]
+    hhi = sum(s * s for s in shares)
+
+    cited_total = sum(int(a.get("cited_answers") or 0) for a in (cit.get("answers") or []))
+    for r in rows:
+        r["cited_pct"] = round(100.0 * r["responses"] / cited_total, 1) if cited_total else None
+    named = [r for r in rows if r["type"] != "other"]
+    top_named_type = None
+    if named and cited_total:
+        n0 = named[0]
+        top_named_type = {
+            "type": n0["type"], "label": n0["label"], "responses": n0["responses"],
+            "share_pct": n0["share_pct"], "cited_pct": n0["cited_pct"],
+        }
+
+    top_domain = None
+    domains = cit.get("domains") or []
+    if domains and cited_total > 0:
+        d0 = domains[0]
+        top_domain = {
+            "domain": d0.get("domain"),
+            "type": d0.get("type"),
+            "type_label": TYPE_KO.get(d0.get("type"), d0.get("type")),
+            "responses": int(d0.get("responses") or 0),
+            "share_pct": round(100.0 * int(d0.get("responses") or 0) / cited_total, 1),
+        }
+
+    # per-surface most-cited domain (over the domains returned by limit=8)
+    ai_top = []
+    for a in cit.get("answers") or []:
+        mid = a.get("model_id")
+        best = None
+        for d in domains:
+            for b in d.get("by_model") or []:
+                if b.get("model_id") == mid and int(b.get("responses") or 0) > 0:
+                    if best is None or int(b.get("responses") or 0) > best["responses"]:
+                        best = {"model_id": mid, "domain": d.get("domain"), "type": d.get("type"),
+                                "responses": int(b.get("responses") or 0), "answers": int(b.get("answers") or 0)}
+        if best:
+            ai_top.append(best)
+    distinct_ai_domains = len({x["domain"] for x in ai_top})
+
+    return {
+        "hhi": round(hhi, 3),
+        "diversity_pct": int(round(100.0 * (1.0 - hhi))),
+        "active_types": sum(1 for r in rows if r["responses"] > 0),
+        "top_type": rows[0],
+        "top_named_type": top_named_type,
+        "types": rows,
+        "top_domain": top_domain,
+        "ai_top_domains": ai_top,
+        "distinct_ai_top_domains": distinct_ai_domains,
+        "cited_answers": cited_total,
+    }
 
 
 def summarize_citations(cit: dict | None, domains_keep: int = 6) -> dict | None:
@@ -617,7 +752,144 @@ def summarize_citations(cit: dict | None, domains_keep: int = 6) -> dict | None:
         "types": types,
         "domains": domains,
         "top_by_model": top_by_model,
+        "index": compute_citation_index(cit),
     }
+
+
+def canonical_json(value) -> str:
+    """Stable JSON string (sorted keys, no spaces) for the raw excerpt digest."""
+    if isinstance(value, dict):
+        return "{" + ",".join(json.dumps(k, ensure_ascii=False) + ":" + canonical_json(value[k]) for k in sorted(value.keys())) + "}"
+    if isinstance(value, (list, tuple)):
+        return "[" + ",".join(canonical_json(v) for v in value) + "]"
+    if value is True:
+        return "true"
+    if value is False:
+        return "false"
+    if value is None:
+        return "null"
+    if isinstance(value, float):
+        return str(int(value)) if value.is_integer() else repr(value)
+    if isinstance(value, int):
+        return str(value)
+    return json.dumps(value, ensure_ascii=False)
+
+
+def raw_digest(raw: dict) -> str:
+    return hashlib.sha256(canonical_json(raw).encode("utf-8")).hexdigest()[:8]
+
+
+def raw_excerpts(rankings_resp: dict, matrix_resp: dict | None, history_resp: dict | None,
+                 citations_resp: dict | None, leader: dict | None) -> dict:
+    """Raw API v2 fields that the screen numbers are read from (for the verify drawer).
+
+    Only the fields the UI uses are kept: rankings top 3, matrix surfaces and
+    top 3 rows, the leader's history points, citations answers / types / top 2
+    domains. Endpoints are listed verbatim so a reader can compare with the
+    GenRank.com API docs.
+    """
+    leader = leader or {}
+    key = ((rankings_resp or {}).get("category") or {}).get("key") or ""
+    out = {
+        "endpoints": [
+            "GET /categories/%s/rankings?language=ko&limit=10" % key,
+            "GET /categories/%s/matrix?language=ko&limit=50" % key,
+            "GET /categories/%s/history?language=ko&weeks=8&top=10" % key,
+            "GET /categories/%s/citations?language=ko&limit=8&urls=2" % key,
+        ]
+    }
+    if rankings_resp:
+        out["rankings"] = {
+            "week_start": rankings_resp.get("week_start"),
+            "previous_week": rankings_resp.get("previous_week"),
+            "methodology_version": rankings_resp.get("methodology_version"),
+            "total": rankings_resp.get("total"),
+            "rankings": [
+                {k: r.get(k) for k in ("id", "slug", "name", "rank", "score", "previous_rank")}
+                for r in (rankings_resp.get("rankings") or [])[:3]
+            ],
+        }
+    if matrix_resp:
+        mrows = matrix_resp.get("rows") or []
+        # top 3 rows + the row each surface picked as its most-mentioned brand
+        keep_idx = list(range(min(3, len(mrows))))
+        for si in range(len(matrix_resp.get("surfaces") or [])):
+            best_i, best_m = None, 0
+            for ri, r in enumerate(mrows):
+                cells = r.get("cells") or []
+                if si < len(cells):
+                    mv = int(cells[si].get("mentions") or 0)
+                    if mv > best_m:
+                        best_i, best_m = ri, mv
+            if best_i is not None and best_i not in keep_idx:
+                keep_idx.append(best_i)
+        keep_idx.sort()
+        rows = []
+        for ri in keep_idx:
+            r = mrows[ri]
+            rows.append({
+                "id": r.get("id"),
+                "slug": r.get("slug"),
+                "name": r.get("name"),
+                "rank": r.get("rank"),
+                "cells": [{"model_id": c.get("model_id"), "trials": c.get("trials"), "mentions": c.get("mentions")}
+                          for c in (r.get("cells") or [])],
+                "total": r.get("total"),
+            })
+        out["matrix"] = {
+            "window": matrix_resp.get("window"),
+            "surfaces": [{k: s.get(k) for k in ("model_id", "name", "role", "weight")}
+                         for s in (matrix_resp.get("surfaces") or [])],
+            "rows": rows,
+            "rows_returned": len(mrows),
+        }
+    if history_resp:
+        weeks = sorted(history_resp.get("weeks") or [], key=lambda w: w.get("week_start") or "")[-6:]
+        target = None
+        for e in history_resp.get("entities") or []:
+            if e.get("id") == leader.get("id") or e.get("name") == leader.get("name"):
+                target = e
+                break
+        pts = []
+        if target is not None:
+            for p in history_resp.get("points") or []:
+                if p.get("entity_id") == target.get("id"):
+                    pts.append({"week_start": p.get("week_start"), "entity_id": p.get("entity_id"),
+                                "rank": p.get("rank"), "score": p.get("score")})
+        out["history"] = {
+            "weeks": [{"week_start": w.get("week_start"), "methodology_version": w.get("methodology_version")} for w in weeks],
+            "entity": ({"id": target.get("id"), "slug": target.get("slug"), "name": target.get("name"),
+                        "current_rank": target.get("current_rank")} if target else None),
+            "points": pts,
+        }
+    if citations_resp:
+        domains = []
+        for d in (citations_resp.get("domains") or [])[:2]:
+            domains.append({
+                "domain": d.get("domain"),
+                "type": d.get("type"),
+                "responses": d.get("responses"),
+                "questions": d.get("questions"),
+                "models": d.get("models"),
+                "by_model": [{"model_id": b.get("model_id"), "responses": b.get("responses"),
+                              "questions": b.get("questions"), "answers": b.get("answers")}
+                             for b in (d.get("by_model") or [])],
+                "urls": [{"url": u.get("url"), "title": u.get("title"), "responses": u.get("responses")}
+                         for u in (d.get("urls") or [])[:1]],
+            })
+        out["citations"] = {
+            "week_start": citations_resp.get("week_start"),
+            "weeks": (citations_resp.get("weeks") or [])[:6],
+            "answers": [{k: a.get(k) for k in ("model_id", "asked", "answers", "cited_answers")}
+                        for a in (citations_resp.get("answers") or [])],
+            "types": [{"type": t.get("type"),
+                       "by_model": [{"model_id": b.get("model_id"), "responses": b.get("responses"),
+                                     "questions": b.get("questions"), "answers": b.get("answers")}
+                                    for b in (t.get("by_model") or [])]}
+                      for t in (citations_resp.get("types") or [])],
+            "domains": domains,
+        }
+    return out
 
 
 def build_payload(rankings_resp: dict, matrix_resp: dict | None, history_resp: dict | None,
@@ -631,6 +903,8 @@ def build_payload(rankings_resp: dict, matrix_resp: dict | None, history_resp: d
     rankings = rankings_resp.get("rankings") or []
 
     verdict = compute_verdict(rankings, matrix_resp, history_resp)
+    citations_summary = summarize_citations(citations_resp)
+    raw = raw_excerpts(rankings_resp, matrix_resp, history_resp, citations_resp, verdict.get("leader"))
 
     rank_rows = []
     for r in rankings[:10]:
@@ -666,8 +940,9 @@ def build_payload(rankings_resp: dict, matrix_resp: dict | None, history_resp: d
         "total_ranked": rankings_resp.get("total"),
         "matrix": summarize_matrix(matrix_resp),
         "history": summarize_history(history_resp, verdict.get("leader")),
-        "citations": summarize_citations(citations_resp),
+        "citations": citations_summary,
         "verdict": verdict,
+        "raw": raw,
         "meta": {
             "source": SOURCE_NAME,
             "api_version": API_VERSION,
@@ -675,6 +950,7 @@ def build_payload(rankings_resp: dict, matrix_resp: dict | None, history_resp: d
             "payload_schema": SCHEMA_VERSION,
             "stale_at": stale_at,          # X-GenRank-Stale header value, if any
             "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
+            "raw_digest_8": raw_digest(raw),
             "partial": partial or [],
             "disclaimer": "AI 추천 빈도 기준 · 품질·판매 순위 아님. 조합 지표는 GenRank.com 점수가 아닌 이 앱의 자체 지표입니다.",
         },

@@ -235,6 +235,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", default="", help="comma separated keys to rebuild (skip meta/index rewrite)")
     parser.add_argument("--meta-only", action="store_true", help="only rebuild data/meta.json and data/index.json from existing featured files")
+    parser.add_argument("--no-meta", action="store_true", help="with --only: skip the meta.json rewrite (saves /models, /methodology, /runs calls)")
     parser.add_argument("--delay", type=float, default=2.1, help="seconds between API calls (default 2.1 => <30/min)")
     parser.add_argument("--skip-index", action="store_true")
     args = parser.parse_args()
@@ -250,12 +251,14 @@ def main():
 
     only = [k.strip() for k in args.only.split(",") if k.strip()]
 
-    categories_resp = api.get("/categories", {"language": "ko", "limit": "1000"})
-    categories = categories_resp.get("categories") or []
-    by_key = {c["key"]: c for c in categories}
-    missing = [k for k in FEATURED if k not in by_key]
-    if missing:
-        sys.exit("featured keys not found in /categories: %s" % ", ".join(missing))
+    categories = []
+    if not (args.no_meta and args.skip_index):
+        categories_resp = api.get("/categories", {"language": "ko", "limit": "1000"})
+        categories = categories_resp.get("categories") or []
+        by_key = {c["key"]: c for c in categories}
+        missing = [k for k in FEATURED if k not in by_key]
+        if missing:
+            sys.exit("featured keys not found in /categories: %s" % ", ".join(missing))
 
     targets = [] if args.meta_only else (only or list(FEATURED))
 
@@ -320,7 +323,7 @@ def main():
         })
 
     # --- meta.json ----------------------------------------------------------- #
-    if payloads:
+    if payloads and not args.no_meta:
         first = next(iter(payloads.values()))
         week_start = first["week"].get("week_start")
         week_label = first["week"].get("week_label")

@@ -334,5 +334,110 @@ class TestEdgeCases(unittest.TestCase):
         self.assertEqual(top["serpapi/naver-ai-overview"], "blog.naver.com")
 
 
+class TestAxesAndRaw(unittest.TestCase):
+    """3축(표심·순위 탄력·출처 구조) 계산과 원문 발췌(raw) — 화면 검증 드로어용."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rankings = make_rankings("도노도노", prev_rank=2, others=[("꿈비", 1), ("이케아", 3)])
+        cls.rankings["rankings"][0]["score"] = 104.8437
+        cls.rankings["rankings"][1]["score"] = 96.2586
+        cls.matrix = make_matrix(BABY_ROWS, trials=32)
+        cls.history = make_history("도노도노", [2, 2, 2, 1])
+        cls.cit = {
+            "week_start": "2026-12-20",
+            "weeks": ["2026-12-20", "2026-12-13"],
+            "answers": [
+                {"model_id": "openai/gpt-6-luna", "asked": 8, "answers": 8, "cited_answers": 7},
+                {"model_id": "serpapi/naver-ai-overview", "asked": 8, "answers": 7, "cited_answers": 7},
+            ],
+            "types": [
+                {"type": "portal", "by_model": [
+                    {"model_id": "openai/gpt-6-luna", "responses": 1, "questions": 1, "answers": 8},
+                    {"model_id": "serpapi/naver-ai-overview", "responses": 6, "questions": 5, "answers": 7}]},
+                {"type": "shopping", "by_model": [
+                    {"model_id": "openai/gpt-6-luna", "responses": 5, "questions": 4, "answers": 8},
+                    {"model_id": "serpapi/naver-ai-overview", "responses": 1, "questions": 1, "answers": 7}]},
+            ],
+            "domains": [
+                {"domain": "blog.naver.com", "type": "portal", "responses": 6, "questions": 5, "models": 1,
+                 "by_model": [{"model_id": "openai/gpt-6-luna", "responses": 0, "answers": 8},
+                              {"model_id": "serpapi/naver-ai-overview", "responses": 6, "answers": 7}],
+                 "urls": [{"url": "https://blog.naver.com/x", "title": "t", "responses": 3}]},
+                {"domain": "shopping.example", "type": "shopping", "responses": 5, "questions": 4, "models": 1,
+                 "by_model": [{"model_id": "openai/gpt-6-luna", "responses": 5, "answers": 8},
+                              {"model_id": "serpapi/naver-ai-overview", "responses": 0, "answers": 7}],
+                 "urls": [{"url": "https://shopping.example/p", "title": "p", "responses": 4}]},
+            ],
+        }
+
+    def test_rank_gap(self):
+        v = api.compute_verdict(self.rankings["rankings"], self.matrix, self.history)
+        self.assertAlmostEqual(v["rank_gap"]["gap_pct"], 8.2, places=1)
+        self.assertEqual(v["rank_gap"]["runner_up"], "꿈비")
+        self.assertEqual(v["rank_gap"]["leader_score"], 104.8437)
+        self.assertEqual(v["rank_gap"]["runner_up_score"], 96.2586)
+
+    def test_momentum_reversal(self):
+        v = api.compute_verdict(self.rankings["rankings"], self.matrix, self.history)
+        mom = v["momentum"]
+        self.assertEqual(mom["previous_rank"], 2)
+        self.assertEqual(mom["delta"], 1)
+        self.assertTrue(mom["reversed_4w"])
+        self.assertEqual(mom["rank_before_streak"], 2)
+        self.assertEqual(mom["streak_at_1"], 1)
+        self.assertEqual([w["rank"] for w in mom["weeks"]], [2, 2, 2, 1])
+
+    def test_momentum_steady_leader(self):
+        rankings = make_rankings("A", prev_rank=1)
+        matrix = make_matrix([make_row(1, "A", [5, 4, 4, 6, 5, 7])], trials=32)
+        history = make_history("A", [1, 1, 1, 1])
+        v = api.compute_verdict(rankings["rankings"], matrix, history)
+        self.assertFalse(v["momentum"]["reversed_4w"])
+        self.assertEqual(v["momentum"]["streak_at_1"], 4)
+        self.assertIsNone(v["momentum"]["rank_before_streak"])
+
+    def test_citation_index(self):
+        idx = api.compute_citation_index(self.cit)
+        # type responses: portal 7, shopping 6 → shares 7/13, 6/13 → HHI 0.503
+        self.assertAlmostEqual(idx["hhi"], 0.503, places=3)
+        self.assertEqual(idx["diversity_pct"], 50)
+        self.assertEqual(idx["active_types"], 2)
+        self.assertEqual(idx["top_type"]["type"], "portal")
+        self.assertEqual(idx["top_type"]["share_pct"], 53.8)
+        self.assertEqual(idx["top_type"]["cited_pct"], 50.0)  # 7 / 14 cited answers
+        self.assertEqual(idx["top_named_type"]["label"], "포털")
+        self.assertEqual(idx["top_domain"]["domain"], "blog.naver.com")
+        self.assertEqual(idx["top_domain"]["share_pct"], 42.9)  # 6 / 14
+        self.assertEqual(idx["distinct_ai_top_domains"], 2)
+        self.assertEqual(len(idx["ai_top_domains"]), 2)
+
+    def test_summary_carries_index(self):
+        s = api.summarize_citations(self.cit)
+        self.assertIn("index", s)
+        self.assertAlmostEqual(s["index"]["hhi"], 0.503, places=3)
+
+    def test_payload_three_axes_and_raw(self):
+        p = api.build_payload(self.rankings, self.matrix, self.history, self.cit, source="snapshot")
+        self.assertEqual(p["verdict"]["rank_gap"]["gap_pct"], 8.2)
+        self.assertTrue(p["verdict"]["momentum"]["reversed_4w"])
+        self.assertIn("index", p["citations"])
+        raw = p["raw"]
+        self.assertEqual(raw["rankings"]["week_start"], "2026-12-20")
+        self.assertEqual(raw["rankings"]["rankings"][0]["name"], "도노도노")
+        self.assertEqual(raw["rankings"]["rankings"][0]["score"], 104.8437)
+        self.assertEqual(raw["rankings"]["rankings"][0]["previous_rank"], 2)
+        self.assertEqual(len(raw["matrix"]["surfaces"]), 6)
+        self.assertTrue(any(r["name"] == "도노도노" for r in raw["matrix"]["rows"]))
+        self.assertEqual(raw["history"]["entity"]["name"], "도노도노")
+        self.assertEqual([pt["rank"] for pt in raw["history"]["points"]], [2, 2, 2, 1])
+        self.assertEqual(raw["citations"]["answers"][0]["asked"], 8)
+        self.assertEqual(raw["citations"]["domains"][0]["domain"], "blog.naver.com")
+        self.assertEqual(len(raw["endpoints"]), 4)
+        # matrix rows keep all 50-name list for the answer audit
+        self.assertIn("all_names", p["matrix"])
+        self.assertEqual(len(p["matrix"]["rows"]), len(BABY_ROWS))
+
+
 if __name__ == "__main__":
     unittest.main()
