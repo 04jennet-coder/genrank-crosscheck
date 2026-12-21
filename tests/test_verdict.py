@@ -1,0 +1,338 @@
+"""Unit tests for the cross-check verdict logic (api/category.py).
+
+Run from the repository root:
+
+    python3 -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+_spec = importlib.util.spec_from_file_location("genrank_category_api", ROOT / "api" / "category.py")
+api = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(api)
+
+SURFACES = [
+    {"model_id": "openai/gpt-6-luna", "name": "GPT-6 Luna", "role": "scored", "weight": 25},
+    {"model_id": "serpapi/naver-ai-overview", "name": "Naver AI Briefing", "role": "scored", "weight": 23},
+    {"model_id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "role": "scored", "weight": 19},
+    {"model_id": "google/gemini-3.5-flash-lite", "name": "Gemini 3.5 Flash-Lite", "role": "scored", "weight": 16},
+    {"model_id": "serpapi/google-ai-overview", "name": "Google AI Overviews", "role": "scored", "weight": 9},
+    {"model_id": "serpapi/naver-ai-mode", "name": "Naver AI Tab", "role": "scored", "weight": 8},
+]
+
+
+def make_row(rank, name, mentions, eid=None):
+    return {
+        "id": eid or ("id-" + name),
+        "slug": name,
+        "name": name,
+        "rank": rank,
+        "pinned": False,
+        "cells": [
+            {"model_id": s["model_id"], "trials": 32, "mentions": m}
+            for s, m in zip(SURFACES, mentions)
+        ],
+        "total": {"trials": 32 * 6, "mentions": sum(mentions)},
+    }
+
+
+def make_matrix(rows, trials=32):
+    out = []
+    for r in rows:
+        r = dict(r)
+        r["cells"] = [dict(c) for c in r["cells"]]
+        for c in r["cells"]:
+            c["trials"] = trials
+        r["total"] = {"trials": trials * len(SURFACES), "mentions": sum(c["mentions"] for c in r["cells"])}
+        out.append(r)
+    return {
+        "category": {"key": "test"},
+        "window": {"from_week": "2026-11-29", "to_week": "2026-12-20"},
+        "surfaces": SURFACES,
+        "rows": out,
+    }
+
+
+def make_rankings(leader_name, prev_rank=1, prev_week="2026-12-13", week="2026-12-20",
+                  others=None, key="test", name_ko="테스트"):
+    rankings = [{
+        "id": "id-" + leader_name, "slug": leader_name, "name": leader_name,
+        "rank": 1, "score": 100.0, "previous_rank": prev_rank,
+    }]
+    for i, (nm, prev) in enumerate((others or []), start=2):
+        rankings.append({"id": "id-" + nm, "slug": nm, "name": nm, "rank": i, "score": 90.0 - i,
+                         "previous_rank": prev})
+    return {
+        "category": {"key": key, "name_ko": name_ko, "name_en": "Test", "level": 3, "geo_mode": None},
+        "week_start": week,
+        "previous_week": prev_week,
+        "methodology_version": "7.2",
+        "total": 100,
+        "rankings": rankings,
+    }
+
+
+def make_history(leader_name, leader_ranks, versions=None, weeks=None):
+    versions = versions or ["4.3", "7.0", "7.1", "7.2"]
+    weeks = weeks or ["2026-11-29", "2026-12-06", "2026-12-13", "2026-12-20"]
+    weeks_obj = [{"week_start": w, "methodology_version": v} for w, v in zip(weeks, versions)]
+    entities = [{"id": "id-" + leader_name, "slug": leader_name, "name": leader_name, "current_rank": 1}]
+    points = []
+    for w, r in zip(weeks, leader_ranks):
+        if r is not None:
+            points.append({"week_start": w, "entity_id": "id-" + leader_name, "rank": r, "score": 10.0})
+    return {"weeks": weeks_obj, "entities": entities, "points": points}
+
+
+# 2026-52 real numbers for 유아 가구 및 아기침대 (products-baby-nursery)
+BABY_ROWS = [
+    make_row(1, "도노도노", [5, 4, 4, 6, 5, 7]),
+    make_row(2, "꿈비", [5, 3, 4, 12, 5, 6]),
+    make_row(3, "이케아", [6, 0, 3, 10, 6, 0]),
+    make_row(4, "리안 드림콧", [4, 0, 5, 4, 4, 4]),
+    make_row(5, "IKEA TROFAST Storage System", [2, 6, 0, 4, 2, 0]),
+    make_row(6, "보니스마트 원목침대", [3, 1, 7, 2, 3, 1]),
+    make_row(7, "일룸", [4, 2, 2, 3, 6, 2]),
+    make_row(8, "한샘", [1, 3, 0, 4, 6, 1]),
+]
+
+# 2026-52 real numbers for 영상 스트리밍 앱 (software-entertainment-videostreaming), trials 28
+OTT_ROWS = [
+    make_row(1, "넷플릭스", [19, 23, 22, 23, 24, 20]),
+    make_row(2, "TVING", [14, 19, 25, 22, 26, 22]),
+    make_row(3, "쿠팡플레이", [21, 14, 20, 21, 18, 19]),
+    make_row(4, "디즈니+", [10, 18, 18, 13, 16, 15]),
+    make_row(5, "Wavve", [12, 15, 16, 14, 13, 14]),
+]
+
+
+class TestHelpers(unittest.TestCase):
+    def test_iso_week_label(self):
+        self.assertEqual(api.iso_week_label("2026-12-20"), "2026-52주")
+        self.assertEqual(api.iso_week_label("2026-12-13"), "2026-51주")
+        self.assertEqual(api.iso_week_label("2026-12-06"), "2026-50주")
+        self.assertEqual(api.iso_week_label(None), "")
+        self.assertEqual(api.iso_week_label("not-a-date"), "")
+
+    def test_grade_for_thresholds(self):
+        self.assertEqual(api.grade_for(1.0, 0.95), "unanimous")
+        self.assertEqual(api.grade_for(0.99, 0.95), "strong")
+        self.assertEqual(api.grade_for(0.90, 0.95), "strong")
+        self.assertEqual(api.grade_for(0.60, 0.70), "majority")
+        self.assertEqual(api.grade_for(0.39, 0.94), "close_leaders")
+        self.assertEqual(api.grade_for(0.08, 0.705), "split")
+        self.assertEqual(api.grade_for(0.10, 0.30), "divided")
+        self.assertEqual(api.grade_for(None, 0.5), "pending")
+        self.assertEqual(api.grade_for(0.5, None), "pending")
+
+    def test_comparable_bridge_7x(self):
+        self.assertTrue(api.comparable("4.3", "7.0"))
+        self.assertTrue(api.comparable("7.0", "7.2"))
+        self.assertTrue(api.comparable("6.1", "4.4"))
+        self.assertFalse(api.comparable("7.2", "8.0"))
+        self.assertFalse(api.comparable("3.9", "4.0"))
+        self.assertFalse(api.comparable(None, "7.0"))
+
+
+class TestBabyCrib2026W52(unittest.TestCase):
+    """주간 1위는 도노도노, 그러나 4주 표면별 최다 언급은 다른 이름들이고 4주 합계는 꿈비가 앞선다."""
+
+    @classmethod
+    def setUpClass(cls):
+        rankings = make_rankings("도노도노", prev_rank=2,
+                                 others=[("꿈비", 1), ("이케아", 3), ("리안 드림콧", 4)])
+        matrix = make_matrix(BABY_ROWS, trials=32)
+        history = make_history("도노도노", [2, 2, 2, 1])
+        cls.v = api.compute_verdict(rankings["rankings"], matrix, history)
+        cls.payload = api.build_payload(rankings, matrix, history, None, source="snapshot")
+
+    def test_grade_is_split(self):
+        self.assertEqual(self.v["code"], "split")
+        self.assertEqual(self.v["label"], "표심 분열")
+        self.assertIn("도노도노", self.v["headline"])
+
+    def test_weighted_vote_share(self):
+        # only Naver AI Tab (weight 8) pinned 도노도노 as its sole top pick
+        self.assertAlmostEqual(self.v["V"], 0.08, places=3)
+        self.assertEqual(self.v["top_surface_count"], 1)
+        self.assertEqual(self.v["surface_count"], 6)
+
+    def test_closeness_and_spread(self):
+        self.assertAlmostEqual(self.v["C"], 0.705, places=3)
+        self.assertEqual(self.v["S"], 0.0)  # 도노도노 is mentioned in 12-22% of answers, below 50%
+        self.assertAlmostEqual(self.v["V_unweighted"], 1 / 6, places=3)
+
+    def test_persistence(self):
+        self.assertAlmostEqual(self.v["T"], 0.25, places=3)
+        self.assertEqual([r["rank"] for r in self.v["leader_rank_history"]], [2, 2, 2, 1])
+
+    def test_ties_on_google_ai_overviews(self):
+        surf = {p["model_id"]: p for p in self.v["per_surface"]}
+        g = surf["serpapi/google-ai-overview"]
+        self.assertEqual(g["top_tie_count"], 3)
+        self.assertFalse(g["is_leader_top"])
+        self.assertFalse(surf["openai/gpt-6-luna"]["is_leader_top"])
+        self.assertEqual(surf["serpapi/naver-ai-mode"]["top_name"], "도노도노")
+        self.assertTrue(surf["serpapi/naver-ai-mode"]["is_leader_only_top"])
+
+    def test_4week_total_leader_difference_is_flagged(self):
+        self.assertIn("mentions_leader_4w", self.v)
+        self.assertEqual(self.v["mentions_leader_4w"]["name"], "꿈비")
+        self.assertEqual(self.v["mentions_leader_4w"]["mentions"], 35)
+        self.assertEqual(self.v["mentions_leader_4w"]["leader_mentions"], 31)
+        self.assertTrue(any("꿈비" in n and "도노도노" in n for n in self.v["notes"]))
+
+    def test_payload_shape(self):
+        p = self.payload
+        self.assertEqual(p["week"]["week_label"], "2026-52주")
+        self.assertEqual(p["category"]["name_ko"], "테스트")
+        self.assertEqual(len(p["rankings"]), 4)
+        self.assertEqual(p["rankings"][0]["delta"], 1)  # 2 -> 1
+        self.assertEqual(len(p["matrix"]["rows"][0]["mentions"]), 6)
+        self.assertIn("품질·판매 순위 아님", p["meta"]["disclaimer"])
+        self.assertEqual(p["meta"]["source"], "GenRank.com")
+        self.assertEqual(len(p["history"]["series"]), 1)
+
+
+class TestOtt2026W52(unittest.TestCase):
+    """넷플릭스가 모든 표면에서 고른 언급을 받았지만 표면별 1순위는 2곳만 동의 → 높은 근접도."""
+
+    @classmethod
+    def setUpClass(cls):
+        rankings = make_rankings("넷플릭스", prev_rank=1, others=[("TVING", 2), ("쿠팡플레이", 3)])
+        matrix = make_matrix(OTT_ROWS, trials=28)
+        history = make_history("넷플릭스", [1, 1, 1, 1])
+        cls.v = api.compute_verdict(rankings["rankings"], matrix, history)
+
+    def test_vote_share_is_minority(self):
+        self.assertAlmostEqual(self.v["V"], 0.39, places=3)
+        self.assertEqual(self.v["top_surface_count"], 2)
+
+    def test_closeness_is_high(self):
+        self.assertAlmostEqual(self.v["C"], 0.939, places=2)
+        self.assertEqual(self.v["S"], 1.0)
+        self.assertEqual(self.v["T"], 1.0)
+
+    def test_grade(self):
+        self.assertEqual(self.v["code"], "close_leaders")
+        self.assertEqual(self.v["label"], "높은 근접도")
+        self.assertTrue(self.v["close_call"])
+
+    def test_no_4week_total_flag(self):
+        self.assertNotIn("mentions_leader_4w", self.v)
+
+
+class TestEdgeCases(unittest.TestCase):
+    def test_missing_matrix_is_pending_not_zero(self):
+        rankings = make_rankings("A", prev_rank=1)
+        v = api.compute_verdict(rankings["rankings"], None, None)
+        self.assertEqual(v["code"], "pending")
+        self.assertEqual(v["reason"], "no_matrix")
+        self.assertIsNone(v["V"])
+        self.assertIsNone(v["C"])
+        self.assertEqual(v["leader"]["name"], "A")
+
+    def test_missing_rankings_is_pending(self):
+        v = api.compute_verdict([], None, None)
+        self.assertEqual(v["code"], "pending")
+        self.assertEqual(v["reason"], "no_rankings")
+
+    def test_leader_not_in_matrix_rows(self):
+        rankings = make_rankings("신규브랜드", prev_rank=None)
+        matrix = make_matrix([make_row(2, "B", [5, 4, 4, 6, 5, 7])], trials=32)
+        v = api.compute_verdict(rankings["rankings"], matrix, None)
+        self.assertEqual(v["code"], "pending")
+        self.assertEqual(v["reason"], "leader_not_in_matrix")
+        self.assertIsNone(v["V"])
+
+    def test_tie_splits_vote(self):
+        surfaces = [
+            {"model_id": "openai/gpt-6-luna", "name": "GPT-6 Luna", "role": "scored", "weight": 50},
+            {"model_id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "role": "scored", "weight": 50},
+        ]
+        rows = [
+            {"id": "id-A", "slug": "A", "name": "A", "rank": 1,
+             "cells": [{"model_id": "openai/gpt-6-luna", "trials": 10, "mentions": 5},
+                       {"model_id": "anthropic/claude-haiku-5.5", "trials": 10, "mentions": 3}],
+             "total": {"trials": 20, "mentions": 8}},
+            {"id": "id-B", "slug": "B", "name": "B", "rank": 2,
+             "cells": [{"model_id": "openai/gpt-6-luna", "trials": 10, "mentions": 5},
+                       {"model_id": "anthropic/claude-haiku-5.5", "trials": 10, "mentions": 6}],
+             "total": {"trials": 20, "mentions": 11}},
+        ]
+        matrix = {"surfaces": surfaces, "rows": rows, "window": {}}
+        rankings = [{"id": "id-A", "slug": "A", "name": "A", "rank": 1, "score": 1.0, "previous_rank": 1}]
+        v = api.compute_verdict(rankings, matrix, None)
+        self.assertAlmostEqual(v["per_surface"][0]["vote_share"], 0.5)
+        self.assertEqual(v["per_surface"][0]["top_tie_count"], 2)
+        # V = 50*0.5 / 100 = 0.25 ; C = (50*1.0 + 50*0.5)/100 = 0.75
+        self.assertAlmostEqual(v["V"], 0.25, places=3)
+        self.assertAlmostEqual(v["C"], 0.75, places=3)
+        self.assertEqual(v["code"], "split")
+
+    def test_T_breaks_on_incomparable_major(self):
+        rankings = make_rankings("A", prev_rank=1)
+        matrix = make_matrix([make_row(1, "A", [5, 4, 4, 6, 5, 7])], trials=32)
+        history = make_history("A", [1, 1],
+                               versions=["4.3", "8.0", "8.0", "7.2"],
+                               weeks=["2026-11-29", "2026-12-06", "2026-12-13", "2026-12-20"])
+        history["points"] = [{"week_start": "2026-11-29", "entity_id": "id-A", "rank": 1, "score": 1.0},
+                             {"week_start": "2026-12-13", "entity_id": "id-A", "rank": 1, "score": 1.0},
+                             {"week_start": "2026-12-20", "entity_id": "id-A", "rank": 1, "score": 1.0}]
+        v = api.compute_verdict(rankings["rankings"], matrix, history)
+        self.assertEqual(v["weeks_used"], 1)
+        self.assertEqual([r["week_start"] for r in v["leader_rank_history"]], ["2026-12-20"])
+        self.assertEqual(v["T"], 1.0)
+
+    def test_previous_rank_null_means_new(self):
+        rankings = make_rankings("A", prev_rank=None)
+        self.assertIsNone(rankings["rankings"][0]["previous_rank"])
+        p = api.build_payload(rankings, None, None, None, source="live")
+        self.assertIsNone(p["rankings"][0]["delta"])
+
+    def test_summarize_citations(self):
+        cit = {
+            "week_start": "2026-12-20",
+            "weeks": ["2026-12-20", "2026-12-13"],
+            "answers": [
+                {"model_id": "openai/gpt-6-luna", "asked": 8, "answers": 8, "cited_answers": 7},
+                {"model_id": "serpapi/naver-ai-overview", "asked": 8, "answers": 7, "cited_answers": 7},
+            ],
+            "types": [
+                {"type": "portal", "by_model": [
+                    {"model_id": "openai/gpt-6-luna", "responses": 1, "questions": 1, "answers": 8},
+                    {"model_id": "serpapi/naver-ai-overview", "responses": 6, "questions": 5, "answers": 7}]},
+                {"type": "shopping", "by_model": [
+                    {"model_id": "openai/gpt-6-luna", "responses": 5, "questions": 4, "answers": 8},
+                    {"model_id": "serpapi/naver-ai-overview", "responses": 1, "questions": 1, "answers": 7}]},
+            ],
+            "domains": [
+                {"domain": "blog.naver.com", "type": "portal", "responses": 6, "questions": 5, "models": 1,
+                 "by_model": [{"model_id": "openai/gpt-6-luna", "responses": 0, "answers": 8},
+                              {"model_id": "serpapi/naver-ai-overview", "responses": 6, "answers": 7}],
+                 "urls": [{"url": "https://blog.naver.com/x", "title": "t", "responses": 3}]},
+                {"domain": "shopping.example", "type": "shopping", "responses": 5, "questions": 4, "models": 1,
+                 "by_model": [{"model_id": "openai/gpt-6-luna", "responses": 5, "answers": 8},
+                              {"model_id": "serpapi/naver-ai-overview", "responses": 0, "answers": 7}],
+                 "urls": [{"url": "https://shopping.example/p", "title": "p", "responses": 4}]},
+            ],
+        }
+        s = api.summarize_citations(cit)
+        self.assertEqual(s["totals"], {"asked": 16, "answers": 15, "cited_answers": 14})
+        self.assertEqual(s["types"][0]["label"], "포털")
+        self.assertEqual(s["types"][0]["responses"], 7)
+        top = {t["model_id"]: t["domain"] for t in s["top_by_model"]}
+        self.assertEqual(top["openai/gpt-6-luna"], "shopping.example")
+        self.assertEqual(top["serpapi/naver-ai-overview"], "blog.naver.com")
+
+
+if __name__ == "__main__":
+    unittest.main()
