@@ -2,6 +2,9 @@
 
 **AI 교차검증 영수증**은 아기침대·유모차처럼 큰 지출을 앞두고, AI에게 추천을 물어봤는데 6곳이 서로 다른 답을 내 결정을 못 한 소비자를 위한 웹앱입니다.
 
+- 배포 주소: **https://genrank-crosscheck.vercel.app** (로그인 없음 · 모바일 우선)
+- 데이터: GenRank.com 공개 API v2 · **2026-52주 (week_start 2026-12-20, 방법론 v7.2)** 스냅샷 수록
+
 <p>
   <img src="docs/screenshot-home.png" width="270" alt="첫 화면: 검색과 인기 카테고리, 이번 주 1위가 바뀐 카테고리">
   <img src="docs/screenshot-receipt.png" width="270" alt="결과 화면: 판정 영수증 카드와 측정 주·출처 표기">
