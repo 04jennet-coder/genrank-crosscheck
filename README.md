@@ -3,6 +3,7 @@
 **AI 교차검증 영수증**은 아기침대·유모차처럼 큰 지출을 앞두고, AI에게 추천을 물어봤는데 6곳이 서로 다른 답을 내 결정을 못 한 소비자를 위한 웹앱입니다.
 
 - 배포 주소: **https://genrank-crosscheck.vercel.app** (로그인 없음 · 모바일 우선)
+- 시연 영상(42초, 소리 없음): **https://genrank-crosscheck.vercel.app/demo/** · MP4 직접: `/demo/genrank-crosscheck-demo.mp4`
 - 데이터: GenRank.com 공개 API v2 · **2026-52주 (week_start 2026-12-20, 방법론 v7.2)** 스냅샷 수록
 
 <p>
@@ -70,6 +71,7 @@ data/index.json                    622개 카테고리 검색 인덱스
 data/meta.json                     측정 주·방법론·패널·대표 목록·1위 변동
 data/featured/{key}.json           대표 52개 카테고리 주간 스냅샷 (API와 동일 스키마)
 data/archive/{week}/{key}.json     공유 시점 재현용 주차 고정 스냅샷
+demo/                              42초 시연 영상(MP4·포스터)과 재생 페이지
 vercel.json · .gitignore · LICENSE
 ```
 
