@@ -1,0 +1,19 @@
+# secrets & local env
+.env
+.env.*
+!.env.example
+
+# local tooling
+.vercel/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# local probe output
+tmp/
