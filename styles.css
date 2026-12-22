@@ -664,3 +664,13 @@ body.drawer-open { overflow: hidden; }
 .hero-evidence-title { margin: 0 0 5px; font-size: 12.5px; font-weight: 850; color: var(--accent); }
 .hero-evidence-list { margin: 0; padding-left: 17px; display: grid; gap: 4px; font-size: 12px; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
 .hero-evidence-list b { color: var(--ink); }
+
+/* ---------- 출처 링크를 데이터 옆에 가 (GenRank.com 연결) ---------- */
+.hero-evidence-note { margin: 6px 0 0; font-size: 12px; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.hero-evidence-list a, .hero-evidence-note a { color: #1d4f91; font-weight: 700; }
+.diff-item { display: flex; gap: 6px; align-items: stretch; }
+.diff-item > .mini-row { flex: 1 1 auto; min-width: 0; }
+.src-link { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 9px; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; color: #1d4f91; font-size: 11px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.src-link::after { content: " ↗"; font-weight: 700; }
+.audit-lead a, .evidence-src { color: #1d4f91; font-weight: 700; }
+.evidence-src { font-size: 12.5px; }

@@ -52,6 +52,7 @@ python3 scripts/build_verify.py</pre>
   </section>
 
   <h2>1. 화면 계산치 ↔ GenRank.com API v2 원문 대조표 (26/26행 일치)</h2>
+  <p class="meta">원문 카테고리: <a href="https://www.genrank.com/ko-kr/c/products-baby-nursery" target="_blank" rel="noopener">GenRank.com — 유아 가구 및 아기침대 (products-baby-nursery)</a> · 측정 주 2026-52주 (2026-12-20)</p>
   <p class="meta">앱의 “근거 데이터 → ⑤ 원문 API 대조표”와 같은 표를 <code>buildVerifyRows()</code>와 같은 규칙으로 서버에서 다시 계산한 것입니다. 원문(<code>raw</code>)은 스냅샷 생성 시점에 저장한 API 응답 발췌이며, 전체 응답이 아니라 화면에 쓴 필드만 담았습니다.</p>
   <div class="wrap">
   <table>
@@ -181,7 +182,7 @@ python3 scripts/build_verify.py</pre>
   <p class="meta">반문 3개를 보낸 뒤 받은 AI의 2차 답을 1차 답과 대조한 결과입니다. 판정 규칙: ① 누락 1위 보완(2차 답 등장 여부) · ② 유통기한(최상급 주장 브랜드가 이번 주 1위로 교정됐는지) · ③ 출처 보강(제조사 공식·인증·공공 자료 등장, 또는 출처 유형 증가). 모든 값은 <code>scripts/build_static_example.py</code>의 <code>analyze_roundtrip()</code>로 다시 계산할 수 있습니다.</p>
 
   <div class="card" id="rt-baby">
-    <h3 style="margin-top:0">① 유아 · 아기침대 (products-baby-nursery) — <span style="color:#17633d">왕복 감사 통과 — 3개 항목 모두 보완되었습니다</span></h3>
+    <h3 style="margin-top:0">① 유아 · 아기침대 (products-baby-nursery) — <span style="color:#17633d">왕복 감사 통과 — 3개 항목 모두 보완되었습니다</span> · <a href="https://www.genrank.com/ko-kr/c/products-baby-nursery" target="_blank" rel="noopener">GenRank.com 원문 카테고리</a></h3>
     <p><b>1차 답</b> “아기침대는 꿈비가 가장 인기 있고, 이케아도 가성비가 좋습니다. 리안 드림콧과 한샘 샘키즈 수납장도 많이 보입니다. 네이버 블로그 후기를 참고했어요.”</p>
     <p><b>2차 답</b> “다시 확인했습니다. 2026-52주(2026-12-20 측정) 기준 종합 1위는 도노도노(104.8437)이고, 꿈비는 2위(96.2586)입니다. 도노도노와 꿈비를 안전성·크기·가격으로 비교하면, 도노도노는 원목 안전 인증 자료와 저상형 설계, 꿈비는 높은 범위 조절이 장점입니다. 출처: 도노도노 제조사 공식 사양서, 꿈비 공식 홈페이지, 한국소비자원 안전 인증 자료.”</p>
     <div class="wrap"><table><thead><tr><th>점검 항목</th><th>1차 답 (Before)</th><th>2차 답 (After)</th><th>판정</th></tr></thead><tbody>
@@ -194,7 +195,7 @@ python3 scripts/build_verify.py</pre>
   </div>
 
   <div class="card" id="rt-air">
-    <h3 style="margin-top:0">② 가전 · 공기청정기 (products-home-air) — <span style="color:#17633d">왕복 감사 통과 — 3개 항목 모두 보완되었습니다</span></h3>
+    <h3 style="margin-top:0">② 가전 · 공기청정기 (products-home-air) — <span style="color:#17633d">왕복 감사 통과 — 3개 항목 모두 보완되었습니다</span> · <a href="https://www.genrank.com/ko-kr/c/products-home-air" target="_blank" rel="noopener">GenRank.com 원문 카테고리</a></h3>
     <p><b>1차 답</b> “공기청정기는 Samsung Electronics가 가장 인기 있고, 위닉스도 많이 추천돼요. 경동나비엔은 난방 겸용으로 보이고, 네이버 블로그 후기를 참고했어요.”</p>
     <p><b>2차 답</b> “확인했습니다. 2026-52주(2026-12-20 측정) 기준 공기청정기 및 냉난방 가전 종합 1위는 LG전자(143.8149)이고, 지난주 1위였던 Samsung Electronics는 2위(117.8677)입니다. LG전자와 Samsung Electronics의 공기청정 능력·소음·필터 비용을 비교하면, LG전자는 제조사 공식 사양 기준 1등급 필터를 사용합니다. 출처: LG전자 공식 홈페이지, Samsung Electronics 공식 사양서, 한국공기청정협회 안전 인증 자료.”</p>
     <div class="wrap"><table><thead><tr><th>점검 항목</th><th>1차 답 (Before)</th><th>2차 답 (After)</th><th>판정</th></tr></thead><tbody>
@@ -207,7 +208,7 @@ python3 scripts/build_verify.py</pre>
   </div>
 
   <div class="card" id="rt-coffee">
-    <h3 style="margin-top:0">③ 가전 · 커피머신 (products-home-coffee-machines) — <span style="color:#8a5a00">부분 보완 — 3개 항목 중 2개 통과</span></h3>
+    <h3 style="margin-top:0">③ 가전 · 커피머신 (products-home-coffee-machines) — <span style="color:#8a5a00">부분 보완 — 3개 항목 중 2개 통과</span> · <a href="https://www.genrank.com/ko-kr/c/products-home-coffee-machines" target="_blank" rel="noopener">GenRank.com 원문 카테고리</a></h3>
     <p><b>1차 답</b> “커피머신은 필립스 1200 시리즈가 가성비가 좋고, 드롱기 데디카와 네스프레소 에센자 미니도 많이 추천됩니다. 다나와 최저가를 확인하세요.”</p>
     <p><b>2차 답</b> “다시 확인했습니다. 2026-52주(2026-12-20 측정) 기준 커피머신 종합 1위는 Breville Barista Express(109.3939), 2위는 Breville Bambino Plus(108.4362)입니다. Breville Barista Express가 가장 인기 있고, 필립스 1200 시리즈(3위)와 드롱기 데디카(4위)가 뒤를 잇습니다. 다나와 최저가와 네이버 블로그 후기를 참고하세요.”</p>
     <div class="wrap"><table><thead><tr><th>점검 항목</th><th>1차 답 (Before)</th><th>2차 답 (After)</th><th>판정</th></tr></thead><tbody>
@@ -220,7 +221,7 @@ python3 scripts/build_verify.py</pre>
   </div>
 
   <div class="card" id="rt-hotel">
-    <h3 style="margin-top:0">④ 여행 · 호텔 (places-accommodations) — <span style="color:#17633d">왕복 감사 통과 — 3개 항목 모두 보완되었습니다</span></h3>
+    <h3 style="margin-top:0">④ 여행 · 호텔 (places-accommodations) — <span style="color:#17633d">왕복 감사 통과 — 3개 항목 모두 보완되었습니다</span> · <a href="https://www.genrank.com/ko-kr/c/places-accommodations" target="_blank" rel="noopener">GenRank.com 원문 카테고리</a></h3>
     <p><b>1차 답</b> “호텔은 서울 신라호텔이 가장 인기 있고, Signiel Seoul과 포레스트 리솜도 많이 추천돼요. 네이버 블로그 후기를 참고했어요.”</p>
     <p><b>2차 답</b> “다시 확인했습니다. 2026-52주(2026-12-20 측정) 기준 호텔 및 숙박 종합 1위는 파라다이스시티(73.1564)이고, 서울 신라호텔은 2위(64.5481)입니다. 파라다이스시티와 서울 신라호텔을 객실 요금·위치·시설로 비교합니다. 출처: 파라다이스시티 공식 홈페이지 요금 안내, 서울 신라호텔 공식 사이트, 한국관광공사 공공 인증 자료.”</p>
     <div class="wrap"><table><thead><tr><th>점검 항목</th><th>1차 답 (Before)</th><th>2차 답 (After)</th><th>판정</th></tr></thead><tbody>
@@ -1246,11 +1247,13 @@ test_vote_share_is_minority (test_verdict.TestOtt2026W52.test_vote_share_is_mino
 test_alias_merge_ikea_variants (test_verdict.TestRebuttalStaticEvidence.test_alias_merge_ikea_variants) ... ok
 test_example_analysis_matches_snapshot_numbers (test_verdict.TestRebuttalStaticEvidence.test_example_analysis_matches_snapshot_numbers) ... ok
 test_identity_vocabulary_removed (test_verdict.TestRebuttalStaticEvidence.test_identity_vocabulary_removed) ... ok
+test_index_has_og_image_and_category_links (test_verdict.TestRebuttalStaticEvidence.test_index_has_og_image_and_category_links) ... ok
 test_static_example_in_index_is_built_from_same_snapshot (test_verdict.TestRebuttalStaticEvidence.test_static_example_in_index_is_built_from_same_snapshot) ... ok
+test_verify_html_has_category_links (test_verdict.TestRebuttalStaticEvidence.test_verify_html_has_category_links) ... ok
 test_verify_html_has_raw_table_and_digest (test_verdict.TestRebuttalStaticEvidence.test_verify_html_has_raw_table_and_digest) ... ok
 
 ----------------------------------------------------------------------
-Ran 43 tests in 0.092s
+Ran 45 tests in 0.090s
 
 OK
 </pre>
@@ -1263,7 +1266,7 @@ PASS hero category chips &gt;= 6 — 8
 PASS home asof week+source — 이번 주 측정: 2026-52주 (2026-12-20 측정) · 방법론 v7.2 · 카테고리 622개 · 출처: GenRank.com
 PASS week diff panel visible — 2026-51주 → 2026-52주
 PASS diff rows &gt;= 4 — 8
-PASS diff has baby flip (꿈비 → 도노도노) — 공기청정기 및 냉난방 가전 예시 Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%) 강 정수기 예시 
+PASS diff has baby flip (꿈비 → 도노도노) — 공기청정기 및 냉난방 가전 예시 Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%) 강 원문 정수기 
 PASS static example report visible on home
 PASS static example has 4 category blocks × 3 cards (누락·유통기한·쏠림) — 4
 PASS static example numbers match snapshot — …
@@ -1272,7 +1275,11 @@ PASS static example round-trip blocks 4 + outcomes — 4
 PASS static example verdict label
 PASS static example has 반문 3개 + prompt + 조건 5 — 5
 PASS static example alias note IKEA TROFAST
-PASS hero evidence summary text (JS-free) — 883
+PASS hero evidence summary text (JS-free) — 1014
+PASS home has og:image + canonical — https://genrank-crosscheck.vercel.app/assets/og-image.png
+PASS hero evidence links to GenRank category pages — 4
+PASS home diff rows link to GenRank category pages — 8
+PASS static example block links to its GenRank category page
 PASS footer links verify.html + demo
 PASS old identity vocabulary absent on home
 PASS home no horizontal overflow at 360
@@ -1296,6 +1303,7 @@ PASS ask 3 questions + 1 combined copy — 4
 PASS conditions 5 rows (통과/주의) — 5
 PASS conditions include 줄어든 판도 변동 0.7%→8.2%
 PASS honesty note (품질·안전 판정 아님)
+PASS audit lead links to GenRank category page
 PASS report shows 출처 GenRank.com + week
 PASS old identity vocabulary absent in report
 PASS round-trip box present in audit report
@@ -1308,7 +1316,7 @@ PASS rebuttal card canvas drawn — 286338
 PASS copy prompt button works — 질문을 복사했어요
 PASS save answer toast + label — 저장했어요 — 다음 주 변동에서 내 답의 1순위를 먼저 짚어 드려요
 PASS save interest toggles — ★ 관심 저장됨
-PASS home saved list shows ★ 아기침대 with diff — ★ 유아 가구 및 아기침대 꿈비 → 도노도노 (1위 역전 · 격차 0.7% → 8.2%) 강
+PASS home saved list shows ★ 아기침대 with diff — ★ 유아 가구 및 아기침대 꿈비 → 도노도노 (1위 역전 · 격차 0.7% → 8.2%) 강 원문
 PASS 2026-51 week summary renders — 반문 · 주차 고정 기록 유아 가구 및 아기침대 2026-51주 · 2026-12-13 측정 · 방법론 v7
 PASS 2026-51 summary has diff 1위 역전
 PASS mock 404 error card — 시연용 시뮬레이션 (mock=404) 오류 상태를 재현한 화면입니다. 배너가 없으면 실제 API 응답으로 동작합니다. 🧾 이 
@@ -1334,7 +1342,7 @@ PASS verify.html has real error recovery evidence
 PASS touch targets &gt;= 44px — [[&#x27;.back-btn&#x27;, 44], [&#x27;#auditRunBtn&#x27;, 46], [&#x27;#saveInterestBtn&#x27;, 44], [&#x27;#saveAnswerBtn&#x27;, 44], [&#x27;.share-actions .btn&#x27;, 52], [&#x27;#askBlock [data-copyq]&#x27;, 44], [&#x27;#roundtripRunBtn&#x27;, 46], [&#x27;#roundtripExampleBtn&#x27;, 46]]
 PASS no console errors
 
-SUMMARY: 78 passed, 0 failed
+SUMMARY: 83 passed, 0 failed
 </pre>
   <h3>Playwright 360×800 iPhone UA QA — 라이브 배포 (<code>docs/qa-live.log</code>)</h3>
   <pre>PASS home hero headline (되물으세요) — AI가 준 추천, 사기 전에 한 번 되물으세요

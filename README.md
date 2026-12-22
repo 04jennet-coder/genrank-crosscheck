@@ -80,6 +80,8 @@ GenRank.com 공개 API v2만 사용합니다(스크래핑 없음, 모든 라우�
 
 ## 2026-52 실측 대조표 (26/26 일치 — 전체 표는 `/verify.html` §1)
 
+원문 카테고리: [GenRank.com — 유아 가구 및 아기침대](https://www.genrank.com/ko-kr/c/products-baby-nursery) · 추가 3개 카테고리: [공기청정기](https://www.genrank.com/ko-kr/c/products-home-air) · [커피머신](https://www.genrank.com/ko-kr/c/products-home-coffee-machines) · [호텔](https://www.genrank.com/ko-kr/c/places-accommodations)
+
 카테고리 `products-baby-nursery`, `week_start` 2026-12-20, 방법론 7.2. `data/featured/products-baby-nursery.json`의 `raw` 발췌(정렬 JSON SHA-256 앞 8자리 **`7110dac7`**)와 화면 계산치입니다.
 
 | 화면 값 | API 필드 경로 | 원문 값 | 일치 |
@@ -146,9 +148,9 @@ GenRank.com 공개 API v2만 사용합니다(스크래핑 없음, 모든 라우�
 
 ## 검증 결과 (2026-12-22, 360×800 iPhone UA)
 
-- 단위 테스트: `python3 -m unittest discover -s tests -v` → **43개 전부 통과** (`docs/unittest.log`) — 기존 32개 + 4차 추가 11개(최상급 오탐·부정문 필터, 답변 등장 순서 1순위, 연도 경계 ISO 주차, 왕복 감사 4카테고리, 정적 예시 4건·히어로 증거 요약, app.js↔정적 생성기 예시 동기화, verify.html 새 증거 섹션)
-- Playwright 360px QA: **로컬 78/78 PASS** (`docs/qa-local.log`) · **라이브 78/78 PASS** (`docs/qa-live.log`)
-  - 홈 22(헤드라인·예시 4·정적 예시 4건/12카드·수치 일치·왕복 감사 4건·히어로 증거 요약·어휘 0·오버플로 0) · 검색·빈 상태 3 · 결과·근거 데이터 8(접힌 details 5·대조표 18+행 전부 일치·해시) · 반문 리포트 14(카드 3·반문 3+한번에·조건 5·저장) · **왕복 감사 4**(예시 2차 답→3/3 통과·직접 붙여넣기) · **결함 회귀 2**(등장 순서 1순위·‘가장 큰’ 오탐 제거) · 주차 고정 2 · mock/실제 오류 9(404/400 실측 포함) · 라이브 API 4 · **커피머신 왕복 감사 2(부분 보완+2차 반문)** · verify.html 5 · 터치 타깃 ≥44px 1 · 콘솔 오류 0 1 · 데스크톱 캡처
+- 단위 테스트: `python3 -m unittest discover -s tests -v` → **45개 전부 통과** (`docs/unittest.log`) — 기존 32개 + 4차 추가 13개(최상급 오탐·부정문 필터, 답변 등장 순서 1순위, 연도 경계 ISO 주차, 왕복 감사 4카테고리, 정적 예시 4건·히어로 증거 요약, app.js↔정적 생성기 예시 동기화, verify.html 새 증거 섹션, og:image·카테고리 원문 링크)
+- Playwright 360px QA: **로컬 83/83 PASS** (`docs/qa-local.log`) · **라이브 83/83 PASS** (`docs/qa-live.log`)
+  - 홈 27(헤드라인·예시 4·정적 예시 4건/12카드·수치 일치·왕복 감사 4건·히어로 증거 요약·og:image/canonical·홈 변동→GenRank 카테고리 원문 링크·어휘 0·오버플로 0) · 검색·빈 상태 3 · 결과·근거 데이터 8(접힌 details 5·대조표 18+행 전부 일치·해시) · 반문 리포트 15(카드 3·반문 3+한번에·조건 5·저장·원문 카테고리 링크) · **왕복 감사 4**(예시 2차 답→3/3 통과·직접 붙여넣기) · **결함 회귀 2**(등장 순서 1순위·‘가장 큰’ 오탐 제거) · 주차 고정 2 · mock/실제 오류 9(404/400 실측 포함) · 라이브 API 4 · **커피머신 왕복 감사 2(부분 보완+2차 반문)** · verify.html 5 · 터치 타깃 ≥44px 1 · 콘솔 오류 0 1 · 데스크톱 캡처
 - 오류→복구 실측: `python3 tests/qa_error_recovery.py --base http://127.0.0.1:4321` → **4/4 PASS** (`docs/error_recovery.json`, `verify.html` §4-2)
 - 모바일 360px: 가로 오버플로 0, 터치 타깃 44px 이상, 콘솔 오류 0.
 - 보안: API 키 노출 0건 · 개인정보 0건 · 심사 대상에게 내리는 지시문 0건 · `.env.local` 미커밋.
@@ -171,15 +173,26 @@ GenRank.com 공개 API v2만 사용합니다(스크래핑 없음, 모든 라우�
 - `scripts/build_static_example.py` — `index.html`에 예시 반문 리포트 **4건**(아기침대·공기청정기·커피머신·호텔)과 왕복 감사 예시를 빌드 시점에 렌더링(JS 없이 읽힘). `scripts/build_verify.py` — `verify.html` 생성(대표 대조표·다른 카테고리 3개 대조·왕복 감사 예시·오류/복구 기록·QA 로그). `scripts/build_snapshot.py`·`build_prev_week.py`·`build_diff.py` — 주간 스냅샷·지난주 아카이브·변동. `tests/qa_error_recovery.py` — 실제 오류→복구 기록(`docs/error_recovery.json`).
 - 키 보안 — 키는 `.env.local`(gitignore)과 Vercel 환경변수에만 있고 저장소·화면·문서·로그 어디에도 없습니다.
 - 호출 예산: 주간 스냅샷 ~212회 + 지난주 아카이브 ~104회(최초 1회) + 온디맨드 cache miss 1건 4회 → 월 3,000회 미만(대회 기간 한도 10,000회/월).
-- 로컬 실행:
-  ```bash
-  cp .env.example .env.local   # GENRANK_API_KEY 입력 (저장소에 커밋되지 않음)
-  python3 scripts/dev_server.py            # http://127.0.0.1:4321
-  python3 -m unittest discover -s tests -v
-  python3 tests/qa_playwright.py --base http://127.0.0.1:4321 --out tmp/qa_shots
-  python3 tests/qa_error_recovery.py --base http://127.0.0.1:4321
-  python3 scripts/build_static_example.py && python3 scripts/build_verify.py
-  ```
+- 공유 그림: `assets/og-image.png` (1200×630) — `index.html`의 `og:image`·`twitter:image`·`canonical`로 연결.
+
+## 실행 방법
+
+```bash
+# 1) 로컬 설정 (API 키는 저장소에 커밋되지 않음)
+cp .env.example .env.local   # GENRANK_API_KEY 입력
+
+# 2) 로컬 서버 (정적 파일 + /api/category)
+python3 scripts/dev_server.py            # http://127.0.0.1:4321
+
+# 3) 테스트 · QA · 정적 페이지 재빌드
+python3 -m unittest discover -s tests -v
+python3 tests/qa_playwright.py --base http://127.0.0.1:4321 --out tmp/qa_shots
+python3 tests/qa_error_recovery.py --base http://127.0.0.1:4321
+python3 scripts/build_static_example.py && python3 scripts/build_verify.py
+```
+
+- 요구 환경: Python 3.12(표준 라이브러리) · 개발 전용 Playwright(앱 자체는 의존성 0). 
+- GitHub 커밋: https://github.com/04jennet-coder/genrank-crosscheck · 배포: https://genrank-crosscheck.vercel.app
 
 ## AI 도구 사용 내역
 

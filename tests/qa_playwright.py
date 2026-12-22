@@ -75,6 +75,14 @@ with sync_playwright() as p:
     note("static example alias note IKEA TROFAST", "IKEA TROFAST Storage System" in st_txt)
     he = page.locator("#heroEvidence").inner_text()
     note("hero evidence summary text (JS-free)", "한눈에 보는 핵심 증거" in he and "104.8437" in he and "143.8149" in he and "왕복 감사" in he, len(he))
+    og_img = page.locator('meta[property="og:image"]').get_attribute("content") or ""
+    note("home has og:image + canonical", og_img.endswith("/assets/og-image.png") and page.locator('link[rel="canonical"]').count() == 1 and page.locator('meta[name="twitter:card"]').count() == 1, og_img)
+    hero_links = page.locator("#heroEvidence a[href*='genrank.com/ko-kr/c/']").count()
+    note("hero evidence links to GenRank category pages", hero_links >= 4, hero_links)
+    src_links = page.locator("#diffList .diff-item .src-link").count()
+    first_href = page.locator("#diffList .src-link").first.get_attribute("href") if src_links else ""
+    note("home diff rows link to GenRank category pages", src_links >= 4 and "genrank.com/ko-kr/c/" in (first_href or ""), src_links)
+    note("static example block links to its GenRank category page", baby_block.locator(".audit-lead a[href*='genrank.com/ko-kr/c/products-baby-nursery']").count() >= 1)
     footer_txt = page.locator("footer").inner_text()
     note("footer links verify.html + demo", "verify.html" in page.locator("footer").inner_html() and "정적 검증 페이지" in footer_txt)
     home_txt = page.locator("#view-home").inner_text().replace("\n", " ")
@@ -135,6 +143,7 @@ with sync_playwright() as p:
     note("conditions 5 rows (통과/주의)", page.locator("#auditReport .cond-row:not(.cond-head)").count() == 5 and "선두 불확실" in cond_txt and "판도 변동" in cond_txt and "단기 반짝" in cond_txt and "AI 합의 낮음" in cond_txt and "출처 쏠림" in cond_txt, page.locator("#auditReport .cond-row:not(.cond-head)").count())
     note("conditions include 줄어든 판도 변동 0.7%→8.2%", "0.7% → 8.2%" in cond_txt)
     note("honesty note (품질·안전 판정 아님)", "판정하지 않습니다" in audit_txt)
+    note("audit lead links to GenRank category page", page.locator("#auditReport .audit-lead a[href*='genrank.com/ko-kr/c/products-baby-nursery']").count() >= 1)
     note("report shows 출처 GenRank.com + week", "GenRank.com" in audit_txt and "2026-52주" in audit_txt and "AI 추천 빈도 기준 · 품질·판매 순위 아님" in audit_txt)
     note("old identity vocabulary absent in report", not any(w in audit_txt for w in ["표심", "궁합", "지문", "닮았", "닮은", "교차검증", "영수증"]))
 

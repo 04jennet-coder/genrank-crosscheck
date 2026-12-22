@@ -39,10 +39,12 @@ test_vote_share_is_minority (test_verdict.TestOtt2026W52.test_vote_share_is_mino
 test_alias_merge_ikea_variants (test_verdict.TestRebuttalStaticEvidence.test_alias_merge_ikea_variants) ... ok
 test_example_analysis_matches_snapshot_numbers (test_verdict.TestRebuttalStaticEvidence.test_example_analysis_matches_snapshot_numbers) ... ok
 test_identity_vocabulary_removed (test_verdict.TestRebuttalStaticEvidence.test_identity_vocabulary_removed) ... ok
+test_index_has_og_image_and_category_links (test_verdict.TestRebuttalStaticEvidence.test_index_has_og_image_and_category_links) ... ok
 test_static_example_in_index_is_built_from_same_snapshot (test_verdict.TestRebuttalStaticEvidence.test_static_example_in_index_is_built_from_same_snapshot) ... ok
+test_verify_html_has_category_links (test_verdict.TestRebuttalStaticEvidence.test_verify_html_has_category_links) ... ok
 test_verify_html_has_raw_table_and_digest (test_verdict.TestRebuttalStaticEvidence.test_verify_html_has_raw_table_and_digest) ... ok
 
 ----------------------------------------------------------------------
-Ran 43 tests in 0.092s
+Ran 45 tests in 0.090s
 
 OK

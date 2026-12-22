@@ -278,7 +278,7 @@ def roundtrip_section(bse):
             tail = f"<p><b>{esc(rt['closing'])}</b></p>"
         blocks.append(f"""
   <div class="card" id="rt-{esc(ex['id'])}">
-    <h3 style="margin-top:0">{esc(ex['num'])} {esc(ex['tab'])} ({esc(ex['key'])}) — <span style="color:{'#17633d' if rt['overall_tone'] == 'ok' else '#8a5a00'}">{esc(rt['overall'])}</span></h3>
+    <h3 style="margin-top:0">{esc(ex['num'])} {esc(ex['tab'])} ({esc(ex['key'])}) — <span style="color:{'#17633d' if rt['overall_tone'] == 'ok' else '#8a5a00'}">{esc(rt['overall'])}</span> · <a href="https://www.genrank.com/ko-kr/c/{esc(ex['key'])}" target="_blank" rel="noopener">GenRank.com 원문 카테고리</a></h3>
     <p><b>1차 답</b> “{esc(ex['text'])}”</p>
     <p><b>2차 답</b> “{esc(ex['second'])}”</p>
     <div class="wrap"><table><thead><tr><th>점검 항목</th><th>1차 답 (Before)</th><th>2차 답 (After)</th><th>판정</th></tr></thead><tbody>
@@ -424,6 +424,7 @@ def build():
   </section>
 
   <h2>1. 화면 계산치 ↔ GenRank.com API v2 원문 대조표 ({n_ok}/{len(rows)}행 일치)</h2>
+  <p class="meta">원문 카테고리: <a href="https://www.genrank.com/ko-kr/c/{KEY}" target="_blank" rel="noopener">GenRank.com — 유아 가구 및 아기침대 ({KEY})</a> · 측정 주 2026-52주 (2026-12-20)</p>
   <p class="meta">앱의 “근거 데이터 → ⑤ 원문 API 대조표”와 같은 표를 <code>buildVerifyRows()</code>와 같은 규칙으로 서버에서 다시 계산한 것입니다. 원문(<code>raw</code>)은 스냅샷 생성 시점에 저장한 API 응답 발췌이며, 전체 응답이 아니라 화면에 쓴 필드만 담았습니다.</p>
   <div class="wrap">
   <table>

@@ -6,7 +6,7 @@ PASS hero category chips >= 6 — 8
 PASS home asof week+source — 이번 주 측정: 2026-52주 (2026-12-20 측정) · 방법론 v7.2 · 카테고리 622개 · 출처: GenRank.com
 PASS week diff panel visible — 2026-51주 → 2026-52주
 PASS diff rows >= 4 — 8
-PASS diff has baby flip (꿈비 → 도노도노) — 공기청정기 및 냉난방 가전 예시 Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%) 강 정수기 예시 
+PASS diff has baby flip (꿈비 → 도노도노) — 공기청정기 및 냉난방 가전 예시 Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%) 강 원문 정수기 
 PASS static example report visible on home
 PASS static example has 4 category blocks × 3 cards (누락·유통기한·쏠림) — 4
 PASS static example numbers match snapshot — …
@@ -15,7 +15,11 @@ PASS static example round-trip blocks 4 + outcomes — 4
 PASS static example verdict label
 PASS static example has 반문 3개 + prompt + 조건 5 — 5
 PASS static example alias note IKEA TROFAST
-PASS hero evidence summary text (JS-free) — 883
+PASS hero evidence summary text (JS-free) — 1014
+PASS home has og:image + canonical — https://genrank-crosscheck.vercel.app/assets/og-image.png
+PASS hero evidence links to GenRank category pages — 4
+PASS home diff rows link to GenRank category pages — 8
+PASS static example block links to its GenRank category page
 PASS footer links verify.html + demo
 PASS old identity vocabulary absent on home
 PASS home no horizontal overflow at 360
@@ -39,6 +43,7 @@ PASS ask 3 questions + 1 combined copy — 4
 PASS conditions 5 rows (통과/주의) — 5
 PASS conditions include 줄어든 판도 변동 0.7%→8.2%
 PASS honesty note (품질·안전 판정 아님)
+PASS audit lead links to GenRank category page
 PASS report shows 출처 GenRank.com + week
 PASS old identity vocabulary absent in report
 PASS round-trip box present in audit report
@@ -51,7 +56,7 @@ PASS rebuttal card canvas drawn — 286338
 PASS copy prompt button works — 질문을 복사했어요
 PASS save answer toast + label — 저장했어요 — 다음 주 변동에서 내 답의 1순위를 먼저 짚어 드려요
 PASS save interest toggles — ★ 관심 저장됨
-PASS home saved list shows ★ 아기침대 with diff — ★ 유아 가구 및 아기침대 꿈비 → 도노도노 (1위 역전 · 격차 0.7% → 8.2%) 강
+PASS home saved list shows ★ 아기침대 with diff — ★ 유아 가구 및 아기침대 꿈비 → 도노도노 (1위 역전 · 격차 0.7% → 8.2%) 강 원문
 PASS 2026-51 week summary renders — 반문 · 주차 고정 기록 유아 가구 및 아기침대 2026-51주 · 2026-12-13 측정 · 방법론 v7
 PASS 2026-51 summary has diff 1위 역전
 PASS mock 404 error card — 시연용 시뮬레이션 (mock=404) 오류 상태를 재현한 화면입니다. 배너가 없으면 실제 API 응답으로 동작합니다. 🧾 이 
@@ -77,4 +82,4 @@ PASS verify.html has real error recovery evidence
 PASS touch targets >= 44px — [['.back-btn', 44], ['#auditRunBtn', 46], ['#saveInterestBtn', 44], ['#saveAnswerBtn', 44], ['.share-actions .btn', 52], ['#askBlock [data-copyq]', 44], ['#roundtripRunBtn', 46], ['#roundtripExampleBtn', 46]]
 PASS no console errors
 
-SUMMARY: 78 passed, 0 failed
+SUMMARY: 83 passed, 0 failed

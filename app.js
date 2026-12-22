@@ -408,13 +408,13 @@
     if (saved.length) {
       savedEl.innerHTML = saved.slice(0, 6).map((s) => {
         const d = state.diffByKey.get(s.key);
-        return `<button class="mini-row diff-row" type="button" data-cat="${esc(s.key)}">
+        return `<div class="diff-item"><button class="mini-row diff-row" type="button" data-cat="${esc(s.key)}">
           <span class="mini-main">
             <span class="mini-name">★ ${esc(s.name_ko)}</span>
             <span class="mini-sub">${esc(d ? d.text : (s.saved_leader ? '저장 당시 1위 ' + s.saved_leader : '저장한 카테고리'))}</span>
           </span>
           <span class="diff-level lv-${esc(d ? d.level : 'none')}">${esc(d ? LEVEL_LABELS[d.level] || d.level : '저장')}</span>
-        </button>`;
+        </button><a class="src-link" href="${esc(sourceCategoryUrl(s.key))}" target="_blank" rel="noopener" aria-label="${esc(s.name_ko)} GenRank.com 원문">원문</a></div>`;
       }).join('');
     } else {
       savedEl.innerHTML = '';
@@ -427,13 +427,13 @@
     const list = demo.concat(changed).slice(0, 8);
 
     $('#diffList').innerHTML = list.map((c) => `
-      <button class="mini-row diff-row" type="button" data-cat="${esc(c.key)}">
+      <div class="diff-item"><button class="mini-row diff-row" type="button" data-cat="${esc(c.key)}">
         <span class="mini-main">
           <span class="mini-name">${c.level !== 'none' ? '' : '· '}${esc(c.name_ko)}${demo.includes(c) ? ' <em class="demo-tag">예시</em>' : ''}</span>
           <span class="mini-sub">${esc(c.text)}</span>
         </span>
         <span class="diff-level lv-${esc(c.level)}">${esc(LEVEL_LABELS[c.level] || c.level)}</span>
-      </button>`).join('');
+      </button><a class="src-link" href="${esc(sourceCategoryUrl(c.key))}" target="_blank" rel="noopener" aria-label="${esc(c.name_ko)} GenRank.com 원문">원문</a></div>`).join('');
 
     const note = $('#diffNote');
     note.textContent = saved.length
@@ -1121,7 +1121,7 @@
     return `<section class="sect" id="sect-evidence">
       <div class="sect-head">
         <h2>근거 데이터 — 반문에 쓴 원문 수치</h2>
-        <p class="sect-sub">접힌 항목도 모두 HTML 텍스트로 들어 있습니다. 이번 주 종합 1위 <b>${esc(leader.name || '—')}</b> (${fmtNum(leader.score, 4)}) · 지난주 ${leader.previous_rank == null ? '—' : leader.previous_rank + '위'} → 이번 주 ${leader.rank == null ? '—' : leader.rank + '위'} · 1위 격차 ${gap.gap_pct != null ? gap.gap_pct + '%' : '—'} · 최근 4주 순위 ${(mom.weeks || []).map((w) => w.rank == null ? '—' : w.rank).join(' → ') || '—'} · 출처 유형 HHI ${ix.hhi != null ? Number(ix.hhi).toFixed(3) : '—'}</p>
+        <p class="sect-sub">접힌 항목도 모두 HTML 텍스트로 들어 있습니다. 이번 주 종합 1위 <b>${esc(leader.name || '—')}</b> (${fmtNum(leader.score, 4)}) · 지난주 ${leader.previous_rank == null ? '—' : leader.previous_rank + '위'} → 이번 주 ${leader.rank == null ? '—' : leader.rank + '위'} · 1위 격차 ${gap.gap_pct != null ? gap.gap_pct + '%' : '—'} · 최근 4주 순위 ${(mom.weeks || []).map((w) => w.rank == null ? '—' : w.rank).join(' → ') || '—'} · 출처 유형 HHI ${ix.hhi != null ? Number(ix.hhi).toFixed(3) : '—'} · <a class="evidence-src" href="${esc(p.source_url || sourceCategoryUrl(p.category.key))}" target="_blank" rel="noopener">GenRank.com ‘${esc((p.category || {}).name_ko || p.category.key)}’ 원문 카테고리</a></p>
       </div>
       <details class="evidence-details" id="evVotes"><summary>① 6개 AI 최다 언급 표 — 최근 4주 · 답변 32개/표면 (원문)</summary>${votesHtml(p)}</details>
       <details class="evidence-details" id="evTrend"><summary>② 4주 흐름과 이번 주 순위표 (원문)</summary>${trendHtml(p)}</details>
@@ -1768,7 +1768,7 @@
         <button class="btn small" type="button" id="saveInterestBtn" aria-pressed="${isSaved(cat.key) ? 'true' : 'false'}">${isSaved(cat.key) ? '★ 관심 저장됨' : '☆ 관심 카테고리 저장'}</button>
         <button class="btn small" type="button" id="saveAnswerBtn">${savedAns ? '✓ 저장된 답' : '이 반문 결과 저장'}</button>
       </div>
-      <p class="audit-lead">반문 리포트 · <b>${esc(cat.name_ko || cat.key)}</b> · ${esc(curLabel)}(${esc(w.week_start || '')}) 기준 · 답의 1순위 <b>${esc(primary.display)}</b> · 이번 주 종합 1위 <b>${esc(leaderName)}</b>(${leaderScore}) · 1위 격차 ${(v.rank_gap || {}).gap_pct != null ? (v.rank_gap || {}).gap_pct + '%' : '—'}</p>
+      <p class="audit-lead">반문 리포트 · <b>${esc(cat.name_ko || cat.key)}</b> · ${esc(curLabel)}(${esc(w.week_start || '')}) 기준 · 답의 1순위 <b>${esc(primary.display)}</b> · 이번 주 종합 1위 <b>${esc(leaderName)}</b>(${leaderScore}) · 1위 격차 ${(v.rank_gap || {}).gap_pct != null ? (v.rank_gap || {}).gap_pct + '%' : '—'} · <a href="${esc(sourceCategoryUrl(cat.key))}" target="_blank" rel="noopener">GenRank.com ‘${esc(cat.name_ko || cat.key)}’ 원문 카테고리</a></p>
       <div class="matched">${matchedHtml}</div>
       ${aliasNote ? `<p class="sect-note">같은 계열로 묶은 이름 — ${esc(aliasNote)}</p>` : ''}
 
@@ -1919,7 +1919,7 @@
     return `<section class="sect" id="sect-diff">
       <div class="sect-head">
         <h2>지난주 → 이번 주 변동</h2>
-        <p class="sect-sub">${esc(df.from_label || df.from_week)} (${esc(df.from_week)}) → ${esc(df.to_label || df.to_week)} (${esc(df.to_week)}) · ${esc(LEVEL_LABELS[df.level])}</p>
+        <p class="sect-sub">${esc(df.from_label || df.from_week)} (${esc(df.from_week)}) → ${esc(df.to_label || df.to_week)} (${esc(df.to_week)}) · ${esc(LEVEL_LABELS[df.level])} · <a class="evidence-src" href="${esc(sourceCategoryUrl(key))}" target="_blank" rel="noopener">GenRank.com ‘${esc(p.category.name_ko || key)}’ 원문 카테고리</a></p>
       </div>
       <div class="revisit-card">
         <div class="revisit-line"><span>이번 주 변동</span><span><span class="diff-level lv-${esc(df.level)}">${esc(LEVEL_LABELS[df.level] || df.level)}</span> ${esc(df.text)}</span></div>
@@ -1968,6 +1968,7 @@
         <div class="revisit-line"><span>방법론</span><span>v${esc(w.methodology_version || '—')}</span></div>
         <div class="revisit-line"><span>다음 갱신</span><span>매주 일요일 새 측정 주 시작 · 월요일 오전 스냅샷 갱신</span></div>
         <div class="revisit-line"><span>이번 주 변동</span><span>${esc((state.diffByKey.get(p.category.key) || {}).text || '—')}</span></div>
+        <div class="revisit-line"><span>원문 카테고리</span><span><a href="${esc(p.source_url || sourceCategoryUrl(p.category.key))}" target="_blank" rel="noopener">GenRank.com ‘${esc((p.category || {}).name_ko || p.category.key)}’</a></span></div>
         ${change}
       </div>
     </section>`;

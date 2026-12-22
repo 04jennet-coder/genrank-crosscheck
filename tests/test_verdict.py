@@ -499,6 +499,23 @@ class TestRebuttalStaticEvidence(unittest.TestCase):
                        "IKEA TROFAST Storage System", "사기 전 확인 조건", "반문 3개"]:
             self.assertIn(needle, block, needle)
 
+    def test_index_has_og_image_and_category_links(self):
+        h = self.index_html
+        self.assertIn('property="og:image" content="https://genrank-crosscheck.vercel.app/assets/og-image.png"', h)
+        self.assertIn('name="twitter:card" content="summary_large_image"', h)
+        self.assertIn('rel="canonical"', h)
+        for key in ["products-baby-nursery", "products-home-air", "products-home-coffee-machines", "places-accommodations"]:
+            self.assertIn(f"https://www.genrank.com/ko-kr/c/{key}", h, key)
+        self.assertTrue((ROOT / "assets" / "og-image.png").exists())
+        self.assertIn("sourceCategoryUrl", self.app_js)
+        self.assertIn("src-link", self.app_js)
+
+    def test_verify_html_has_category_links(self):
+        self.assertIn("https://www.genrank.com/ko-kr/c/products-baby-nursery", self.verify_html)
+        self.assertIn("https://www.genrank.com/ko-kr/c/products-home-air", self.verify_html)
+        self.assertIn("https://www.genrank.com/ko-kr/c/products-home-coffee-machines", self.verify_html)
+        self.assertIn("https://www.genrank.com/ko-kr/c/places-accommodations", self.verify_html)
+
     def test_verify_html_has_raw_table_and_digest(self):
         self.assertTrue(self.verify_html, "verify.html should be generated")
         for needle in ["7110dac7", "104.8437", "96.2586", "102.9247", "52.2%", "28.3%", "0.227", "46", "48", "IKEA TROFAST Storage System",

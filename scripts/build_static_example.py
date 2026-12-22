@@ -789,7 +789,7 @@ def render_static_example(p: dict, a: dict, rt: dict | None = None, ex: dict | N
       <div class="rebut-head-line">
         <span class="audit-badge tone-{'good' if a['tone'] == 'match' else ('warn' if a['tone'] == 'mixed' else 'bad')}">{esc(a['verdict'])}</span>
       </div>
-      <p class="audit-lead">반문 리포트 · <b>{esc(cat['name_ko'])}</b> · {esc(cur_label)}({esc(w["week_start"])}) 기준 · 답의 1순위 <b>{esc(primary['display'])}</b> · 이번 주 종합 1위 <b>{esc(leader_name)}</b>({leader_score}) · 1위 격차 {gap.get('gap_pct', '—')}%</p>
+      <p class="audit-lead">반문 리포트 · <b>{esc(cat['name_ko'])}</b> · {esc(cur_label)}({esc(w["week_start"])}) 기준 · 답의 1순위 <b>{esc(primary['display'])}</b> · 이번 주 종합 1위 <b>{esc(leader_name)}</b>({leader_score}) · 1위 격차 {gap.get('gap_pct', '—')}% · <a href="{esc(p.get('source_url', 'https://www.genrank.com/ko-kr'))}" target="_blank" rel="noopener">GenRank.com ‘{esc(cat['name_ko'])}’ 원문 카테고리</a></p>
       <div class="matched">{''.join(chips)}</div>
       {f'<p class="sect-note">같은 계열로 묶은 이름 — {esc(alias_note)}</p>' if alias_note else ''}
       <div class="rebut-cards">
