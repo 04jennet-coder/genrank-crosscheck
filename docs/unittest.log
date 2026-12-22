@@ -1,3 +1,10 @@
+test_above_the_fold_order (test_verdict.FifthRoundTests.test_above_the_fold_order) ... ok
+test_app_js_5th_fixes (test_verdict.FifthRoundTests.test_app_js_5th_fixes) ... ok
+test_category_pages_unique_and_complete (test_verdict.FifthRoundTests.test_category_pages_unique_and_complete) ... ok
+test_finding_panel_and_unsaid_numbers (test_verdict.FifthRoundTests.test_finding_panel_and_unsaid_numbers) ... ok
+test_readme_top_has_run_and_api_within_40_lines (test_verdict.FifthRoundTests.test_readme_top_has_run_and_api_within_40_lines) ... ok
+test_revisit_panel_static_and_js (test_verdict.FifthRoundTests.test_revisit_panel_static_and_js) ... ok
+test_sitemap_robots_and_other_pages (test_verdict.FifthRoundTests.test_sitemap_robots_and_other_pages) ... ok
 test_citation_index (test_verdict.TestAxesAndRaw.test_citation_index) ... ok
 test_momentum_reversal (test_verdict.TestAxesAndRaw.test_momentum_reversal) ... ok
 test_momentum_steady_leader (test_verdict.TestAxesAndRaw.test_momentum_steady_leader) ... ok
@@ -45,6 +52,6 @@ test_verify_html_has_category_links (test_verdict.TestRebuttalStaticEvidence.tes
 test_verify_html_has_raw_table_and_digest (test_verdict.TestRebuttalStaticEvidence.test_verify_html_has_raw_table_and_digest) ... ok
 
 ----------------------------------------------------------------------
-Ran 45 tests in 0.509s
+Ran 52 tests in 0.626s
 
 OK

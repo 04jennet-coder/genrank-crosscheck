@@ -40,35 +40,67 @@
 
   <!-- ============================== HOME ============================== -->
   <section id="view-home" class="view" aria-labelledby="heroTitle">
-    <section class="hero">
-      <p class="eyebrow">AI 추천 답변 이의제기 리포트 · GenRank.com 2026-52주 실측</p>
-      <h1 class="hero-title" id="heroTitle">AI가 준 추천,<br>사기 전에<br>한 번 되물으세요</h1>
+    <!-- ===== ABOVE THE FOLD — 한 줄 제목 + 붙여넣기 입력란 + [반문 만들기]만 먼저 ===== -->
+    <section class="hero hero-top" id="heroTop">
+      <h1 class="hero-title" id="heroTitle">AI 추천 답, 사기 전에 한 번 되물으세요</h1>
+      <p class="hero-subtitle" id="heroSub">받은 AI 답을 붙여넣으면 GenRank.com 2026-52주 실측으로 <b>누락·유통기한·쏠림</b> 반문 3개와 왕복 감사를 만듭니다.</p>
+      <form class="audit-form" id="auditForm" autocomplete="off">
+        <label class="sr-only" for="auditInput">AI에게 받은 답 붙여넣기</label>
+        <textarea id="auditInput" class="paste-area audit-area" rows="4" placeholder="AI에게 받은 추천 답을 여기에 붙여넣으세요. 예: 아기침대는 꿈비가 가장 인기 있고, 이케아도 가성비가 좋습니다. 리안 드림콧과 한샘 샘키즈 수납장도 많이 보입니다. 네이버 블로그 후기를 참고했어요."></textarea>
+        <div class="audit-actions">
+          <button class="btn primary audit-btn" type="submit" id="auditBtn">반문 만들기</button>
+          <span class="audit-privacy">답 원문은 브라우저 안에서만 처리 · 저장·전송 없음</span>
+        </div>
+      </form>
+      <div class="chips" id="auditExamples" aria-label="예시 답으로 해 보기"></div>
+      <p class="audit-msg" id="auditMsg" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ===== 다시 오면 먼저 보여드려요: 저장한 반문·관심 카테고리를 이번 주 데이터로 재대조 (JS 동작 + 아래 정적 문구는 JS 없이도 읽힘) ===== -->
+    <section class="panel revisit-home" id="revisitPanel" aria-labelledby="revisitTitle">
+      <div class="panel-head">
+        <h2 class="panel-title" id="revisitTitle">다시 오면 먼저 보여드려요 — 내가 저장한 반문의 이번 주 판정</h2>
+        <span class="panel-badge" id="revisitBadge">2026-52주</span>
+      </div>
+      <p class="revisit-summary" id="revisitSummary" aria-live="polite"></p>
+      <div id="revisitList" class="revisit-list"></div>
+      <p class="sect-note" id="revisitEmpty">아직 저장한 반문이 없어요. 결과 화면의 <b>[이 반문 결과 저장]</b>을 누르면 다음 주 월요일 새 측정 주가 반영될 때 <b>저장 당시 판정 → 이번 주 판정</b>이 바뀌었는지 여기서 먼저 짚어 드려요. (예: 2026-51주에 “‘꿈비가 가장 인기’ = 기준 주에 따라 엇갈림”으로 저장한 답 → 2026-52주 1위 <b>도노도노 104.8437</b>, 2위 꿈비 96.2586, 격차 8.2%로 “이번 주 데이터와 다름”으로 바뀜)</p>
+      <p class="sect-note revisit-static">이번 주(2026-52주) 변동: 대표 52개 카테고리 중 <b>1위 역전 11곳</b>(공기청정기·정수기·헤어케어·호텔·아기침대·세제·장난감·핸드백·가구·라면·교육용 완구) · 1위 격차 3% 미만 11곳 중 <b>9곳</b>이 역전 · <a href="discover.html">52개 카테고리 발견 보고서</a> · <a href="verify.html">원문 대조표</a></p>
+    </section>
+
+    <hr class="hero-divider">
+
+    <!-- FINDING:START (scripts/build_unsaid_page.py 가 data/unsaid.json 에서 생성) -->
+    <section class="panel finding-home" id="findingPanel" aria-labelledby="findingTitle">
+      <div class="panel-head">
+        <h2 class="panel-title" id="findingTitle">AI는 1위를 알고도 5번 중 4번은 말하지 않았습니다</h2>
+        <span class="panel-badge">발견 · 12월 20일 측정</span>
+      </div>
+      <p class="rebut-p">AI 6곳에 52개 품목을 4주 동안 물은 기록입니다. 이번 주 1위 이름은 <strong>312가지 조합</strong>(품목 52개 × AI 6곳) 중 <strong>293가지</strong>에서 한 번 이상 나왔는데, 그 답 <strong>8,840편</strong> 가운데 이름이 적힌 답은 <strong>1,953편(22.1%)</strong>뿐이었습니다.</p>
+      <div class="table-wrap"><table class="cat-table">
+        <thead><tr><th>품목</th><th>이번 주 1위</th><th>1위 이름이 나온 답 (최근 4주)</th></tr></thead>
+        <tbody><tr><td><a href="/category/hotel">호텔</a></td><td><a href="https://www.genrank.com/ko-kr/c/places-accommodations" target="_blank" rel="noopener">파라다이스시티</a></td><td>192편 중 <strong>25편</strong></td></tr><tr><td><a href="/category/baby-crib">아기침대</a></td><td><a href="https://www.genrank.com/ko-kr/c/products-baby-nursery" target="_blank" rel="noopener">도노도노</a></td><td>192편 중 <strong>31편</strong></td></tr><tr><td><a href="/category/air-purifier">공기청정기</a></td><td><a href="https://www.genrank.com/ko-kr/c/products-home-air" target="_blank" rel="noopener">LG전자</a></td><td>192편 중 <strong>42편</strong></td></tr><tr><td><a href="/category/coffee-machine">커피머신</a></td><td><a href="https://www.genrank.com/ko-kr/c/products-home-coffee-machines" target="_blank" rel="noopener">Breville Barista Express</a></td><td>192편 중 <strong>34편</strong></td></tr></tbody>
+      </table></div>
+      <p class="sect-note"><a href="unsaid">전체 52개 품목 표와 계산 방법 →</a> · AI별: Gemini 28.6% · 네이버 AI 탭 12.4% · 출처: GenRank.com</p>
+    </section>
+    <!-- FINDING:END -->
+
+    <section class="hero hero-detail" aria-label="서비스 설명과 근거">
       <p class="hero-lede"><strong>출산 3주 전 30만 원대 아기침대</strong>를 주문하기 전, <strong>입주를 앞두고 공기청정기·냉난방 가전 200만 원대</strong>를 맞추기 전, <strong>커피머신을 장만하기 전</strong>, <strong>2박 3일 호텔을 예약하기 전</strong>—ChatGPT·네이버 등에게 받은 추천 답을 붙여넣으세요. 그 답에서 <strong>빠진 것(누락)</strong>·<strong>묵은 것(유통기한)</strong>·<strong>쏠린 것(출처)</strong>을 GenRank.com 2026-52주 실측 데이터와 대조해 짚고, 그 AI 채팅창에 그대로 붙여넣을 <strong>반문 3개</strong>와 <strong>사기 전 확인 조건</strong>을 만들어 드립니다. 반문을 보낸 뒤 받은 <strong>AI의 2차 답변</strong>을 다시 붙여넣으면 <strong>왕복 감사</strong>로 Before/After를 판정하고, 부족한 항목은 <strong>2차 반문</strong>을 뽑아 드립니다.</p>
 
-      <div class="hero-evidence" id="heroEvidence" aria-label="핵심 증거 요약 (JavaScript 없이 읽는 텍스트)">
-        <p class="hero-evidence-title">한눈에 보는 핵심 증거 — 2026-52주 실측 (JavaScript 없이 읽힘)</p>
+      <div class="hero-evidence" id="heroEvidence" aria-label="핵심 증거 요약">
+        <p class="hero-evidence-title">한눈에 보는 핵심 증거 — 2026-52주 실측</p>
         <ul class="hero-evidence-list">
           <li><b>아기침대 예시</b>: 2026-52주 종합 1위 <b>도노도노</b>(104.8437), 2위 꿈비(96.2586). 2026-51주 1위는 꿈비(102.9247) — 1위 역전, 1위 격차 0.7% → 8.2%. <a href="https://www.genrank.com/ko-kr/c/products-baby-nursery" target="_blank" rel="noopener">GenRank.com 아기침대 카테고리 원문</a></li>
           <li><b>반문 3카드 실측</b>: “꿈비가 가장 인기”라는 답에는 이번 주 1위 <b>도노도노</b>가 빠짐(누락) · 그 표현은 2026-51주 판도(유통기한) · 인용 답변 46개 중 24개(52.2%)가 쇼핑 출처, blog.naver.com 13답변(28.3%), 유형 HHI 0.227(쏠림).</li>
           <li><b>다른 카테고리 3건</b>: <a href="https://www.genrank.com/ko-kr/c/products-home-air" target="_blank" rel="noopener">공기청정기</a> 1위 LG전자 143.8149(Samsung Electronics 117.8677, 격차 18.0%) · <a href="https://www.genrank.com/ko-kr/c/products-home-coffee-machines" target="_blank" rel="noopener">커피머신</a> 1위 Breville Barista Express 109.3939(Breville Bambino Plus 108.4362, 격차 0.9%) · <a href="https://www.genrank.com/ko-kr/c/places-accommodations" target="_blank" rel="noopener">호텔</a> 1위 파라다이스시티 73.1564(서울 신라호텔 64.5481, 격차 11.8%) — 아래 정적 예시 리포트 4건.</li>
           <li><b>왕복 감사</b>: 반문 뒤 받은 AI 2차 답을 같은 규칙으로 다시 대조해 ① 누락 1위 보완 ② 유통기한(순위 주장) 교정 ③ 출처 보강을 Before/After로 판정. 정적 예시 — 아기침대·공기청정기·호텔: 3항목 모두 보완(통과), 커피머신: 2/3 부분 보완 후 2차 반문 생성.</li>
           <li><b>오류 → 복구 증거</b>: 실제 404·네트워크 실패 → 저장 스냅샷 폴백 → 정상 리포트 복구 화면과 안내 문구를 <a href="verify.html">정적 검증 페이지</a>에 텍스트로 수록. 원문 API 대조 26/26 · 측정 주 2026-52주(2026-12-20, 방법론 v7.2) · 출처: GenRank.com · AI 추천 빈도 기준, 품질·판매 순위 아님.</li>
+          <li><b>이번 주 52개 카테고리 발견</b>: 52곳 중 <b>49곳(94.2%)</b>에서 AI 답변 최다 인용 출처가 blog.naver.com · 1위 격차 3% 미만 11곳 중 <b>9곳(81.8%)</b>이 다음 주 1위 역전(3% 이상 41곳 중 2곳) — <a href="discover.html">발견 보고서</a> · 카테고리 고유 주소 <a href="category/baby-crib">/category/baby-crib</a> · <a href="category/air-purifier">/category/air-purifier</a> · <a href="category/coffee-machine">/category/coffee-machine</a> · <a href="category/hotel">/category/hotel</a> · <a href="category/">52개 전체</a></li>
         </ul>
-        <p class="hero-evidence-note"><b>다시 찾아올 이유</b> — 매주 월요일 새 측정 주가 반영됩니다. 관심 카테고리(★)와 저장한 내 AI 답의 1순위가 지난주와 뒤집혔는지 홈 ‘지난주 → 이번 주 변동’에서 먼저 짚어 드려요.</p>
+        <p class="hero-evidence-note"><b>다시 찾아올 이유</b> — 매주 월요일 새 측정 주가 반영됩니다. 관심 카테고리(★)와 저장한 내 AI 답의 1순위가 지난주와 뒤집혔는지 홈 ‘다시 오면 먼저 보여드려요’와 ‘지난주 → 이번 주 변동’에서 먼저 짚어 드려요.</p>
       </div>
 
-      <form class="audit-form" id="auditForm" autocomplete="off">
-        <label class="sr-only" for="auditInput">AI에게 받은 답 붙여넣기</label>
-        <textarea id="auditInput" class="paste-area audit-area" rows="4" placeholder="예: 아기침대는 꿈비가 가장 인기 있고, 이케아도 가성비가 좋습니다. 리안 드림콧과 한샘 샘키즈 수납장도 많이 보입니다. 네이버 블로그 후기를 참고했어요."></textarea>
-        <div class="audit-actions">
-          <button class="btn primary audit-btn" type="submit" id="auditBtn">반문 만들기</button>
-          <span class="audit-privacy">답 원문은 브라우저 안에서만 처리되고 저장·전송되지 않아요.</span>
-        </div>
-      </form>
-      <div class="chips" id="auditExamples" aria-label="예시 답으로 해 보기"></div>
-      <p class="audit-msg" id="auditMsg" role="status" aria-live="polite"></p>
-
-      <hr class="hero-divider">
       <h2 class="hero-sub">또는 카테고리로 직접 보기</h2>
       <form class="search" id="searchForm" role="search" autocomplete="off">
         <label class="sr-only" for="searchInput">카테고리 검색</label>
@@ -83,6 +115,17 @@
 
       <div class="chips" id="heroChips" aria-label="인기 카테고리"></div>
       <p class="asof" id="heroAsof"></p>
+    </section>
+
+    <section class="panel" id="diffPanel" hidden aria-labelledby="diffTitle">
+      <div class="panel-head">
+        <h2 class="panel-title" id="diffTitle">지난주 → 이번 주 변동</h2>
+        <span class="panel-badge" id="diffWeekBadge"></span>
+      </div>
+      <p class="panel-sub" id="diffSub"></p>
+      <div id="savedList" class="saved-list"></div>
+      <div id="diffList" class="diff-list"></div>
+      <p class="sect-note" id="diffNote"></p>
     </section>
 
     <section class="panel static-example" id="staticExample" aria-labelledby="staticExampleTitle">
@@ -125,10 +168,10 @@
       </div>
       <div class="audit-block" id="staticAskBlock">
         <h4>AI에게 되물을 반문 3개</h4>
-        <ol class="ask-list"><li><span class="ask-q">유아 가구 및 아기침대 추천에서 도노도노가 빠진 이유가 있나요? 도노도노와 꿈비를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.</span></li><li><span class="ask-q">‘꿈비가 가장 인기’는 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.</span></li><li><span class="ask-q">추천 근거가 네이버 블로그(포털) 쪽에 치우친 것 같습니다. 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? 출처 유형별로 나눠 다시 답해 주세요.</span></li></ol>
+        <ol class="ask-list"><li><span class="ask-q">유아 가구 및 아기침대 추천에서 도노도노가 빠진 이유가 있나요? 도노도노와 꿈비를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.</span></li><li><span class="ask-q">‘아기침대는 꿈비가 가장 인기 있고’라는 말은 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.</span></li><li><span class="ask-q">추천 근거가 네이버 블로그(포털) 쪽에 치우친 것 같습니다. 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? 출처 유형별로 나눠 다시 답해 주세요.</span></li></ol>
         <pre class="prompt-box" aria-label="반문 3개 한 번에 붙여넣기">아래 세 가지를 이번 주 데이터 기준으로 다시 확인해 주세요.
 1. 유아 가구 및 아기침대 추천에서 도노도노가 빠진 이유가 있나요? 도노도노와 꿈비를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.
-2. ‘꿈비가 가장 인기’는 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.
+2. ‘아기침대는 꿈비가 가장 인기 있고’라는 말은 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.
 3. 추천 근거가 네이버 블로그(포털) 쪽에 치우친 것 같습니다. 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? 출처 유형별로 나눠 다시 답해 주세요.</pre>
       </div>
       <div class="audit-block">
@@ -165,8 +208,8 @@
         <span class="audit-badge tone-warn">기준 주에 따라 엇갈림</span>
       </div>
       <p class="audit-lead">반문 리포트 · <b>공기청정기 및 냉난방 가전</b> · 2026-52주(2026-12-20) 기준 · 답의 1순위 <b>Samsung Electronics</b> · 이번 주 종합 1위 <b>LG전자</b>(143.8149) · 1위 격차 18.0% · <a href="https://www.genrank.com/ko-kr/c/products-home-air" target="_blank" rel="noopener">GenRank.com ‘공기청정기 및 냉난방 가전’ 원문 카테고리</a></p>
-      <div class="matched"><span class="matched-chip">Samsung Electronics <small>+같은 계열 1개</small></span><span class="matched-chip">위닉스</span><span class="matched-chip">경동나비엔</span></div>
-      <p class="sect-note">같은 계열로 묶은 이름 — Samsung Electronics: Samsung Electronics / 삼성전자 블루스카이 3100</p>
+      <div class="matched"><span class="matched-chip">Samsung Electronics <small>+같은 계열 2개</small></span><span class="matched-chip">위닉스</span><span class="matched-chip">경동나비엔</span></div>
+      <p class="sect-note">같은 계열로 묶은 이름 — Samsung Electronics: Samsung Electronics / 삼성 / 삼성전자 블루스카이 3100</p>
       <div class="rebut-cards">
         <article class="rebut-card rc-missing">
           <div class="rebut-head"><span class="rebut-no">①</span><span class="rebut-type">누락</span><span class="claim-label cl-mixed">빠진 이름 1개</span><span class="badge-raw">원문 수치</span></div>
@@ -186,10 +229,10 @@
       </div>
       <div class="audit-block" id="staticAskBlock-air">
         <h4>AI에게 되물을 반문 3개</h4>
-        <ol class="ask-list"><li><span class="ask-q">공기청정기 및 냉난방 가전 추천에서 LG전자가 빠진 이유가 있나요? LG전자와 Samsung Electronics를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.</span></li><li><span class="ask-q">‘Samsung Electronics가 가장 인기’는 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.</span></li><li><span class="ask-q">추천 근거가 네이버 블로그(포털) 쪽에 치우친 것 같습니다. 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? 출처 유형별로 나눠 다시 답해 주세요.</span></li></ol>
+        <ol class="ask-list"><li><span class="ask-q">공기청정기 및 냉난방 가전 추천에서 LG전자가 빠진 이유가 있나요? LG전자와 Samsung Electronics를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.</span></li><li><span class="ask-q">‘공기청정기는 Samsung Electronics가 가장 인기 있고’라는 말은 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.</span></li><li><span class="ask-q">추천 근거가 네이버 블로그(포털) 쪽에 치우친 것 같습니다. 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? 출처 유형별로 나눠 다시 답해 주세요.</span></li></ol>
         <pre class="prompt-box" aria-label="반문 3개 한 번에 붙여넣기">아래 세 가지를 이번 주 데이터 기준으로 다시 확인해 주세요.
 1. 공기청정기 및 냉난방 가전 추천에서 LG전자가 빠진 이유가 있나요? LG전자와 Samsung Electronics를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.
-2. ‘Samsung Electronics가 가장 인기’는 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.
+2. ‘공기청정기는 Samsung Electronics가 가장 인기 있고’라는 말은 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.
 3. 추천 근거가 네이버 블로그(포털) 쪽에 치우친 것 같습니다. 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? 출처 유형별로 나눠 다시 답해 주세요.</pre>
       </div>
       <div class="audit-block">
@@ -247,10 +290,10 @@
       </div>
       <div class="audit-block" id="staticAskBlock-coffee">
         <h4>AI에게 되물을 반문 3개</h4>
-        <ol class="ask-list"><li><span class="ask-q">커피머신 추천에서 Breville Barista Express, Breville Bambino Plus가 빠진 이유가 있나요? Breville Barista Express, Breville Bambino Plus와 드롱기 데디카를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.</span></li><li><span class="ask-q">‘드롱기 데디카가 가장 인기’는 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.</span></li><li><span class="ask-q">추천 근거가 다나와(쇼핑) 쪽에 치우친 것 같습니다. 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? 출처 유형별로 나눠 다시 답해 주세요.</span></li></ol>
+        <ol class="ask-list"><li><span class="ask-q">커피머신 추천에서 Breville Barista Express, Breville Bambino Plus가 빠진 이유가 있나요? Breville Barista Express, Breville Bambino Plus와 드롱기 데디카를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.</span></li><li><span class="ask-q">‘드롱기 데디카와 네스프레소 에센자 미니도 많이 추천됩니다’라는 말은 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.</span></li><li><span class="ask-q">추천 근거가 다나와(쇼핑) 쪽에 치우친 것 같습니다. 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? 출처 유형별로 나눠 다시 답해 주세요.</span></li></ol>
         <pre class="prompt-box" aria-label="반문 3개 한 번에 붙여넣기">아래 세 가지를 이번 주 데이터 기준으로 다시 확인해 주세요.
 1. 커피머신 추천에서 Breville Barista Express, Breville Bambino Plus가 빠진 이유가 있나요? Breville Barista Express, Breville Bambino Plus와 드롱기 데디카를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.
-2. ‘드롱기 데디카가 가장 인기’는 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.
+2. ‘드롱기 데디카와 네스프레소 에센자 미니도 많이 추천됩니다’라는 말은 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.
 3. 추천 근거가 다나와(쇼핑) 쪽에 치우친 것 같습니다. 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? 출처 유형별로 나눠 다시 답해 주세요.</pre>
       </div>
       <div class="audit-block">
@@ -309,10 +352,10 @@
       </div>
       <div class="audit-block" id="staticAskBlock-hotel">
         <h4>AI에게 되물을 반문 3개</h4>
-        <ol class="ask-list"><li><span class="ask-q">호텔 및 숙박 추천에서 파라다이스시티, 강릉 세인트존스 호텔가 빠진 이유가 있나요? 파라다이스시티, 강릉 세인트존스 호텔와 서울 신라호텔를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.</span></li><li><span class="ask-q">‘서울 신라호텔가 가장 인기’는 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.</span></li><li><span class="ask-q">추천 근거가 네이버 블로그(포털) 쪽에 치우친 것 같습니다. 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? 출처 유형별로 나눠 다시 답해 주세요.</span></li></ol>
+        <ol class="ask-list"><li><span class="ask-q">호텔 및 숙박 추천에서 파라다이스시티, 강릉 세인트존스 호텔가 빠진 이유가 있나요? 파라다이스시티, 강릉 세인트존스 호텔와 서울 신라호텔를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.</span></li><li><span class="ask-q">‘호텔은 서울 신라호텔이 가장 인기 있고’라는 말은 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.</span></li><li><span class="ask-q">추천 근거가 네이버 블로그(포털) 쪽에 치우친 것 같습니다. 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? 출처 유형별로 나눠 다시 답해 주세요.</span></li></ol>
         <pre class="prompt-box" aria-label="반문 3개 한 번에 붙여넣기">아래 세 가지를 이번 주 데이터 기준으로 다시 확인해 주세요.
 1. 호텔 및 숙박 추천에서 파라다이스시티, 강릉 세인트존스 호텔가 빠진 이유가 있나요? 파라다이스시티, 강릉 세인트존스 호텔와 서울 신라호텔를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.
-2. ‘서울 신라호텔가 가장 인기’는 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.
+2. ‘호텔은 서울 신라호텔이 가장 인기 있고’라는 말은 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.
 3. 추천 근거가 네이버 블로그(포털) 쪽에 치우친 것 같습니다. 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? 출처 유형별로 나눠 다시 답해 주세요.</pre>
       </div>
       <div class="audit-block">
@@ -352,17 +395,6 @@
         <p class="empty-sub">‘아기침대’, ‘유모차’, ‘노트북’처럼 일반명으로 검색해 보세요.</p>
         <div class="chips" id="emptyChips"></div>
       </div>
-    </section>
-
-    <section class="panel" id="diffPanel" hidden aria-labelledby="diffTitle">
-      <div class="panel-head">
-        <h2 class="panel-title" id="diffTitle">지난주 → 이번 주 변동</h2>
-        <span class="panel-badge" id="diffWeekBadge"></span>
-      </div>
-      <p class="panel-sub" id="diffSub"></p>
-      <div id="savedList" class="saved-list"></div>
-      <div id="diffList" class="diff-list"></div>
-      <p class="sect-note" id="diffNote"></p>
     </section>
 
     <section class="panel" id="recentPanel" hidden>

@@ -27,6 +27,38 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
+/* ==========================================================================
+   디자인 토큰 — 색·타이포·여백·반경 (모두 :root 변수로만 씁니다)
+   --paper/card/ink/ink-2/muted/line/line-2/accent/accent-soft/link + 등급색 7종
+   --radius 16px · --radius-sm 10px · --shadow · --font · --mono
+   ========================================================================== */
+/* ==========================================================================
+   반응형 단계 (mobile-first · 360px 기준 → 아래로 갈수록 넓어짐)
+   360px  기본: 한 칸. topbar 48px + h1 + 입력창(#auditInput) → 360×800에서 첫 화면에 textarea·버튼 보임
+   480px  받은 곳/버튼 가로 배치, 카드 2열(목록), 표 여백 확대
+   768px  본문 최대 760px, h1 42px, 되묻는 조건·왕복 감사 표가 4열로
+   1024px 읽기 폭 고정 + 위쪽 여백
+   ========================================================================== */
+@media (min-width: 480px) {
+  .topbar, main, .site-footer { padding-left: 20px; padding-right: 20px; }
+  .hero-title { font-size: clamp(30px, 6vw, 42px); }
+  .audit-btn { flex: 0 1 220px; }
+  .rebut-cards { grid-template-columns: 1fr; gap: 12px; }
+  .audit-actions { gap: 12px; }
+}
+@media (min-width: 768px) {
+  .topbar, main, .site-footer { max-width: 760px; padding-left: 24px; padding-right: 24px; }
+  .hero { padding-top: 20px; }
+  .hero-detail .hero-lede { font-size: 16.5px; }
+  .panel { padding: 18px; }
+  .rebut-cards { grid-template-columns: repeat(3, 1fr); }
+  .rebut-card { display: flex; flex-direction: column; }
+  .chip { min-height: 44px; }
+}
+@media (min-width: 1024px) {
+  .topbar, main, .site-footer { max-width: 800px; }
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
@@ -674,3 +706,37 @@ body.drawer-open { overflow: hidden; }
 .src-link::after { content: " ↗"; font-weight: 700; }
 .audit-lead a, .evidence-src { color: #1d4f91; font-weight: 700; }
 .evidence-src { font-size: 12.5px; }
+
+/* ==========================================================================
+   5차 — above-the-fold · 재방문 패널 · 반응형 단계 (모바일 우선: 360 → 480 → 768 → 1024)
+   ========================================================================== */
+.hero-top { padding: 10px 0 4px; }
+.hero-top .hero-title { margin-top: 4px; font-size: clamp(27px, 7.6vw, 40px); line-height: 1.18; }
+.hero-subtitle { margin: 6px 0 2px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.hero-subtitle b { color: var(--ink); font-weight: 750; }
+.hero-top .audit-form { margin-top: 12px; }
+.hero-top .audit-area { min-height: 104px; }
+.hero-detail { padding-top: 4px; }
+
+/* 재방문 패널 — 저장한 반문의 이번 주 판정 재대조 */
+.revisit-home { border-color: #cdd9cf; background: #f6faf6; }
+.revisit-home .panel-title { font-size: 15px; }
+.revisit-summary { margin: 2px 0 8px; font-size: 13px; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.revisit-summary:empty { display: none; }
+.revisit-summary b { color: var(--ink); }
+.revisit-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+.revisit-list:empty { display: none; }
+.revisit-item { display: flex; gap: 6px; align-items: stretch; }
+.revisit-item > .mini-row { flex: 1 1 auto; min-width: 0; }
+.revisit-row { align-items: center; }
+.revisit-status { color: var(--ink-2); white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.45; }
+.revisit-row .mini-name { white-space: normal; }
+.revisit-static { color: var(--muted); }
+@media (min-width: 480px) {
+  .revisit-summary { font-size: 14px; }
+}
+@media (min-width: 768px) {
+  .hero-top { padding-top: 16px; }
+  .hero-subtitle { font-size: 16px; }
+  .revisit-home .panel-title { font-size: 16.5px; }
+}

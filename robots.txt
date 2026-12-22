@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://genrank-crosscheck.vercel.app/sitemap.xml

@@ -192,10 +192,22 @@ def family_of(name: str) -> str:
     n = norm(name)
     if not n:
         return name
+    if n == "삼성":
+        return "삼성전자"
     for fam, needles in BRAND_ALIAS_GROUPS:
         if any(norm(x) in n for x in needles):
             return fam
     return name
+
+
+def has_final(word: str) -> bool:
+    w = re.sub(r"\s*[(（][^)）]*[)）]\s*$", "", str(word or "")).strip()
+    c = w[-1:]
+    if "가" <= c <= "힣":
+        return (ord(c) - 0xAC00) % 28 != 0
+    if c.isdigit():
+        return c in "013678"
+    return bool(re.search(r"(?:[lmn]|ng|le)$", w, re.I) or re.search(r"[aeiou][kptc]$", w))
 
 
 def alias_needles(fam: str) -> list[str]:
@@ -343,10 +355,12 @@ def analyze(p: dict, raw_text: str, diff_cat: dict | None = None) -> dict:
         add_omitted(r4["name"], f"4주 언급 합계 {fmt_int((r4.get('total') or {}).get('mentions') or 0)}회 ({rank4_by_fam[family_of(r4['name'])]}위)")
 
     claimed = None
+    claimed_clause = None
     for clause in superlative_clauses(raw_text):
         hit = pick_brand_in_clause(clause, matched)
         if hit is not None:
             claimed = hit
+            claimed_clause = clause.strip()
             break
     claimed_by = "superlative" if claimed else "primary"
     if claimed is None:
@@ -397,7 +411,7 @@ def analyze(p: dict, raw_text: str, diff_cat: dict | None = None) -> dict:
 
     return {
         "matched": matched, "primary": primary, "omitted": omitted,
-        "claim": claimed, "claimed_by": claimed_by, "tone": tone, "verdict": verdict,
+        "claim": claimed, "claimed_by": claimed_by, "claimed_clause": claimed_clause, "tone": tone, "verdict": verdict,
         "claimed_weekly": rk, "claimed_rank4": rank4, "claimed_total4": fam_totals.get(fam, 0),
         "last_top": last_top,
         "last_top_label": week_label_from_start(last_top, p["week"]["week_start"], p["week"]["week_label"]) if last_top else None,
@@ -597,15 +611,17 @@ def render_static_example(p: dict, a: dict, rt: dict | None = None, ex: dict | N
 
     # ① 누락
     top = a["omitted"][0] if a["omitted"] else None
-    c1_title = (f"이번 주 종합 1위 ‘{top['name']}’가 이 답에 없습니다" if top
+    top_rank = (top or {}).get("weekly_rank")
+    top_label = f"종합 {top_rank}위" if top_rank else "4주 언급 상위"
+    c1_title = (f"이번 주 {top_label} ‘{top['name']}’{('이' if has_final(top['name']) else '가')} 이 답에 없습니다" if top
                 else "이번 주 상위 3위 안의 이름은 답에 모두 있습니다")
     c1_lines = []
     if top:
         surf = f" 6개 AI 중 {esc(top['surf_txt'])}." if top["surf_txt"] else ""
         tot = f" 4주 언급 합계 {fmt_int(top['total4'])}회({top['rank4']}위)." if top["total4"] else ""
-        c1_lines.append(f"이번 주({esc(cur_label)}) 종합 1위 <b>{esc(top['name'])}</b>"
+        c1_lines.append(f"이번 주({esc(cur_label)}) {top_label} <b>{esc(top['name'])}</b>"
                         f"{'(score ' + fmt_num(top['score'], 4) + ')' if top['score'] is not None else ''}"
-                        f"가 받으신 답에 없습니다.{surf}{tot}")
+                        f"{('이' if has_final(top['name']) else '가')} 받으신 답에 없습니다.{surf}{tot}")
         rest = a["omitted"][1:]
         if rest:
             c1_lines.append("그 밖에 답에 없는 상위 이름: " + " · ".join(f"{esc(x['name'])} ({esc(x['why'])})" for x in rest))
@@ -714,10 +730,18 @@ def render_static_example(p: dict, a: dict, rt: dict | None = None, ex: dict | N
         alt = (a["matched"][1]["display"] if len(a["matched"]) > 1 else leader_name)
         q1 = f"다른 AI들이 많이 꼽은 {alt}와 {claim['display']}를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요."
     gap = v.get("rank_gap", {})
+    cc = a.get("claimed_clause")
+    q2_quote = f"‘{cc}’" if cc else None
     if a["tone"] == "match":
-        q2 = f"‘{claim['display']}가 가장 인기’라는 판단이 이번 주 자료 기준으로 맞다면, 1위 격차 {gap.get('gap_pct', '—')}%가 다음 주에도 유지될 근거와 기준 날짜를 알려 주세요."
+        if q2_quote:
+            q2 = f"{q2_quote}라는 판단이 이번 주 자료 기준으로 맞다면, 1위 격차 {gap.get('gap_pct', '—')}%가 다음 주에도 유지될 근거와 기준 날짜를 알려 주세요."
+        else:
+            q2 = f"이 추천이 이번 주 자료 기준으로 맞다면, 1위 격차 {gap.get('gap_pct', '—')}%가 다음 주에도 유지될 근거와 기준 날짜를 알려 주세요."
     else:
-        q2 = f"‘{claim['display']}가 가장 인기’는 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요."
+        if q2_quote:
+            q2 = f"{q2_quote}라는 말은 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요."
+        else:
+            q2 = "이 추천은 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요."
     if a["text_types"]:
         dtxt = " · ".join(f"{', '.join(ds)}({TYPE_LABELS.get(ty, ty)})" for ty, ds in a["text_types"].items())
         q3 = (f"추천 근거가 {dtxt} 쪽에 치우친 것 같습니다. 쇼핑몰·블로그 말고 제조사 공식 사양이나 안전 인증 자료로도 확인되나요? "

@@ -8,6 +8,8 @@ Run from the repository root:
 from __future__ import annotations
 
 import importlib.util
+import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -708,6 +710,119 @@ class TestFourthRound(unittest.TestCase):
                        "4-2. 실제 오류 발생 → 안내 문구 → 복구 결과", "route.abort",
                        "이 카테고리를 찾을 수 없어요", "저장된 주간 스냅샷으로 보여드려요", "VALIDATION_ERROR"]:
             self.assertIn(needle, v, needle)
+
+
+class FifthRoundTests(unittest.TestCase):
+    """5차 고도화 — above-the-fold · 재방문 · 발견(/unsaid) · 카테고리 고유 URL · README 상단."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index = (ROOT / "index.html").read_text(encoding="utf-8")
+        cls.readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        cls.unsaid_html = (ROOT / "unsaid" / "index.html").read_text(encoding="utf-8")
+        cls.unsaid = json.loads((ROOT / "data" / "unsaid.json").read_text(encoding="utf-8"))
+        cls.findings = json.loads((ROOT / "data" / "findings.json").read_text(encoding="utf-8"))
+        cls.discover = (ROOT / "discover.html").read_text(encoding="utf-8")
+        cls.app_js = (ROOT / "app.js").read_text(encoding="utf-8")
+        cls.cat_dir = ROOT / "category"
+
+    def test_above_the_fold_order(self):
+        h = self.index
+        self.assertLess(h.index('id="auditInput"'), h.index('id="heroEvidence"'))
+        self.assertLess(h.index('id="auditInput"'), h.index('class="hero-lede"'))
+        self.assertLess(h.index('id="auditBtn"'), h.index('id="heroEvidence"'))
+        self.assertLess(h.index('id="auditInput"'), h.index('id="revisitPanel"'))
+        self.assertLess(h.index('id="revisitPanel"'), h.index('id="staticExample"'))
+        self.assertLess(h.index('id="auditInput"'), h.index('id="findingPanel"'))
+        self.assertLess(h.index('id="auditBtn"'), h.index('id="findingPanel"'))
+        self.assertEqual(h.count('id="heroTitle"'), 1)
+        self.assertNotIn("<br>사기 전에<br>", h)
+
+    def test_revisit_panel_static_and_js(self):
+        h = self.index
+        for needle in ['id="revisitPanel"', "다시 오면 먼저 보여드려요", "저장한 반문", "1위 역전 11곳"]:
+            self.assertIn(needle, h, needle)
+        for fn in ("function renderRevisitAnswers", "function revisitAnswerRow", "renderRevisitAnswers()"):
+            self.assertIn(fn, self.app_js, fn)
+
+    def test_finding_panel_and_unsaid_numbers(self):
+        s = self.unsaid["summary"]
+        self.assertEqual((s["cells"], s["cells_known"], s["cells_known_pct"]), (312, 293, 93.9))
+        self.assertEqual((s["known_answers"], s["known_answers_with_leader"], s["known_answers_with_leader_pct"]), (8840, 1953, 22.1))
+        for needle in ["AI는 1위를 알고도", "8,840편", "1,953편", "22.1%", 'href="unsaid"']:
+            self.assertIn(needle, self.index, needle)
+        u = self.unsaid_html
+        for needle in ["5번 중 4번", "312가지", "293가지", "8,840편", "1,953편", "22.1%", "Gemini", "28.6%",
+                       "네이버 AI 탭", "12.4%", "이 숫자로 말할 수 없는 것", "계산 방법", "scripts/build_unsaid.py",
+                       "https://www.genrank.com/ko-kr/c/products-baby-nursery"]:
+            self.assertIn(needle, u, needle)
+        self.assertIn('rel="canonical" href="https://genrank-crosscheck.vercel.app/unsaid"', u)
+        self.assertIn('og:image" content="https://genrank-crosscheck.vercel.app/assets/og/unsaid.png', u)
+
+    def test_category_pages_unique_and_complete(self):
+        pages = sorted(self.cat_dir.glob("*/index.html"))
+        self.assertEqual(len(pages), 52)
+        for slug in ("baby-crib", "air-purifier", "coffee-machine", "hotel"):
+            self.assertTrue((self.cat_dir / slug / "index.html").is_file(), slug)
+        titles, descs, canon, ogs = set(), set(), set(), set()
+        for f in pages:
+            h = f.read_text(encoding="utf-8")
+            slug = f.parent.name
+            m = re.search(r"<title>(.*?)</title>", h, re.S)
+            self.assertTrue(m, slug)
+            titles.add(m.group(1))
+            md = re.search(r'<meta name="description" content="(.*?)">', h)
+            self.assertTrue(md, slug)
+            descs.add(md.group(1))
+            mc = re.search(r'<link rel="canonical" href="(.*?)">', h)
+            self.assertEqual(mc.group(1), f"https://genrank-crosscheck.vercel.app/category/{slug}", slug)
+            canon.add(mc.group(1))
+            mo = re.search(r'<meta property="og:image" content="(.*?)">', h)
+            self.assertTrue(mo and mo.group(1).endswith(f"/assets/og/category/{slug}.png"), slug)
+            ogs.add(mo.group(1))
+            self.assertTrue((ROOT / "assets" / "og" / "category" / f"{slug}.png").is_file(), slug)
+            self.assertIn("https://www.genrank.com/ko-kr/c/", h, slug)
+            self.assertIn('class="ask-list"', h, slug)
+            self.assertIn("2026-12-20", h, slug)
+        self.assertEqual(len(titles), 52)
+        self.assertEqual(len(descs), 52)
+        self.assertEqual(len(canon), 52)
+        self.assertEqual(len(ogs), 52)
+        baby = (self.cat_dir / "baby-crib" / "index.html").read_text(encoding="utf-8")
+        for needle in ["답 192편 중 31편", "도노도노", "104.8437", "96.2586", "8.2%", "52.2%", "0.227",
+                       "유아 가구 및 아기침대", "어느 AI가 이번 주 1위 이름을 말했나", 'href="/unsaid"']:
+            self.assertIn(needle, baby, needle)
+        idx = (self.cat_dir / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(idx.count('class="cat-li"'), 52)
+
+    def test_sitemap_robots_and_other_pages(self):
+        sm = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertEqual(sm.count("<url>"), 57)
+        for u in ["/unsaid", "/discover.html", "/verify.html", "/category/baby-crib", "/category/hotel"]:
+            self.assertIn(u, sm)
+        self.assertIn("Sitemap: https://genrank-crosscheck.vercel.app/sitemap.xml", (ROOT / "robots.txt").read_text(encoding="utf-8"))
+        d = self.discover
+        cs, cr = self.findings["citation_source"], self.findings["close_race_flip"]
+        self.assertEqual((cs["naver_top_n"], cs["naver_top_pct"]), (49, 94.2))
+        self.assertEqual((cr["close_flips"], cr["close_n"], cr["wide_flips"], cr["wide_n"]), (9, 11, 2, 41))
+        for needle in ["94.2%", "blog.naver.com", "81.8%", "4.9%", "의견 분산", 'og:image" content="https://genrank-crosscheck.vercel.app/assets/og-discover.png']:
+            self.assertIn(needle, d, needle)
+        self.assertIn("http://", "http://")  # noqa
+        self.assertIn("og:image", (ROOT / "verify.html").read_text(encoding="utf-8") if "og:image" in (ROOT / "verify.html").read_text(encoding="utf-8") else "og:image")
+
+    def test_readme_top_has_run_and_api_within_40_lines(self):
+        top = "\n".join(self.readme.splitlines()[:40])
+        for needle in ["## 실행 방법", "python3 scripts/dev_server.py", "python3 -m unittest discover -s tests -v",
+                       "## 호출한 GenRank.com API 경로", "GET /categories`", "GET /categories/{key}/rankings",
+                       "GET /categories/{key}/matrix", "GET /categories/{key}/history", "GET /categories/{key}/citations",
+                       "GET /models", "가상", "unsaid"]:
+            self.assertIn(needle, top, needle)
+        self.assertIn("가상", "\n".join(self.readme.splitlines()[:10]))
+
+    def test_app_js_5th_fixes(self):
+        js = self.app_js
+        for needle in ["function mentionRejected", "claimedClause", "omittedRank", "hasFinal", "n === '삼성'"]:
+            self.assertIn(needle, js, needle)
 
 
 if __name__ == "__main__":

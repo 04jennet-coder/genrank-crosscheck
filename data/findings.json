@@ -1,0 +1,311 @@
+{
+  "schema": 1,
+  "source": "GenRank.com",
+  "generated_at": "2026-12-22T15:42:31.843365+00:00",
+  "week": {
+    "to": "2026-12-20",
+    "to_label": "2026-52주",
+    "from": "2026-12-13",
+    "from_label": "2026-51주"
+  },
+  "category_count": 52,
+  "citation_source": {
+    "n": 52,
+    "naver_top_n": 49,
+    "naver_top_pct": 94.2,
+    "other_top": [
+      {
+        "domain": "nosearch.com",
+        "n": 2
+      },
+      {
+        "domain": "rentre.kr",
+        "n": 1
+      }
+    ],
+    "over40": [
+      {
+        "key": "software-entertainment-videostreaming",
+        "name_ko": "영상 스트리밍 앱",
+        "domain": "blog.naver.com",
+        "responses": 18,
+        "cited_answers": 41,
+        "share_pct": 43.9
+      },
+      {
+        "key": "products-fashion-watches",
+        "name_ko": "시계",
+        "domain": "blog.naver.com",
+        "responses": 19,
+        "cited_answers": 45,
+        "share_pct": 42.2
+      },
+      {
+        "key": "services-logistics-courier",
+        "name_ko": "택배 및 퀵서비스",
+        "domain": "blog.naver.com",
+        "responses": 20,
+        "cited_answers": 48,
+        "share_pct": 41.7
+      },
+      {
+        "key": "places-dining",
+        "name_ko": "식당",
+        "domain": "blog.naver.com",
+        "responses": 33,
+        "cited_answers": 82,
+        "share_pct": 40.2
+      }
+    ],
+    "per_surface": [
+      {
+        "model_id": "serpapi/google-ai-overview",
+        "name": "Google AI Overviews",
+        "naver_responses": 270,
+        "listed_responses": 603,
+        "share_pct": 44.8
+      },
+      {
+        "model_id": "google/gemini-3.5-flash-lite",
+        "name": "Gemini 3.5 Flash-Lite",
+        "naver_responses": 0,
+        "listed_responses": 572,
+        "share_pct": 0.0
+      },
+      {
+        "model_id": "serpapi/naver-ai-overview",
+        "name": "Naver AI Briefing",
+        "naver_responses": 379,
+        "listed_responses": 478,
+        "share_pct": 79.3
+      },
+      {
+        "model_id": "serpapi/naver-ai-mode",
+        "name": "Naver AI Tab",
+        "naver_responses": 37,
+        "listed_responses": 371,
+        "share_pct": 10.0
+      },
+      {
+        "model_id": "anthropic/claude-haiku-5.5",
+        "name": "Claude Haiku 5.5",
+        "naver_responses": 0,
+        "listed_responses": 211,
+        "share_pct": 0.0
+      },
+      {
+        "model_id": "openai/gpt-6-luna",
+        "name": "GPT-6 Luna",
+        "naver_responses": 0,
+        "listed_responses": 134,
+        "share_pct": 0.0
+      }
+    ],
+    "citing_surfaces": [
+      {
+        "model_id": "serpapi/google-ai-overview",
+        "name": "Google AI Overviews",
+        "naver_responses": 270,
+        "listed_responses": 603,
+        "share_pct": 44.8
+      },
+      {
+        "model_id": "serpapi/naver-ai-overview",
+        "name": "Naver AI Briefing",
+        "naver_responses": 379,
+        "listed_responses": 478,
+        "share_pct": 79.3
+      },
+      {
+        "model_id": "serpapi/naver-ai-mode",
+        "name": "Naver AI Tab",
+        "naver_responses": 37,
+        "listed_responses": 371,
+        "share_pct": 10.0
+      }
+    ],
+    "citing_surface_count": 3,
+    "top_share_min": 20.5,
+    "top_share_max": 43.9
+  },
+  "close_race_flip": {
+    "threshold_pct": 3.0,
+    "close_n": 11,
+    "close_flips": 9,
+    "close_flip_pct": 81.8,
+    "wide_n": 41,
+    "wide_flips": 2,
+    "wide_flip_pct": 4.9,
+    "buckets": [
+      {
+        "label": "0~1%",
+        "n": 6,
+        "flips": 5,
+        "flip_pct": 83.3
+      },
+      {
+        "label": "1~3%",
+        "n": 5,
+        "flips": 4,
+        "flip_pct": 80.0
+      },
+      {
+        "label": "3~5%",
+        "n": 4,
+        "flips": 0,
+        "flip_pct": 0.0
+      },
+      {
+        "label": "5~10%",
+        "n": 11,
+        "flips": 2,
+        "flip_pct": 18.2
+      },
+      {
+        "label": "10% 이상",
+        "n": 26,
+        "flips": 0,
+        "flip_pct": 0.0
+      }
+    ],
+    "close_flip_names": [
+      "공기청정기 및 냉난방 가전",
+      "정수기",
+      "헤어케어",
+      "호텔 및 숙박",
+      "유아 가구 및 아기침대",
+      "세제 및 청소용품",
+      "장난감",
+      "라면 및 간편식",
+      "교육용 및 STEM 완구"
+    ],
+    "wide_flip_names": [
+      "핸드백 및 지갑",
+      "가구"
+    ]
+  },
+  "consensus_grades": [
+    {
+      "label": "의견 분산",
+      "n": 30
+    },
+    {
+      "label": "다수파 1위",
+      "n": 12
+    },
+    {
+      "label": "높은 근접도",
+      "n": 6
+    },
+    {
+      "label": "의견 대립",
+      "n": 2
+    },
+    {
+      "label": "강한 합의",
+      "n": 2
+    }
+  ],
+  "flips": [
+    {
+      "key": "products-home-air",
+      "name_ko": "공기청정기 및 냉난방 가전",
+      "leader_from": "Samsung Electronics",
+      "leader_to": "LG전자",
+      "gap_from_pct": 0.4,
+      "gap_to_pct": 18.0,
+      "text": "Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%)"
+    },
+    {
+      "key": "products-home-water-purifiers",
+      "name_ko": "정수기",
+      "leader_from": "코웨이 아이콘 정수기 3",
+      "leader_to": "코웨이",
+      "gap_from_pct": 1.3,
+      "gap_to_pct": 16.6,
+      "text": "코웨이 아이콘 정수기 3 → 코웨이 (1위 역전 · 격차 1.3% → 16.6%)"
+    },
+    {
+      "key": "products-beauty-haircare",
+      "name_ko": "헤어케어",
+      "leader_from": "다슈 포맨 오리지널 슈퍼 매트 헤어왁스",
+      "leader_to": "모로칸오일 트리트먼트 오리지널",
+      "gap_from_pct": 0.0,
+      "gap_to_pct": 13.7,
+      "text": "다슈 포맨 오리지널 슈퍼 매트 헤어왁스 → 모로칸오일 트리트먼트 오리지널 (1위 역전 · 격차 0.0% → 13.7%)"
+    },
+    {
+      "key": "places-accommodations",
+      "name_ko": "호텔 및 숙박",
+      "leader_from": "서울 신라호텔",
+      "leader_to": "파라다이스시티",
+      "gap_from_pct": 2.9,
+      "gap_to_pct": 11.8,
+      "text": "서울 신라호텔 → 파라다이스시티 (1위 역전 · 격차 2.9% → 11.8%)"
+    },
+    {
+      "key": "products-baby-nursery",
+      "name_ko": "유아 가구 및 아기침대",
+      "leader_from": "꿈비",
+      "leader_to": "도노도노",
+      "gap_from_pct": 0.7,
+      "gap_to_pct": 8.2,
+      "text": "꿈비 → 도노도노 (1위 역전 · 격차 0.7% → 8.2%)"
+    },
+    {
+      "key": "products-home-cleaning",
+      "name_ko": "세제 및 청소용품",
+      "leader_from": "커클랜드 울트라 클린",
+      "leader_to": "자연퐁 스팀워시",
+      "gap_from_pct": 0.5,
+      "gap_to_pct": 6.6,
+      "text": "커클랜드 울트라 클린 → 자연퐁 스팀워시 (1위 역전 · 격차 0.5% → 6.6%)"
+    },
+    {
+      "key": "products-baby-toys",
+      "name_ko": "장난감",
+      "leader_from": "스마트베어 튤립 사운드북",
+      "leader_to": "레고",
+      "gap_from_pct": 2.2,
+      "gap_to_pct": 3.6,
+      "text": "스마트베어 튤립 사운드북 → 레고 (1위 역전 · 격차 2.2% → 3.6%)"
+    },
+    {
+      "key": "products-fashion-bags",
+      "name_ko": "핸드백 및 지갑",
+      "leader_from": "루이 비통",
+      "leader_to": "셀린느",
+      "gap_from_pct": 8.0,
+      "gap_to_pct": 2.5,
+      "text": "루이 비통 → 셀린느 (1위 역전 · 격차 8.0% → 2.5%)"
+    },
+    {
+      "key": "products-baby-educational-toys",
+      "name_ko": "교육용 및 STEM 완구",
+      "leader_from": "맥포머스",
+      "leader_to": "마그네타일 (Magna-Tiles)",
+      "gap_from_pct": 2.8,
+      "gap_to_pct": 1.9,
+      "text": "맥포머스 → 마그네타일 (Magna-Tiles) (1위 역전 · 격차 2.8% → 1.9%)"
+    },
+    {
+      "key": "products-food-instant",
+      "name_ko": "라면 및 간편식",
+      "leader_from": "불닭볶음면",
+      "leader_to": "농심 신라면",
+      "gap_from_pct": 0.1,
+      "gap_to_pct": 1.8,
+      "text": "불닭볶음면 → 농심 신라면 (1위 역전 · 격차 0.1% → 1.8%)"
+    },
+    {
+      "key": "products-home-furniture",
+      "name_ko": "가구",
+      "leader_from": "이케아",
+      "leader_to": "한샘",
+      "gap_from_pct": 5.6,
+      "gap_to_pct": 1.1,
+      "text": "이케아 → 한샘 (1위 역전 · 격차 5.6% → 1.1%)"
+    }
+  ],
+  "flip_count": 11
+}

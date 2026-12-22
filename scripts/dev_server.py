@@ -79,6 +79,13 @@ class DevHandler(SimpleHTTPRequestHandler):
             return
         if parsed.path in ("", "/"):
             self.path = "/index.html"
+        else:
+            # clean URLs like Vercel: /category/baby-crib → /category/baby-crib/index.html, /unsaid → /unsaid/index.html
+            clean = parsed.path.rstrip("/")
+            if clean and "." not in clean.rsplit("/", 1)[-1]:
+                cand = ROOT / clean.lstrip("/") / "index.html"
+                if cand.is_file():
+                    self.path = clean + "/index.html"
         super().do_GET()
 
 

@@ -334,7 +334,7 @@
     }).join('');
 
     $('#auditExamples').innerHTML = EXAMPLES.map((ex) =>
-      `<button class="chip chip-soft" type="button" data-example="${esc(ex.id)}">💬 ${esc(ex.label)}<span class="chip-arrow">→</span></button>`).join('');
+      `<button class="chip chip-soft" type="button" data-example="${esc(ex.id)}">${esc(ex.label)}<span class="chip-arrow">→</span></button>`).join('');
 
     const asof = $('#heroAsof');
     if (meta.week_label) {
@@ -344,6 +344,7 @@
     renderMockBanner();
     renderRecent();
     renderDiffHome();
+    renderRevisitAnswers();
     renderEmptyChips();
   }
 
@@ -439,6 +440,72 @@
     note.textContent = saved.length
       ? '관심 카테고리(★)를 먼저 보여드리고, 이번 주 급변 카테고리를 이어서 보여드려요. 결과 화면의 ☆ 관심 저장으로 추가할 수 있습니다.'
       : '아직 저장한 카테고리가 없어 예시 3개와 이번 주 급변 카테고리를 보여드려요. 결과 화면의 ☆ 관심 저장을 누르면 다음 주부터 내 목록으로 먼저 짚어 드립니다.';
+  }
+
+  /* ---- 다시 오면 먼저 보여드려요: 저장한 반문을 이번 주 데이터로 재대조 --- */
+
+  function revisitAnswerRow(a) {
+    const d = state.diffByKey.get(a.key);
+    const curWeek = state.metaWeek || '';
+    const idxLeader = ((state.indexByKey.get(a.key) || {}).leaders || [])[0] || null;
+    const sameWeek = a.week && a.week === curWeek;
+    let status = '';
+    let tag = '유지';
+    let tone = 'weak';
+    if (sameWeek) {
+      status = `이번 주(${a.week_label || curWeek}) 기준으로 저장됨`;
+      tag = '최신'; tone = 'weak';
+    } else if (d) {
+      if (d.leader_to !== a.leader) {
+        status = `1위 바뀜: 저장 당시 ${a.leader} → 이번 주 ${d.leader_to} (격차 ${d.gap_from_pct}% → ${d.gap_to_pct}%) · 저장 당시 판정 “${a.verdict}”`;
+        tag = '바뀜'; tone = 'medium';
+      } else {
+        status = `1위 유지: ${d.leader_to} (격차 ${d.gap_from_pct}% → ${d.gap_to_pct}%) · 저장 당시 판정 “${a.verdict}”`;
+        tag = '유지'; tone = 'weak';
+      }
+    } else {
+      const nowLeader = idxLeader || a.leader;
+      status = `이번 주 1위 ${nowLeader || '—'} · 저장 당시 판정 “${a.verdict}”`;
+      tag = '확인'; tone = 'none';
+    }
+    return `<div class="revisit-item"><button class="mini-row revisit-row" type="button" data-cat="${esc(a.key)}">
+      <span class="mini-main">
+        <span class="mini-name">저장한 반문 · ${esc(a.name_ko || a.key)} — 1순위 ${esc(a.primary)}</span>
+        <span class="mini-sub">저장 ${esc(a.week_label || a.week)} · 저장 당시 1위 ${esc(a.leader)}</span>
+        <span class="mini-sub revisit-status">${esc(status)}</span>
+      </span>
+      <span class="diff-level lv-${esc(tone)}">${esc(tag)}</span>
+    </button><a class="src-link" href="${esc(sourceCategoryUrl(a.key))}" target="_blank" rel="noopener" aria-label="${esc(a.name_ko || a.key)} GenRank.com 원문">원문</a></div>`;
+  }
+
+  function renderRevisitAnswers() {
+    const listEl = $('#revisitList');
+    if (!listEl) return;
+    const answers = readLS(LS.answers, []) || [];
+    const saved = savedItems();
+    const sumEl = $('#revisitSummary');
+    const emptyEl = $('#revisitEmpty');
+    const badgeEl = $('#revisitBadge');
+    if (badgeEl && state.meta && state.meta.week_label) badgeEl.textContent = state.meta.week_label;
+    if (!answers.length) {
+      listEl.innerHTML = '';
+      if (sumEl) sumEl.textContent = '';
+      if (emptyEl) emptyEl.hidden = false;
+      return;
+    }
+    let changed = 0;
+    const html = answers.slice(0, 6).map((a) => {
+      const d = state.diffByKey.get(a.key);
+      if (d && a.week !== state.metaWeek && d.leader_to !== a.leader) changed += 1;
+      return revisitAnswerRow(a);
+    }).join('');
+    listEl.innerHTML = html;
+    if (emptyEl) emptyEl.hidden = true;
+    let flippedSaved = 0;
+    saved.forEach((s) => { const d = state.diffByKey.get(s.key); if (d && d.flipped) flippedSaved += 1; });
+    if (sumEl) {
+      sumEl.innerHTML = `내가 저장한 반문 <b>${answers.length}건</b> · 이번 주에 1위가 바뀐 반문 <b>${changed}건</b> · 관심 카테고리 <b>${saved.length}개</b>${saved.length ? ` 중 1위 역전 <b>${flippedSaved}곳</b>` : ''} — 매주 월요일 새 측정 주가 반영되면 여기서 먼저 짚어 드려요.`;
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -1202,6 +1269,16 @@
 
   function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
 
+  // 받침에 맞는 조사. 괄호 병기는 떼고 읽고, 영문·숫자는 한글 읽기에 가깝게 고른다.
+  function hasFinal(word) {
+    const w = String(word || '').replace(/\s*[(（][^)）]*[)）]\s*$/, '').trim();
+    const c = w.slice(-1);
+    if (/[가-힣]/.test(c)) return (c.charCodeAt(0) - 0xac00) % 28 !== 0;
+    if (/[0-9]/.test(c)) return '013678'.includes(c);
+    return /(?:[lmn]|ng|le)$/i.test(w) || /[aeiou][kptc]$/.test(w);
+  }
+  const pick = (word, pair) => pair.split('/')[hasFinal(word) ? 0 : 1];
+
   // 브랜드 별칭: 같은 브랜드를 다르게 적은 이름을 한 계열로 묶는다 (예: 이케아 = IKEA TROFAST Storage System)
   const BRAND_ALIAS_GROUPS = [
     ['이케아', ['이케아', 'ikea', '스니글라르', 'sniglar']],
@@ -1217,6 +1294,7 @@
   function familyOf(name) {
     const n = norm(name);
     if (!n) return name;
+    if (n === '삼성') return '삼성전자';
     for (const [fam, needles] of BRAND_ALIAS_GROUPS) {
       if (needles.some((x) => n.includes(norm(x)))) return fam;
     }
@@ -1397,9 +1475,10 @@
 
     // 3) 유통기한 — 답이 최상급 표현으로 지목한 브랜드(없으면 답의 1순위)가 어느 주의 판도인지
     let claimed = null;
+    let claimedClause = null;
     for (const clause of superlativeClauses(raw)) {
       const hit = pickBrandInClause(clause, matched);
-      if (hit) { claimed = hit; break; }
+      if (hit) { claimed = hit; claimedClause = String(clause).trim(); break; }
     }
     const claimedBy = claimed ? 'superlative' : 'primary';
     if (!claimed) claimed = primary;
@@ -1407,6 +1486,7 @@
     const df = state.diffByKey.get(p.category.key) || null;
     const claim = evaluateClaim(p, claimed, leaderFam, leader, rankByFam, rank4ByFam, famTotals, df);
     claim.claimedBy = claimedBy;
+    claim.claimedClause = claimedClause;
 
     // 4) 쏠림 — 인용 출처 구조 + 답에 적힌 출처 대조
     const ix = (p.citations || {}).index || null;
@@ -1462,12 +1542,13 @@
       const alt = (a.matched[1] && a.matched[1].display) || leadName;
       qs.push(`다른 AI들이 많이 꼽은 ${alt}와 ${claimedName}를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.`);
     }
-    // Q2 유통기한
+    // Q2 유통기한 — 답에 실제로 적힌 구절만 따옴표에 넣는다(없으면 따옴표 없이 묻는다)
+    const cc = claim.claimedClause ? `‘${claim.claimedClause}’` : null;
     if (claim.tone === 'match') {
       const gap = (p.verdict || {}).rank_gap || {};
-      qs.push(`‘${claimedName}가 가장 인기’라는 판단이 이번 주 자료 기준으로 맞다면, 1위 격차 ${gap.gap_pct != null ? gap.gap_pct + '%' : '—'}가 다음 주에도 유지될 근거와 기준 날짜를 알려 주세요.`);
+      qs.push(`${cc ? cc + '라는 판단이' : '이 추천이'} 이번 주 자료 기준으로 맞다면, 1위 격차 ${gap.gap_pct != null ? gap.gap_pct + '%' : '—'}가 다음 주에도 유지될 근거와 기준 날짜를 알려 주세요.`);
     } else {
-      qs.push(`‘${claimedName}가 가장 인기’는 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.`);
+      qs.push(`${cc ? cc + '라는 말은' : '이 추천은'} 언제 자료 기준인가요? 최근 1~2주 자료로 다시 확인하고 기준 날짜를 밝혀 주세요.`);
     }
     // Q3 쏠림
     const doms = Object.keys(a.textTypes || {});
@@ -1519,6 +1600,16 @@
   /* 왕복 감사 — 반문 뒤 받은 AI 2차 답변을 1차 답과 대조 (로컬·정적 규칙)   */
   /* ------------------------------------------------------------------ */
 
+  // 2차 답에서 대상 이름이 '제외/일부러 뺐다'는 문장에만 나오는지
+  function mentionRejected(text, name) {
+    const n = (x) => String(x).toLowerCase().replace(/\s+/g, '');
+    const sents2 = String(text || '').split(/[.!?\n]+/).map((s) => s.trim()).filter(Boolean);
+    const hit = sents2.filter((s) => n(s).includes(n(name)));
+    if (!hit.length) return false;
+    const rej = /뺐|빼놓|빼고|제외|부족|추천하지\s*않|추천드리지\s*않|권하지\s*않/;
+    return hit.every((s) => rej.test(s));
+  }
+
   function analyzeRoundtrip(p, firstText, secondText) {
     const a1 = analyzeAudit(p, firstText);
     const a2 = analyzeAudit(p, secondText);
@@ -1535,7 +1626,10 @@
     const targetFam = familyOf(targetName);
     const hit2 = matched2.find((m) => m.family === targetFam) || null;
     const low2 = norm(secondText);
-    const present = !!hit2 || aliasNeedles(targetFam).some((nd) => low2.includes(norm(nd)));
+    const mentioned = !!hit2 || aliasNeedles(targetFam).some((nd) => low2.includes(norm(nd)));
+    // 이름이 나왔더라도 '일부러 뺐습니다/제외했습니다'처럼 제외 문장뿐이면 보완으로 보지 않는다
+    const rejected = mentioned && mentionRejected(secondText, targetName);
+    const present = mentioned && !rejected;
     const items = [];
 
     // ① 누락 1위 보완
@@ -1546,6 +1640,8 @@
       if (present) {
         const pos = hit2 && hit2.weekly ? ` — 이번 주 ${hit2.weekly.rank}위` : '';
         missAfter = `‘${targetName}’ 등장${pos}`;
+      } else if (rejected) {
+        missAfter = `‘${targetName}’ 이름은 나왔지만 2차 답이 추천에서는 제외한다고 밝힘 — 보완 아님`;
       } else {
         missAfter = `‘${targetName}’ 여전히 없음 (2차 답 누락 ${(a2.omitted || []).length}개)`;
       }
@@ -1678,12 +1774,13 @@
 
     // ① 누락 카드
     const topOmitted = a.omitted[0] || null;
+    const omittedRank = topOmitted && topOmitted.weeklyRank ? `종합 ${topOmitted.weeklyRank}위` : '4주 언급 상위';
     const card1Title = topOmitted
-      ? `이번 주 종합 1위 ‘${topOmitted.name}’가 이 답에 없습니다`
+      ? `이번 주 ${omittedRank} ‘${topOmitted.name}’${pick(topOmitted.name, '이/가')} 이 답에 없습니다`
       : '이번 주 상위 3위 안의 이름은 답에 모두 있습니다';
     const card1Lines = [];
     if (topOmitted) {
-      card1Lines.push(`이번 주(${esc(w.week_label || '')}) 종합 1위 <b>${esc(topOmitted.name)}</b>${topOmitted.score != null ? `(score ${fmtNum(topOmitted.score, 4)})` : ''}가 받으신 답에 없습니다.${topOmitted.surfTxt ? ` 6개 AI 중 ${esc(topOmitted.surfTxt)}.` : ''}${topOmitted.total4 ? ` 4주 언급 합계 ${fmtInt(topOmitted.total4)}회(${topOmitted.rank4}위).` : ''}`);
+      card1Lines.push(`이번 주(${esc(w.week_label || '')}) ${esc(omittedRank)} <b>${esc(topOmitted.name)}</b>${topOmitted.score != null ? `(score ${fmtNum(topOmitted.score, 4)})` : ''}${pick(topOmitted.name, '이/가')} 받으신 답에 없습니다.${topOmitted.surfTxt ? ` 6개 AI 중 ${esc(topOmitted.surfTxt)}.` : ''}${topOmitted.total4 ? ` 4주 언급 합계 ${fmtInt(topOmitted.total4)}회(${topOmitted.rank4}위).` : ''}`);
       const rest = a.omitted.slice(1);
       if (rest.length) card1Lines.push(`그 밖에 답에 없는 상위 이름: ${rest.map((x) => `${esc(x.name)} (${esc(x.why)})`).join(' · ')}`);
       if (primaryNotLeader) card1Lines.push(`답의 1순위 ‘${esc(primary.display)}’는 이번 주 종합 ${primary.weekly ? primary.weekly.rank + '위' : (primary.rank4 ? '주간 상위 10 밖(4주 ' + primary.rank4 + '위)' : '순위권 밖')}${primary.weekly ? `(score ${fmtNum(primary.weekly.score, 4)})` : ''}입니다.`);
@@ -1828,6 +1925,7 @@
       saveAns.textContent = '✓ 저장된 답';
       toast('저장했어요 — 다음 주 변동에서 내 답의 1순위를 먼저 짚어 드려요');
       renderDiffHome();
+      renderRevisitAnswers();
     });
     const rtBtn = $('#roundtripRunBtn');
     if (rtBtn) rtBtn.addEventListener('click', () => {
