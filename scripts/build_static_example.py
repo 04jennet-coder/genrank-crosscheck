@@ -27,6 +27,37 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _has_final(word) -> bool:
+    w = re.sub(r"\s*[(（][^)）]*[)）]\s*$", "", str(word or "")).strip()
+    c = w[-1:] or ""
+    if "가" <= c <= "힣":
+        return (ord(c) - 0xAC00) % 28 != 0
+    if c.isdigit():
+        return c in "013678"
+    return bool(re.search(r"(?:[lmn]|ng|le)$", w, re.I) or re.search(r"[aeiou][kptc]$", w, re.I))
+
+
+def josa(word, pair: str) -> str:
+    a, b = pair.split("/")
+    w = str(word if word is not None else "")
+    return w + (a if _has_final(w) else b)
+
+
+def pick_ro(word: str) -> str:
+    return "으로" if _has_final(word) else "로"
+
+
+def criteria_for(name: str) -> str:
+    n = str(name or "")
+    if "호텔" in n or "숙박" in n:
+        return "객실 요금·위치·시설"
+    if "커피머신" in n:
+        return "가격·추출 방식·관리"
+    if "공기청정기" in n or "냉난방" in n or "가전" in n:
+        return "가격·필터 비용·소음"
+    return "안전성·크기·가격"
 START = "<!-- STATIC-EXAMPLE:START"
 END = "<!-- STATIC-EXAMPLE:END -->"
 
@@ -539,7 +570,7 @@ def analyze_roundtrip(p: dict, first_text: str, second_text: str, diff_cat: dict
         if it["status"] not in ("open", "partial", "regressed"):
             continue
         if it["key"] == "missing":
-            q2.append(f"2차 답에도 {target_name}가 아직 없습니다. {target_name}와 {alt}를 같은 기준(안전성·크기·가격·사용 기간)으로 비교하고, 항목마다 제조사 공식 사양 출처를 달아 주세요.")
+            q2.append(f"2차 답에도 {josa(target_name, '이/가')} 아직 없습니다. {josa(target_name, '과/와')} {josa(alt, '을/를')} 같은 기준({criteria_for(cat['name_ko'])}·사용 기간){josa('', '으로/로')} 비교하고, 항목마다 제조사 공식 사양 출처를 달아 주세요.")
         elif it["key"] == "expiry":
             disp = c2["display"] if c2 else leader_name
             q2.append(f"2차 답에서도 ‘{disp}’가 가장 인기라는 표현이 남아 있습니다. {cur}({w['week_start']} 측정) 기준 종합 1위는 {leader_name}({leader_score})입니다. 기준 주와 근거 자료를 명시해 다시 정리해 주세요.")
@@ -670,11 +701,11 @@ def render_static_example(p: dict, a: dict, rt: dict | None = None, ex: dict | N
     tone_cls = {"match": "cl-match", "mixed": "cl-mixed", "diff": "cl-diff", "unknown": "cl-unknown"}[a["tone"]]
     if a["claimed_by"] == "superlative":
         if a["tone"] == "match":
-            c2_title = f"‘{claim['display']}가 가장 인기’는 이번 주 판도와 일치합니다"
+            c2_title = f"‘{josa(claim['display'], '이/가')} 가장 인기’는 이번 주 판도와 일치합니다"
         elif a["tone"] == "mixed":
-            c2_title = f"‘{claim['display']}가 가장 인기’는 {a['last_top_label'] or '지난'} 판도와 일치하지만 이번 주엔 아닙니다"
+            c2_title = f"‘{josa(claim['display'], '이/가')} 가장 인기’는 {a['last_top_label'] or '지난'} 판도와 일치하지만 이번 주엔 아닙니다"
         else:
-            c2_title = f"‘{claim['display']}가 가장 인기’는 {a['last_top_label'] or '지난'} 판도와 다릅니다"
+            c2_title = f"‘{josa(claim['display'], '이/가')} 가장 인기’는 {a['last_top_label'] or '지난'} 판도와 다릅니다"
     else:
         c2_title = f"답의 1순위 ‘{claim['display']}’의 최근 판도"
 
@@ -725,10 +756,12 @@ def render_static_example(p: dict, a: dict, rt: dict | None = None, ex: dict | N
     # 반문 3개
     om_names = ", ".join(x["name"] for x in a["omitted"][:2])
     if a["omitted"]:
-        q1 = f"{cat['name_ko']} 추천에서 {om_names}가 빠진 이유가 있나요? {om_names}와 {claim['display']}를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요."
+        crit = criteria_for(cat["name_ko"])
+        q1 = f"{cat['name_ko']} 추천에서 {josa(om_names, '이/가')} 빠진 이유가 있나요? {josa(om_names, '과/와')} {josa(claim['display'], '을/를')} {crit}{pick_ro(crit)} 비교하고, 항목마다 출처를 달아 주세요."
     else:
         alt = (a["matched"][1]["display"] if len(a["matched"]) > 1 else leader_name)
-        q1 = f"다른 AI들이 많이 꼽은 {alt}와 {claim['display']}를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요."
+        crit = criteria_for(cat["name_ko"])
+        q1 = f"다른 AI들이 많이 꼽은 {josa(alt, '과/와')} {josa(claim['display'], '을/를')} {crit}{pick_ro(crit)} 비교하고, 항목마다 출처를 달아 주세요."
     gap = v.get("rank_gap", {})
     cc = a.get("claimed_clause")
     q2_quote = f"‘{cc}’" if cc else None

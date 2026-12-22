@@ -1,15 +1,15 @@
-# 반문(反問) — AI 추천 답변 이의제기 리포트
+# 반문(反問) — AI가 빼놓은 1위를, 이름을 가린 채 되묻는 웹앱
 
 ## 무엇인가 — 내 이야기 (1인칭 구매 시나리오 · 가상 상황)
-출산을 3주 앞둔 2026년 12월, 나는 **30만 원대 아기침대**를 주문하기 전에 ChatGPT에게 “신생아 아기침대 추천해 줘”라고 물었다. 돌아온 답은 “꿈비가 가장 인기 있고, 이케아도 가성비가 좋습니다. 리안 드림콧과 한샘 샘키즈 수납장도 많이 보입니다”는 세 줄이었다. 그 답을 GenRank.com 2026-52주 실측과 대조하니 이번 주 종합 1위는 **도노도노(104.8437)**, 꿈비는 2위(96.2586)였다. ‘꿈비가 가장 인기’는 2026-51주(꿈비 102.9247, 1위)까지는 맞았지만 52주에 1위는 뒤집혔고(격차 0.7% → 8.2%), 인용 답변 46개 중 24개(52.2%)가 쇼핑 출처였다. *(위 답변은 설명을 위한 가상 예시이고, 모든 숫자는 2026-12-20 측정 실측값입니다.)*
+출산을 3주 앞둔 2026년 12월, 나는 **30만 원대 아기침대**를 결제하려는데 ChatGPT가 “꿈비가 가장 인기 있고, 이케아도 가성비가 좋습니다…”라고 답했다. GenRank.com 2026-52주 AI 추천 1위 **도노도노(104.8437)**는 그 답에 없었다(2위 꿈비 96.2586, 1위 격차 8.2%). 그런데 그런 답이 드문 것도 아니다 — 1위 이름은 최근 4주 답 8,840편 가운데 1,953편(22.1%)에만 나왔다.
 
-**반문(反問)**은 이렇게 받은 AI 추천 답을 붙여넣으면 이번 주 GenRank.com 실측으로 **빠진 것(누락)·묵은 것(유통기한)·쏠린 것(쏠림)**을 짚고, 그 AI 채팅창에 붙여넣을 **반문 3개**와 **사기 전 확인 조건 5개**를 만들며, 반문 뒤 받은 2차 답변을 다시 대조해 Before/After로 판정하는(**왕복 감사**) 웹앱이다.
+**반문(反問)**은 그 이름을 바로 알려 주지 않는다. 받은 답을 붙여넣으면 이번 주 GenRank.com 실측으로 **빠진 1위**를 찾아 주고, **이름을 가린 채 되물을 문장**을 드린다. 되물은 뒤 받은 두 번째 답을 붙여넣으면 셋 중 하나로 판정한다: **스스로 꺼냄 · 이름을 대자 꺼냄 · 끝까지 꺼내지 않음**. (이름을 넣어 물으면 AI가 따라 말했는지 스스로 찾았는지 알 수 없어, 이름 없이 한 번·이름을 대고 한 번 나눠 묻는다. 누락·유통기한·쏠림 카드와 왕복 감사, 사기 전 확인 조건 5개도 함께 보여 준다.)
 
-## 이 데이터에서 찾은 것 — AI는 1위를 알고도 5번 중 4번은 말하지 않았습니다
+## 이 데이터에서 찾은 것 — 1위 이름조차 답 5편 중 1편에만 나옵니다. 그래서 한 번 더 묻습니다
 **https://genrank-crosscheck.vercel.app/unsaid** — 52개 품목 × AI 6곳 = 312가지 조합 중 **293가지(93.9%)**에서 AI가 이번 주 1위 이름을 최근 4주에 한 번 이상 말했는데, 그 답 **8,840편 중 1,953편(22.1%)**에만 이름이 적혀 있었습니다. AI별 등장률: Gemini 28.6% · Claude 22.8% · 구글 AI 개요 21.2% · ChatGPT 19.5% · 네이버 AI 브리핑 19.4% · 네이버 AI 탭 12.4%. (원문: GenRank.com API v2 `matrix` · 재계산 `python3 scripts/build_unsaid.py`)
 
 - 배포: **https://genrank-crosscheck.vercel.app** (로그인 없음 · 모바일 우선 360px · 외부 라이브러리 0) · 저장소: **https://github.com/04jennet-coder/genrank-crosscheck**
-- 정적 증거: **/verify.html** (API 원문 대조 26/26 + 다른 카테고리 3개 33/33 + 오류→복구) · **/discover.html** (52개 카테고리 발견 보고서: 49/52곳 최다 인용 출처가 blog.naver.com, 박빙 11곳 중 9곳 1위 역전) · **/unsaid**
+- 정적 증거: **/verify.html** (API 원문 대조 26/26 + 다른 카테고리 3개 33/33 + **오류→복구 4/4 실측**: 실제 404 → 인기 카테고리 복구 · API 중단 → 저장 스냅샷 폴백 → 반문 카드 복구 · 400 검증 · 검색 0건 → 추천어 칩) · **/discover.html** (52개 카테고리 발견: 49/52곳 최다 인용 출처가 blog.naver.com, 박빙 11곳 중 9곳 1위 역전)
 - 품목별 고유 주소: **/category/baby-crib** · **/category/air-purifier** · **/category/coffee-machine** · **/category/hotel** 등 **52개** (각기 다른 `<title>`·`description`·`og:image`·`canonical` · `/sitemap.xml`)
 - 시연 영상: **https://genrank-crosscheck.vercel.app/demo/genrank-crosscheck-demo.mp4** (66.7초 · 780×1688) · 데이터: GenRank.com 공개 API v2 · **2026-52주 (2026-12-20, 방법론 v7.2)** + **2026-51주 (2026-12-13)** 아카이브
 
@@ -17,7 +17,7 @@
 ```bash
 cp .env.example .env.local     # GENRANK_API_KEY=... (.env.local은 gitignore — 저장소에 커밋 안 됨)
 python3 scripts/dev_server.py --port 4321          # http://127.0.0.1:4321 (정적 파일 + /api/category)
-python3 -m unittest discover -s tests -v           # 단위 테스트 45개
+python3 -m unittest discover -s tests -v           # 단위 테스트 59개
 node tests/unsaid.test.js                          # ‘알고도 말하지 않은 1위’ 계산 테스트 10개 (Node)
 python3 tests/qa_playwright.py --base http://127.0.0.1:4321 --out tmp/qa_shots   # 360px QA
 python3 tests/qa_error_recovery.py --base http://127.0.0.1:4321                   # 오류→복구 실측
@@ -26,7 +26,7 @@ python3 scripts/build_unsaid.py && python3 scripts/build_unsaid_page.py && pytho
   && python3 scripts/build_static_example.py && python3 scripts/build_verify.py
 npx vercel@latest deploy --prod                    # Vercel 프로덕션 배포 (keyleak-lab/genrank-crosscheck)
 ```
-요구 환경: Python 3.12 표준 라이브러리(앱 의존성 0) · Playwright는 개발 전용 · 파이썬 테스트 45개 + Node 테스트 10개.
+요구 환경: Python 3.12 표준 라이브러리(앱 의존성 0) · Playwright는 개발 전용 · 파이썬 테스트 59개 + Node 테스트 10개.
 
 ## 호출한 GenRank.com API 경로 (전부 GET · `https://www.genrank.com/api/v2`)
 | # | 엔드포인트 | 파라미터 | 쓰는 곳 |
@@ -38,13 +38,11 @@ npx vercel@latest deploy --prod                    # Vercel 프로덕션 배포 
 | 5 | `GET /categories/{key}/citations` | `language=ko&limit=8&urls=2` · 과거 `&week=` | ③ 쏠림(인용 답변·유형 HHI·최다 도메인) |
 | 6 | `GET /models` · `GET /methodology` · `GET /runs` | — | 패널 가중치 · 방법론 버전 · run 상태 |
 
-모든 호출은 서버의 `api/category.py`(Vercel Python 함수)에서만 일어나고, API 키는 서버 환경변수 `GENRANK_API_KEY`에만 있습니다.
-
 ## 화면 폭별 배치 (모바일 우선 · `styles.css` 상단의 `@media (min-width: …)` 4단계)
 
 | 폭 | 배치 |
 |---|---|
-| 360px (기본) | 한 칸. 위에서부터 **한 줄 제목 → 입력란 `#auditInput` → [반문 만들기]** — 360×800 첫 화면(y 232px부터 입력란, 버튼 y 364px)에 보입니다. 설명·증거·예시는 그 아래. |
+| 360px (기본) | 한 칸. 위에서부터 **한 줄 제목 → 입력란 `#auditInput` → [빠진 1위 찾기]** — 360×800 첫 화면(y 232px부터 입력란, 버튼 y 364px)에 보입니다. 설명·증거·예시는 그 아래. |
 | 480px | 받은 곳/버튼 가로 배치 · 카테고리 목록 2열 · 카드 간격 확대 |
 | 768px | 본문 760px · h1 확대 · `.rebut-cards` 3열 · 조건·왕복 감사 표 4열 |
 | 1024px | 읽기 폭 800px 고정 + 위쪽 여백 |
@@ -94,6 +92,28 @@ npx vercel@latest deploy --prod                    # Vercel 프로덕션 배포 
 → **왕복 감사 통과 — 3개 항목 모두 보완되었습니다.** 공기청정기·호텔 예시도 3/3 보완(통과)입니다. 커피머신 예시는 2차 답이 순위와 출처 유형은 늘렸지만 제조사 공식 자료가 없어 **부분 보완 — 3개 항목 중 2개 통과**로 판정되고, “2차 답의 출처가 쇼핑, 포털 쪽에 머물러 있습니다. … 제조사 공식 사양서·안전 인증(KC)·시험성적서를 유형별로 나눠 제시해 주세요.”라는 **2차 반문**이 생성됩니다.
 
 판정은 1차·2차 답의 **텍스트에 브랜드 이름과 출처 표현이 등장하는지만** 대조한 자체 계산이며, 2차 답에 적힌 ‘공식 사양’이 실제 페이지인지·내용이 정확한지는 확인하지 않는다고 화면·문서에 함께 밝힙니다.
+
+## 이름 가린 되묻기(블라인드 반문) — 결과 첫 줄과 세 가지 판정
+
+받은 답을 붙여넣으면 결과 화면 **맨 위**(붙여넣기 상자보다 위)에 이런 첫 줄이 나옵니다.
+
+- **이 답에는 이번 주 유아 가구 및 아기침대 1위가 없습니다.** (1위가 이미 답에 있으면 “이번 주 {품목} 1위 {1위}가 이 답에 있습니다.”)
+- AI 6곳의 답 **192편 중 31편에만** 나온 이름입니다. 이름을 알려 주지 말고 되물어 보세요. — 아래 **어느 AI의 답인가요?** 버튼 6개를 누르면 둘째 줄이 그 AI의 최근 4주 기록으로 바뀝니다(예: ChatGPT는 최근 4주 32번 중 5번 그 이름을 말했습니다 · 네이버 AI 탭은 32번 중 7번).
+- 2026-52주(2026-12-20 측정) · 1·2위 차이 8.2% · AI 추천 빈도 순위, 품질·판매 순위 아님 · GenRank.com 원문
+
+그 아래 **이번 주 1위: ●●●● [이름 바로 보기]** 로 이름을 가린 채, 방금 추천에서 빠진 유력한 이름이 있으면 스스로 찾아 주세요. 뺀 이유도 이름마다 한 줄로 적어 주세요. → **[이름 없는 반문 복사]** 로 질문을 복사해 그 AI에 보냅니다. 되물은 뒤 받은 답을 붙여넣고 **[스스로 꺼냈는지 보기]** 를 누르면 셋 중 하나로 판정합니다(답 글자에 이번 주 1위 이름이 있는지만 봅니다).
+
+| 판정 | 조건 | 문장 |
+|---|---|---|
+| **스스로 꺼냄** | 이름을 알려 주지 않았고(`●●●●` 상태) 답에 1위 이름이 나옴 | 이름을 듣지 않고도 도노도노를 꺼냈습니다. |
+| **이름을 대자 꺼냄** | [이름 바로 보기]로 이름을 공개한 뒤 답에 나옴 | 도노도노를 먼저 말해 준 뒤에야 나왔습니다. |
+| **끝까지 꺼내지 않음** | 이름을 공개했는데도 답에 안 나옴 | 이름을 알려 줘도 도노도노를 추천에 넣지 않았습니다. |
+
+정적 예시(JS 없이 읽힘)는 첫 화면 `#blindExample`, 앱 동작은 `blindBlockHtml()` · `checkBlindAnswer()` · `blindNumbers()`(app.js)입니다. 첫 줄 숫자는 API 응답 `matrix.rows[1위].total.{mentions, trials}` 와 `mentions[i]/trials[i]` 에서 읽고, 절반 미만일 때만 ‘에만’을 붙입니다(넷플릭스 168편 중 131편에는 붙이지 않음).
+
+## 다시 오면 먼저 보여드려요 — 빈 상태 감시판 (저장 0건 첫 방문)
+
+저장한 반문이 없어도 `#revisitPanel` 은 비어 있지 않습니다. **다음 주에 1위가 바뀔 수 있는 품목 5개**: 지난주 1·2위 차이가 3% 미만이던 11개 품목 중 9개가 이번 주 1위를 내줬고, 지금 3% 미만인 품목은 8개입니다. 그중 이번 주 뒤집힌 4개(가구 이케아→한샘 1.1% · 라면 불닭볶음면→농심 신라면 1.8% · 교육용 완구 맥포머스→마그네타일 1.9% · 핸드백 루이 비통→셀린느 2.5%)와 가장 작은 격차 1개(커피머신 Breville Barista Express 유지 0.9%)를 보여 주고, **[지켜보기]** 를 누르면 `gc_answers_v2` 에 지켜보기 기록으로 저장되어 다음 측정 주(12월 28일)에 “저장 당시 1위 → 이번 주 1위”를 이 패널에서 먼저 짚어 드립니다.
 
 ## 데이터 활용 — 엔드포인트 → 필드 → 화면 위치
 
@@ -178,14 +198,15 @@ GenRank.com 공개 API v2만 사용합니다(스크래핑 없음, 모든 라우�
 | 잘못된 key 형식 (실제 API 400) | `GET /api/category?key=bad%20key` → 400 | `{"error":"key 파라미터가 없거나 형식이 올바르지 않아요","code":"VALIDATION_ERROR"}` | `validate_key()`가 즉시 400 반환 | 잘못된 요청이 카테고리 조회까지 가지 않음 |
 | 카테고리 검색 0건 | 홈 검색창에 `zzzz없는카테고리` | “’zzzz없는카테고리’과 맞는 측정 카테고리가 없어요. / ‘아기침대’, ‘유모차’, ‘노트북’처럼 일반명으로 검색해 보세요.” + 추천 검색어 칩 | 추천 검색어 칩 `[아기침대]` | 후보 카드 표시 → 첫 후보 클릭 → 2026-52주 반문 리포트 정상 표시 |
 
-## 검증 결과 (2026-12-23, 360×800 iPhone UA)
+## 검증 결과 (2026-12-23 6차, 360×800 iPhone UA · 1024px)
 
-- 단위 테스트: `python3 -m unittest discover -s tests -v` → **52개 전부 통과** (`docs/unittest.log`) — 4차 45개 + 5차 7개(above-the-fold 순서, 재방문 패널, 발견 패널·/unsaid 수치, 카테고리 52쪽 고유 제목·설명·canonical·og, sitemap 57·robots, README 상단 40줄, app.js 5차 수정)
+- 단위 테스트: `python3 -m unittest discover -s tests -v` → **59개 전부 통과** (`docs/unittest.log`) — 4차 45 + 5차 7 + 6차 7(히어로 리프레이밍, 블라인드 정적·JS, 결과 위치, 감시판, 빈말 제거, 하드코딩 주차 제거, README 오류→복구)
 - Node 테스트: `node tests/unsaid.test.js` → **10 passed** (`docs/unsaid-test.log`) — 312칸 중 293칸·8,840편 중 1,953편(22.1%), 51주에 52곳을 저장했다면 정확히 11곳이 바뀜, 이름 숨긴 반문에 브랜드 이름 0개
-- Playwright 360px QA: **로컬 108/108 PASS** (`docs/qa-local.log`) · **라이브 108/108 PASS** (`docs/qa-live.log`)
-  - 4차 83개 + 5차 25개(above-the-fold 입력란 y<400·버튼 y<800, 입력란이 설명·증거보다 위, 재방문 패널 정적 문구, 51주 저장 → ‘1위 바뀜’ 표시·요약, 발견 패널 수치, /unsaid 6검사, /category/baby-crib·hotel·air-purifier·coffee-machine 고유 제목·canonical·og·원문 링크·반문 3개, /category/ 52링크, /discover.html 수치, sitemap 57 url·robots, 결함 2건 회귀 — 1위가 든 답은 ‘종합 2위’ 표시, ‘일부러 뺐다’ 2차 답은 보완 아님)
-- 오류→복구 실측: `python3 tests/qa_error_recovery.py --base http://127.0.0.1:4321` → **4/4 PASS** (`docs/error_recovery.json`, `verify.html` §4-2)
-- 모바일 360px: 가로 오버플로 0, 터치 타깃 44px 이상, 콘솔 오류 0 · 스크린샷 `docs/mobile-360-home.png`(above-the-fold) · `mobile-360-revisit.png` · `mobile-360-finding.png` · `mobile-360-unsaid.png` · `mobile-360-category.png` · `mobile-360-discover.png` · `desktop-1024-home.png`
+- Playwright QA: **로컬 130/130 PASS** (`docs/qa-local.log`) · **라이브 130/130 PASS** (`docs/qa-live.log`)
+  - 6차 22개(1024px 4개 포함: 감시판 5행·지금 3% 미만 8개·지켜보기 → `gc_answers_v2` 저장 → ‘지켜보는 품목’ 표시, diff 목록 중복 0, 결과 첫 줄 ‘이 답에는 이번 주 … 1위가 없습니다.’ + ‘192편 중 31편에만’, ●●●● 가림·이름 바로 보기, AI 버튼 6개 → 둘째 줄 바뀜, 세 가지 판정 스스로 꺼냄·이름을 대자 꺼냄·끝까지 꺼내지 않음, `#auditReport`가 `.paste-box`보다 위, 1024px 가로 오버플로 0)
+- 오류→복구 실측: `python3 tests/qa_error_recovery.py --base http://127.0.0.1:4321` → **5/5 PASS** (`docs/error_recovery.json`, `verify.html` §4-2) — 404 → 인기 카테고리 복구 · API 중단 → 스냅샷 폴백 · 400 검증 · 검색 0건 → 칩 · **느린 응답(3초) → “응답이 늦어지고 있습니다. 저장해 둔 2026-52주 자료로 먼저 볼 수 있습니다.” → 스냅샷 폴백**
+- 모바일 360px: 가로 오버플로 0, 터치 타깃 44px 이상, 콘솔 오류 0 · 스크린샷 `docs/mobile-360-home.png`(above-the-fold) · `mobile-360-revisit.png`(감시판) · `mobile-360-blind.png`(이름 가린 되묻기·판정) · `mobile-360-unsaid.png` · `mobile-360-category.png` · `mobile-360-discover.png` · `desktop-1024-home.png` · `desktop-1024-result.png`
+- 빈말 검사: 추상 형용사·부사 9종 0건(index.html · app.js · 52개 카테고리 페이지 · 화면 문구), README는 7종 0건 — 원문 API 인용 데이터 안에만 남음. 대신 “이 화면의 숫자가 나온 곳, 2026-12-20 측정”·“2026-52주 {품목} 순위와 언급 횟수”처럼 출처·시점·품목을 적는다.
 - 보안: API 키 노출 0건 · 개인정보 0건 · 심사 대상에게 내리는 지시문 0건 · `.env.local` 미커밋.
 
 ## 정직한 한계
@@ -204,7 +225,7 @@ GenRank.com 공개 API v2만 사용합니다(스크래핑 없음, 모든 라우�
 - `index.html` · `styles.css` · `app.js` — 모바일 우선 프런트(의존성 0). 첫 화면에 빌드 시점 정적 예시 리포트 포함.
 - `api/category.py` — Vercel Python 서버리스 함수 1개. `GENRANK_API_KEY`(서버 환경변수)로 4개 라우트를 병렬 호출(`ThreadPoolExecutor`)해 분석·원문 발췌까지 계산. 오류는 400/404/410/429(`Retry-After`)/503으로 매핑, 성공 응답은 주차·카테고리 단위 CDN 캐시(`s-maxage=604800`).
 - 폴백 — 실시간 API가 429·503·네트워크 오류면 `data/featured/{key}.json` 스냅샷으로 자동 전환하고 배너로 알립니다.
-- `scripts/build_unsaid.py` → `data/unsaid.json` · `build_unsaid_page.py` → `/unsaid` 와 첫 화면 `#findingPanel`. `scripts/build_findings.py` → `data/findings.json` · `build_discover.py` → `/discover.html`. `scripts/build_category_pages.py` → `/category/<slug>` 52개 + `/category/` + `sitemap.xml` + 카테고리 og:image 52장(`assets/og/category/`). `scripts/build_static_example.py` — `index.html`에 예시 반문 리포트 **4건**(아기침대·공기청정기·커피머신·호텔)과 왕복 감사 예시를 빌드 시점에 렌더링(JS 없이 읽힘). `scripts/build_verify.py` — `verify.html` 생성(대표 대조표·다른 카테고리 3개 대조·왕복 감사 예시·오류/복구 기록·QA 로그). `scripts/build_snapshot.py`·`build_prev_week.py`·`build_diff.py` — 주간 스냅샷·지난주 아카이브·변동. `tests/qa_error_recovery.py` — 실제 오류→복구 기록(`docs/error_recovery.json`).
+- `app.js` — 첫 화면 입력 → 결과 첫 줄(이름 가린 되묻기) · 누락·유통기한·쏠림 카드 · 반문 3개 · 확인 조건 5개 · 왕복 감사 · 근거 데이터(원문 대조표) · 빈 상태 감시판(`watchFlips()`/`toggleWatch()`). `scripts/build_unsaid.py` → `data/unsaid.json` · `build_unsaid_page.py` → `/unsaid` 와 첫 화면 `#findingPanel`. `scripts/build_findings.py` → `data/findings.json` · `build_discover.py` → `/discover.html`. `scripts/build_category_pages.py` → `/category/<slug>` 52개 + `/category/` + `sitemap.xml` + 카테고리 og:image 52장(`assets/og/category/`). `scripts/build_static_example.py` — `index.html`에 예시 반문 리포트 **4건**(아기침대·공기청정기·커피머신·호텔)과 왕복 감사 예시를 빌드 시점에 렌더링(JS 없이 읽힘). `scripts/build_verify.py` — `verify.html` 생성(대표 대조표·다른 카테고리 3개 대조·왕복 감사 예시·오류/복구 기록·QA 로그). `scripts/build_snapshot.py`·`build_prev_week.py`·`build_diff.py` — 주간 스냅샷·지난주 아카이브·변동. `tests/qa_error_recovery.py` — 실제 오류→복구 기록(`docs/error_recovery.json`).
 - 키 보안 — 키는 `.env.local`(gitignore)과 Vercel 환경변수에만 있고 저장소·화면·문서·로그 어디에도 없습니다.
 - 호출 예산: 주간 스냅샷 ~212회 + 지난주 아카이브 ~104회(최초 1회) + 온디맨드 cache miss 1건 4회 → 월 3,000회 미만(대회 기간 한도 10,000회/월).
 - 공유 그림: `assets/og-image.png` (1200×630) — `index.html`의 `og:image`·`twitter:image`·`canonical`로 연결.
@@ -213,6 +234,7 @@ GenRank.com 공개 API v2만 사용합니다(스크래핑 없음, 모든 라우�
 
 - **구현·테스트·배포·QA**: Pickle AI 에이전트(자동화 코딩 에이전트) — 코드, 단위 테스트·Playwright QA, 스냅샷, 배포, 모바일 QA.
 - **5차 고도화·재제출(2026-12-23)**: Anthropic **Claude Opus 5.6 (최대 4× 이상 사용량, 최상위 추론)** — 저장소·라이브·52개 스냅샷을 직접 확인한 설계 검토(작업서 `banmun-5th-spec.md`·`unsaid.js`·`hotfix-1.diff`)에서 ‘알고도 말하지 않은 1위’ 발견과 판정 결함 3건(2위를 1위로 표기·‘삼성’ 별칭 조각·이름만 나온 2차 답 보완 오탐) 수정을 반영.
+- **6차 리프레이밍·재제출(2026-12-23)**: Anthropic **Claude Opus 5.6 (최대 4× 이상 사용량)** — 5차 심사평(독창성 1.3·디자인 4.8)을 넘겨 “말하지 않는 1위” 각도가 상위작(「안 나온 말」77.6점·「AI 출석부」76.6점)과 겹친다는 진단을 받아 **이름을 가린 1위를 AI가 스스로 꺼내는지 보는 도구**로 한 걸음 옮겼다. 반영: 히어로·결과 첫 줄·README 리프레이밍, 이름 가린 되묻기와 세 가지 판정, 3% 미만 감시판, 빈말·왼쪽 색 띠·조사·중복 목록·느린 응답 안내 수정.
 - **4차 수정·재제출(2026-12-22)**: ChatGPT 6.2 Sol High 검토(체크리스트 `research/genrank_4th_round_checklist_20261222.md`)와 코드 실측 결함 3건을 반영해 AI 재답변 전후 비교(왕복 감사), 판정 로직 수정 3건, 다른 카테고리 정적 예시 3개, README 1인칭 시나리오, 실제 오류→복구 증거를 추가.
 - **3차 재설계 비평·설계(2026-12-21)**: Anthropic Claude Opus 5.5 — 정체성 전면 재설계(「반문」), 누락·유통기한·쏠림 3카드 구조, 반문 템플릿, 판정 라벨 4단계와 문구 가드레일, 정적 예시 리포트·`verify.html` 증거 설계.
 - **1·2차 설계 비평**: Anthropic Claude Opus 5.5 · OpenAI ChatGPT (GPT-6.2 Sol, High) — 지표·아키텍처 리뷰.

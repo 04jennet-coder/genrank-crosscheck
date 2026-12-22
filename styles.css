@@ -617,9 +617,12 @@ body.drawer-open { overflow: hidden; }
 .rebut-head-line .btn.small { min-height: 44px; }
 .rebut-cards { display: grid; gap: 10px; margin: 12px 0; }
 .rebut-card { border: 1px solid var(--line-2); border-radius: 14px; background: #fff; padding: 12px 13px; box-shadow: var(--shadow); }
-.rebut-card.rc-missing { border-left: 5px solid #b05c06; }
-.rebut-card.rc-expiry { border-left: 5px solid #2456c9; }
-.rebut-card.rc-bias { border-left: 5px solid #7a3e9d; }
+.rebut-card.rc-missing { background: #fdf8f0; border-color: #ecd9c0; }
+.rebut-card.rc-expiry { background: #f2f6fd; border-color: #c8d7ef; }
+.rebut-card.rc-bias { background: #faf4fc; border-color: #ddc9e8; }
+.rebut-card.rc-missing .rebut-type { color: #9a4f05; }
+.rebut-card.rc-expiry .rebut-type { color: #1e4aa8; }
+.rebut-card.rc-bias .rebut-type { color: #6a3390; }
 .rebut-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
 .rebut-no { font-size: 16px; font-weight: 900; color: var(--ink); }
 .rebut-type { font-size: 13.5px; font-weight: 850; color: var(--ink); }
@@ -732,6 +735,42 @@ body.drawer-open { overflow: hidden; }
 .revisit-status { color: var(--ink-2); white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.45; }
 .revisit-row .mini-name { white-space: normal; }
 .revisit-static { color: var(--muted); }
+
+/* 이번 주 1위가 바뀐 품목 감시판 — 저장 0건 첫 방문에도 패널이 비지 않게 */
+.watch-board { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-2); }
+.watch-title { margin: 0 0 4px; font-size: 14px; font-weight: 750; color: var(--ink); letter-spacing: -0.01em; }
+.watch-sub { margin: 0 0 8px; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.watch-list { display: flex; flex-direction: column; gap: 6px; }
+.watch-item { display: flex; gap: 6px; align-items: stretch; }
+.watch-item > .mini-row { flex: 1 1 auto; min-width: 0; }
+.watch-row { align-items: center; }
+.watch-row .mini-name { white-space: normal; }
+.watch-row .mini-sub { white-space: normal; line-height: 1.45; }
+.watch-delta { color: #1b6b43; font-weight: 800; }
+.watch-btn { flex: none; align-self: center; min-height: 44px; white-space: normal; line-height: 1.25; max-width: 104px; }
+.watch-btn[aria-pressed="true"] { background: #e8f3ec; border-color: #b9d6c3; color: #1b5c3a; }
+
+/* 이름 가린 되묻기 — 결과 첫 줄 · 세 가지 판정 */
+.blind-block { margin: 4px 0 12px; padding: 12px 12px 10px; border: 1px solid #cfd9e6; border-radius: 14px; background: #f4f8fd; }
+.blind-line1 { margin: 0 0 4px; font-size: 19px; font-weight: 800; line-height: 1.35; color: var(--ink); letter-spacing: -0.01em; word-break: keep-all; }
+.blind-line2 { margin: 0 0 4px; font-size: 14px; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.blind-line3 { margin: 0 0 8px; font-size: 12px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
+.blind-line3 a { color: #1d4f91; font-weight: 700; }
+.blind-ai { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; }
+.blind-ai-cap { font-size: 12px; font-weight: 750; color: var(--ink-2); margin-right: 2px; }
+.blind-ai-btn[aria-pressed="true"] { background: #1d4f91; border-color: #1d4f91; color: #fff; }
+.blind-mask { margin: 6px 0 8px; padding: 10px 10px 8px; border-radius: 12px; background: #fff; border: 1px dashed #c4d2e4; }
+.blind-mask-line { margin: 0 0 4px; font-size: 15px; font-weight: 750; color: var(--ink); }
+.blind-hidden-name { letter-spacing: 0.08em; color: #1d4f91; }
+.blind-check { margin-top: 4px; }
+.blind-result { margin-top: 6px; }
+.blind-verdict { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+.bv-ok { background: #e8f3ec; border: 1px solid #b9d6c3; color: #1b5c3a; }
+.bv-mid { background: #f4f1e6; border: 1px solid #ddd3ae; color: #5c4b1b; }
+.bv-warn { background: #fbeee6; border: 1px solid #efc9b2; color: #7a3a17; }
+.bv-neutral { background: #eef1f5; border: 1px solid #c9d3de; color: #33475b; }
+.blind-badge { font-weight: 800; }
+.blind-msg { font-weight: 650; word-break: keep-all; }
 @media (min-width: 480px) {
   .revisit-summary { font-size: 14px; }
 }

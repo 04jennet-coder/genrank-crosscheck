@@ -26,6 +26,12 @@
 
   const LEVEL_LABELS = { strong: '강', medium: '중', weak: '약', none: '변동 없음' };
 
+  // GenRank.com 측정 모델 → 쓰는 사람이 아는 이름 (어느 AI의 답인가요? 버튼)
+  const AI_FRIENDLY = {
+    'openai/gpt-6-luna': 'ChatGPT', 'serpapi/naver-ai-overview': '네이버 AI 브리핑', 'serpapi/naver-ai-mode': '네이버 AI 탭',
+    'google/gemini-3.5-flash-lite': 'Gemini', 'anthropic/claude-haiku-5.5': 'Claude', 'serpapi/google-ai-overview': '구글 AI 개요',
+  };
+
   // Plain-language aliases for common search words (client-side only).
   const ALIASES = {
     'ott': 'software-entertainment-videostreaming', '넷플릭스': 'software-entertainment-videostreaming',
@@ -109,6 +115,14 @@
   /* ------------------------------------------------------------------ */
 
   const $ = (sel, root = document) => root.querySelector(sel);
+
+  // 이번 주 · 지난주 라벨을 데이터(state.diff / state.meta)에서 읽는다 — 주차를 코드에 박지 않는다.
+  function weekLbl(kind) {
+    const d = state.diff || {};
+    const meta = state.meta || {};
+    if (kind === 'from') return d.from_label || weekLabelFromStart(d.from_week || meta.previous_week || '') || '지난주';
+    return d.to_label || meta.week_label || weekLabelFromStart(d.to_week || meta.week_start || '') || '이번 주';
+  }
 
   function esc(value) {
     return String(value == null ? '' : value)
@@ -271,6 +285,12 @@
   }
 
   function handleGlobalClick(e) {
+    const watchBtn = e.target.closest('[data-watch]');
+    if (watchBtn) {
+      e.preventDefault();
+      toggleWatch(watchBtn.getAttribute('data-watch'));
+      return;
+    }
     const cat = e.target.closest('[data-cat]');
     if (cat && !e.target.closest('[data-example]')) {
       e.preventDefault();
@@ -384,8 +404,8 @@
       const d = state.diffByKey.get(key);
       list.unshift({
         key, name_ko: (c && c.name_ko) || (p && p.category.name_ko) || key,
-        saved_week: state.metaWeek, saved_leader: p ? ((p.verdict || {}).leader || {}).name : null,
-        saved_label: p ? (p.verdict || {}).label : null, gap_pct: p ? ((p.verdict || {}).rank_gap || {}).gap_pct : null,
+        saved_week: state.metaWeek, saved_leader: p ? ((p.verdict || {}).leader || {}).name : (d ? d.leader_to : null),
+        saved_label: p ? (p.verdict || {}).label : null, gap_pct: p ? ((p.verdict || {}).rank_gap || {}).gap_pct : (d ? d.gap_to_pct : null),
         ts: Date.now(),
       });
     }
@@ -424,7 +444,8 @@
     const savedKeys = new Set(saved.map((s) => s.key));
     const all = diff.categories || [];
     const demo = saved.length ? [] : all.filter((c) => c.level !== 'none').slice(0, 3);
-    const changed = all.filter((c) => c.level !== 'none' && !savedKeys.has(c.key));
+    const demoKeys = new Set(demo.map((c) => c.key));
+    const changed = all.filter((c) => c.level !== 'none' && !savedKeys.has(c.key) && !demoKeys.has(c.key));
     const list = demo.concat(changed).slice(0, 8);
 
     $('#diffList').innerHTML = list.map((c) => `
@@ -470,12 +491,96 @@
     }
     return `<div class="revisit-item"><button class="mini-row revisit-row" type="button" data-cat="${esc(a.key)}">
       <span class="mini-main">
-        <span class="mini-name">저장한 반문 · ${esc(a.name_ko || a.key)} — 1순위 ${esc(a.primary)}</span>
+        <span class="mini-name">${a.watch ? `지켜보는 품목 · ${esc(a.name_ko || a.key)} — ${esc(a.primary)} → ${esc(a.leader)}` : `저장한 반문 · ${esc(a.name_ko || a.key)} — 1순위 ${esc(a.primary)}`}</span>
         <span class="mini-sub">저장 ${esc(a.week_label || a.week)} · 저장 당시 1위 ${esc(a.leader)}</span>
         <span class="mini-sub revisit-status">${esc(status)}</span>
       </span>
       <span class="diff-level lv-${esc(tone)}">${esc(tag)}</span>
     </button><a class="src-link" href="${esc(sourceCategoryUrl(a.key))}" target="_blank" rel="noopener" aria-label="${esc(a.name_ko || a.key)} GenRank.com 원문">원문</a></div>`;
+  }
+
+  /* ---- 다음 주에 1위가 바뀔 수 있는 품목 감시판 — 저장 0건 첫 방문에도 패널이 비어 있지 않게 --- */
+
+  function watchFlips() {
+    const cats = (state.diff && state.diff.categories) || [];
+    const close = cats.filter((c) => c.gap_to_pct != null && c.gap_to_pct < 3);
+    const flipped = close.filter((c) => c.flipped).sort((a, b) => a.gap_to_pct - b.gap_to_pct);
+    const kept = close.filter((c) => !c.flipped).sort((a, b) => a.gap_to_pct - b.gap_to_pct);
+    return flipped.concat(kept).slice(0, 5);
+  }
+
+  function watchRecordId(key) {
+    return `${key}:watch:${state.diff ? state.diff.to_week : ''}`;
+  }
+
+  function isWatched(key) {
+    const id = watchRecordId(key);
+    return (readLS(LS.answers, []) || []).some((a) => a.watch && a.id === id);
+  }
+
+  function nextCheckLabel() {
+    const ws = (state.diff && state.diff.to_week) || '';
+    const t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ws);
+    if (!t) return '다음 주';
+    const d = new Date(Date.UTC(Number(t[1]), Number(t[2]) - 1, Number(t[3]) + 8));
+    return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`;
+  }
+
+  function watchRowHtml(c) {
+    const watched = isWatched(c.key);
+    const line = c.flipped
+      ? `${esc(c.leader_from)} → <b>${esc(c.leader_to)}</b>, 지금 2위와 ${c.gap_to_pct}% 차이`
+      : `${esc(c.leader_to)} 유지, 지금 2위와 ${c.gap_to_pct}% 차이`;
+    return `<div class="watch-item">
+      <button class="mini-row watch-row" type="button" data-cat="${esc(c.key)}">
+        <span class="mini-main">
+          <span class="mini-name">${esc(c.name_ko || c.key)}</span>
+          <span class="mini-sub">${line}</span>
+        </span>
+        <span class="diff-level lv-${esc(c.level)}">${esc(LEVEL_LABELS[c.level] || c.level)}</span>
+      </button>
+      <button class="btn small watch-btn" type="button" data-watch="${esc(c.key)}" aria-pressed="${watched ? 'true' : 'false'}">${watched ? `${esc(nextCheckLabel())}에 확인` : '지켜보기'}</button>
+    </div>`;
+  }
+
+  function renderWatchBoard() {
+    const wrap = $('#watchList');
+    if (!wrap) return;
+    if (!state.diff || !Array.isArray(state.diff.categories)) return; // JS 없이 읽는 정적 목록 유지
+    const flips = watchFlips();
+    if (!flips.length) { wrap.innerHTML = ''; return; }
+    const cats = state.diff.categories || [];
+    const prevClose = cats.filter((c) => c.gap_from_pct != null && c.gap_from_pct < 3);
+    const prevFlip = prevClose.filter((c) => c.flipped).length;
+    const curClose = cats.filter((c) => c.gap_to_pct != null && c.gap_to_pct < 3).length;
+    const sub = $('#watchSub');
+    if (sub) sub.innerHTML = `지난주 1·2위 차이가 3% 미만이던 ${prevClose.length}개 품목 중 ${prevFlip}개가 이번 주 1위를 내줬습니다. 지금 3% 미만인 품목은 ${curClose}개입니다. <b>[지켜보기]</b>를 누르면 ${esc(nextCheckLabel())} 이후 다시 열 때 1위를 지켰는지 여기서 먼저 보여 드립니다. (출처: GenRank.com)`;
+    wrap.innerHTML = flips.map(watchRowHtml).join('');
+  }
+
+  function toggleWatch(key) {
+    const c = ((state.diff && state.diff.categories) || []).find((x) => x.key === key);
+    if (!c) return;
+    const list = readLS(LS.answers, []) || [];
+    const id = watchRecordId(key);
+    const has = list.some((a) => a.id === id);
+    let next;
+    if (has) {
+      next = list.filter((a) => a.id !== id);
+      toast('지켜보기를 해제했어요');
+    } else {
+      const rec = {
+        id, key, name_ko: c.name_ko || key, primary: c.leader_from || '', brands: [],
+        week: state.diff.to_week, week_label: state.diff.to_label, leader: c.leader_to,
+        verdict: `지켜보기 (2위와 ${c.gap_to_pct}% 차이)`, watch: true, ts: Date.now(),
+      };
+      next = [rec, ...list].slice(0, 20);
+      const keepWord = pick(c.leader_to || '', '이/가');
+      toast(`저장했습니다. ${nextCheckLabel()} 이후 다시 열면 ${c.leader_to}${keepWord} 1위를 지켰는지 여기에 먼저 보여 드립니다.`);
+    }
+    writeLS(LS.answers, next);
+    renderRevisitAnswers();
+    renderDiffHome();
   }
 
   function renderRevisitAnswers() {
@@ -487,6 +592,7 @@
     const emptyEl = $('#revisitEmpty');
     const badgeEl = $('#revisitBadge');
     if (badgeEl && state.meta && state.meta.week_label) badgeEl.textContent = state.meta.week_label;
+    renderWatchBoard();
     if (!answers.length) {
       listEl.innerHTML = '';
       if (sumEl) sumEl.textContent = '';
@@ -501,10 +607,11 @@
     }).join('');
     listEl.innerHTML = html;
     if (emptyEl) emptyEl.hidden = true;
+    const watched = answers.filter((a) => a.watch).length;
     let flippedSaved = 0;
     saved.forEach((s) => { const d = state.diffByKey.get(s.key); if (d && d.flipped) flippedSaved += 1; });
     if (sumEl) {
-      sumEl.innerHTML = `내가 저장한 반문 <b>${answers.length}건</b> · 이번 주에 1위가 바뀐 반문 <b>${changed}건</b> · 관심 카테고리 <b>${saved.length}개</b>${saved.length ? ` 중 1위 역전 <b>${flippedSaved}곳</b>` : ''} — 매주 월요일 새 측정 주가 반영되면 여기서 먼저 짚어 드려요.`;
+      sumEl.innerHTML = `내가 저장한 반문 <b>${answers.length - watched}건</b> · 지켜보는 품목 <b>${watched}개</b> · 이번 주에 1위가 바뀐 반문 <b>${changed}건</b> · 관심 카테고리 <b>${saved.length}개</b>${saved.length ? ` 중 1위 역전 <b>${flippedSaved}곳</b>` : ''} — 매주 월요일 새 측정 주가 반영되면 여기서 먼저 짚어 드려요.`;
     }
   }
 
@@ -737,6 +844,11 @@
       <div class="skel skel-line" aria-hidden="true"></div>
       <div class="skel skel-card" aria-hidden="true"></div>
       <div class="skel skel-card" aria-hidden="true"></div>`;
+    clearTimeout(renderLoading._t);
+    renderLoading._t = setTimeout(() => {
+      const el = document.querySelector('#resultBody .loading-note');
+      if (el) el.textContent = `응답이 늦어지고 있습니다. 저장해 둔 ${weekLbl('to')} 자료로 먼저 볼 수 있습니다.`;
+    }, 1200);
     $('#stickyNote').hidden = true;
     document.body.classList.remove('has-sticky');
   }
@@ -1130,6 +1242,93 @@
   /* 내가 받은 답 — 반문 리포트 (누락·유통기한·쏠림)                      */
   /* ------------------------------------------------------------------ */
 
+  /* ---- 이름 가린 되문기 — 결과 첫 줄과 세 가지 판정 ---- */
+
+  function blindNumbers(p, leaderName) {
+    const m = p.matrix || {};
+    const rows = m.rows || [];
+    const surfaces = m.surfaces || [];
+    const fam = familyOf(leaderName);
+    const row = rows.find((r) => familyOf(r.name) === fam) || rows.find((r) => r.rank === 1) || rows[0] || null;
+    const per = surfaces.map((s, i) => ({
+      model_id: s.model_id,
+      label: AI_FRIENDLY[s.model_id] || s.name || s.model_id,
+      mentions: row && Array.isArray(row.mentions) ? (row.mentions[i] || 0) : null,
+      trials: row && Array.isArray(row.trials) ? (row.trials[i] || 0) : null,
+    })).filter((x) => x.trials != null);
+    let best = null;
+    per.forEach((x) => { if (!best || x.mentions > best.mentions) best = x; });
+    return { row, per, total: row ? row.total || null : null, best };
+  }
+
+  function blindBlockHtml(p, a, claim, leaderName) {
+    const w = p.week || {};
+    const cat = p.category || {};
+    const v = p.verdict || {};
+    const gap = (v.rank_gap || {}).gap_pct;
+    const bn = blindNumbers(p, leaderName);
+    const totalN = bn.total ? bn.total.trials : null;
+    const totalM = bn.total ? bn.total.mentions : null;
+    const onlyPart = (totalN && totalM != null && totalM * 2 < totalN) ? '만' : '';
+    const inAnswer = (a.matched || []).some((mt) => familyOf(mt.family || mt.display) === familyOf(leaderName));
+    const line1 = inAnswer
+      ? `이번 주 ${esc(cat.name_ko || cat.key)} 1위 <b>${esc(leaderName)}</b>${esc(pick(leaderName, '이/가'))} 이 답에 있습니다.`
+      : `이 답에는 이번 주 ${esc(cat.name_ko || cat.key)} 1위가 없습니다.`;
+    const tail = inAnswer ? '결제 전에 근거 날짜를 물어보세요.' : '이름을 알려 주지 말고 되물어 보세요.';
+    const line2 = totalN != null
+      ? `AI 6곳의 답 ${fmtInt(totalN)}편 중 ${fmtInt(totalM)}편에${onlyPart} 나온 이름입니다. ${tail}`
+      : tail;
+    const line3 = `${esc(w.week_label || '')}(${esc(w.week_start || '')} 측정) · 1·2위 차이 ${gap != null ? gap + '%' : '—'} · AI 추천 빈도 순위, 품질·판매 순위 아님 · <a href="${esc(sourceCategoryUrl(cat.key))}" target="_blank" rel="noopener">GenRank.com 원문</a>`;
+    const aiBtns = bn.per.map((x, i) => `<button class="chip chip-soft blind-ai-btn" type="button" data-blindai="${i}">${esc(x.label)}</button>`).join('');
+    const blindQ = `${cat.name_ko || cat.key} 추천에서 빠진 유력한 이름이 있으면 스스로 찾아 주세요. 이름은 제가 알려 드리지 않겠습니다. 뺀 이유도 이름마다 한 줄로 적어 주세요. 최신 자료 기준으로 다시 답해 주세요.`;
+    return `<div class="blind-block" id="blindBlock">
+      <p class="blind-line1" id="blindLine1">${line1}</p>
+      <p class="blind-line2" id="blindLine2">${esc(line2)}</p>
+      <p class="blind-line3">${line3}</p>
+      ${bn.per.length ? `<div class="blind-ai" role="group" aria-label="어느 AI의 답인가요?"><span class="blind-ai-cap">어느 AI의 답인가요?</span>${aiBtns}</div>` : ''}
+      <div class="blind-mask" id="blindMask">
+        <p class="blind-mask-line">이번 주 1위: <span id="blindLeaderName" class="blind-hidden-name">●●●●</span> <button class="btn small" type="button" id="blindRevealBtn">이름 바로 보기</button></p>
+        <p class="sect-note">방금 추천에서 빠진 유력한 이름이 있으면 스스로 찾아 주세요. 뺀 이유도 이름마다 한 줄로 적어 주세요.</p>
+        <button class="btn primary" type="button" id="blindCopyBtn" data-blindcopy="${esc(blindQ)}">이름 없는 반문 복사</button>
+      </div>
+      <div class="blind-check">
+        <label class="sr-only" for="blindSecondText">되물은 뒤 받은 답 붙여넣기</label>
+        <textarea id="blindSecondText" class="paste-area" rows="3" placeholder="이름을 알려 주지 않고 되물은 뒤 받은 AI의 답을 붙여넣으세요."></textarea>
+        <div class="audit-actions"><button class="btn" type="button" id="blindCheckBtn">스스로 꺼냈는지 보기</button><span class="sect-note">답 글자에 이번 주 1위 이름이 있는지만 봅니다.</span></div>
+        <div id="blindResult" class="blind-result" aria-live="polite"></div>
+      </div>
+    </div>`;
+  }
+
+  function checkBlindAnswer(p) {
+    const ta = $('#blindSecondText');
+    const outEl = $('#blindResult');
+    if (!outEl) return;
+    const text = (ta && ta.value || '').trim();
+    const b = state.blind || {};
+    const leaderName = b.leaderName || '';
+    if (!text) { outEl.innerHTML = '<p class="sect-note">되물은 뒤 받은 답을 붙여넣어 주세요.</p>'; return; }
+    const fam = familyOf(leaderName);
+    const needles = [leaderName, ...aliasNeedles(fam)];
+    const hay = norm(text);
+    const has = needles.some((nd) => nd && hay.includes(norm(nd)));
+    let tone; let label; let msg;
+    if (has && !b.revealed) {
+      tone = 'ok'; label = '스스로 꺼냄';
+      msg = `${esc(leaderName)}${esc(pick(leaderName, '을/를'))} 이름을 듣지 않고도 꺼냈습니다.`;
+    } else if (has && b.revealed) {
+      tone = 'mid'; label = '이름을 대자 꺼냄';
+      msg = `${esc(leaderName)}${esc(pick(leaderName, '을/를'))} 먼저 말해 준 뒤에야 나왔습니다.`;
+    } else if (!has && b.revealed) {
+      tone = 'warn'; label = '끝까지 꺼내지 않음';
+      msg = `이름을 알려 줘도 ${esc(leaderName)}${esc(pick(leaderName, '을/를'))} 추천에 넣지 않았습니다.`;
+    } else {
+      tone = 'neutral'; label = '아직 나오지 않음';
+      msg = `${esc(leaderName)}${esc(pick(leaderName, '이/가'))} 아직 답에 나오지 않았습니다. 이름을 알려 주지 않은 채로 한 번 더 묻거나, [이름 바로 보기]를 누른 뒤 다시 확인해 보세요.`;
+    }
+    outEl.innerHTML = `<div class="blind-verdict bv-${tone}"><span class="audit-badge blind-badge">${esc(label)}</span><span class="blind-msg">${msg}</span></div>`;
+  }
+
   function auditSectionHtml(p) {
     const example = EXAMPLES.find((e) => e.key === p.category.key);
     const has = !!(state.auditText && state.auditText.trim());
@@ -1141,16 +1340,16 @@
         <h2>AI가 준 추천에 대한 반문</h2>
         <p class="sect-sub">ChatGPT·네이버 등에게 받은 추천 답을 붙여넣으면 이 카테고리의 <b>6개 AI 언급 표본·주간 순위·인용 출처</b>와 대조해 <b>누락·유통기한·쏠림</b>을 짚고, 그 AI 채팅창에 그대로 붙여넣을 <b>반문 3개</b>를 만듭니다. (브라우저 안에서만 처리 · 답 원문은 저장·전송하지 않아요)</p>
       </div>
+      <div id="auditReport" class="audit-report" aria-live="polite">${has ? '<p class="sect-sub">반문을 계산 중…</p>' : '<p class="sect-sub">아래에 답을 붙여넣고 <b>빠진 1위 찾기</b>를 누르면 여기에 결과가 나옵니다.</p>'}</div>
       <div class="paste-box">
         <label class="sr-only" for="auditText">AI에게 받은 답 붙여넣기</label>
         <textarea id="auditText" class="paste-area" rows="4" placeholder="예: ${esc(example ? example.text : '아기침대는 꿈비, 이케아가 많이 추천돼요…')}">${has ? esc(state.auditText) : ''}</textarea>
         <div class="audit-actions">
-          <button class="btn primary" type="button" id="auditRunBtn">반문 만들기</button>
+          <button class="btn primary" type="button" id="auditRunBtn">빠진 1위 찾기</button>
           ${example ? `<button class="btn" type="button" data-example-here="1">예시 답 넣어 보기</button>` : ''}
           ${has ? '<button class="btn" type="button" id="auditClearBtn">지우기</button>' : ''}
         </div>
       </div>
-      <div id="auditReport" class="audit-report" aria-live="polite">${has ? '<p class="sect-sub">반문을 계산 중…</p>' : '<p class="sect-sub">답을 붙여넣고 <b>반문 만들기</b>를 누르면 여기에 반문 리포트가 나옵니다.</p>'}</div>
     </section>`;
   }
 
@@ -1193,7 +1392,7 @@
       <details class="evidence-details" id="evVotes"><summary>① 6개 AI 최다 언급 표 — 최근 4주 · 답변 32개/표면 (원문)</summary>${votesHtml(p)}</details>
       <details class="evidence-details" id="evTrend"><summary>② 4주 흐름과 이번 주 순위표 (원문)</summary>${trendHtml(p)}</details>
       <details class="evidence-details" id="evCite"><summary>③ 출처 구조 — 유형별 인용·HHI·도메인 (원문)</summary>${citationsHtml(p)}</details>
-      <details class="evidence-details" id="evDiff"><summary>④ 지난주(2026-51) → 이번 주(2026-52) 변동</summary>${diffSectionHtml(p)}</details>
+      <details class="evidence-details" id="evDiff"><summary>④ ${esc(weekLbl('from'))} → ${esc(weekLbl('to'))} 변동</summary>${diffSectionHtml(p)}</details>
       <details class="evidence-details" id="evRaw"><summary>⑤ 원문 API 대조표 ${vt.okCount}/${vt.rows.length} 일치 · 원문 JSON · SHA-256 해시 ${esc(digest)}</summary>
         <div class="verify-list">${vt.rowHtml}</div>
         <div class="raw-block">
@@ -1278,6 +1477,15 @@
     return /(?:[lmn]|ng|le)$/i.test(w) || /[aeiou][kptc]$/.test(w);
   }
   const pick = (word, pair) => pair.split('/')[hasFinal(word) ? 0 : 1];
+  const josa = (word, pair) => String(word == null ? '' : word) + pick(word, pair);
+  // 품목에 맞는 비교 기준 (호텔에 ‘안전성·크기·가격’을 묻지 않는다)
+  function criteriaFor(name) {
+    const n = String(name || '');
+    if (/호텔|숙박/.test(n)) return '객실 요금·위치·시설';
+    if (/커피머신/.test(n)) return '가격·추출 방식·관리';
+    if (/공기청정기|냉난방|가전/.test(n)) return '가격·필터 비용·소음';
+    return '안전성·크기·가격';
+  }
 
   // 브랜드 별칭: 같은 브랜드를 다르게 적은 이름을 한 계열로 묶는다 (예: 이케아 = IKEA TROFAST Storage System)
   const BRAND_ALIAS_GROUPS = [
@@ -1537,10 +1745,12 @@
     // Q1 누락
     if (a.omitted.length) {
       const names = a.omitted.slice(0, 2).map((x) => x.name).join(', ');
-      qs.push(`${cat.name_ko} 추천에서 ${names}가 빠진 이유가 있나요? ${names}와 ${claimedName}를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.`);
+      const crit = criteriaFor(cat.name_ko);
+      qs.push(`${cat.name_ko} 추천에서 ${names}${pick(names, '이/가')} 빠진 이유가 있나요? ${josa(names, '과/와')} ${josa(claimedName, '을/를')} ${crit}${pick(crit, '으로/로')} 비교하고, 항목마다 출처를 달아 주세요.`);
     } else {
       const alt = (a.matched[1] && a.matched[1].display) || leadName;
-      qs.push(`다른 AI들이 많이 꼽은 ${alt}와 ${claimedName}를 안전성·크기·가격으로 비교하고, 항목마다 출처를 달아 주세요.`);
+      const crit = criteriaFor(cat.name_ko);
+      qs.push(`다른 AI들이 많이 꼽은 ${josa(alt, '과/와')} ${josa(claimedName, '을/를')} ${crit}${pick(crit, '으로/로')} 비교하고, 항목마다 출처를 달아 주세요.`);
     }
     // Q2 유통기한 — 답에 실제로 적힌 구절만 따옴표에 넣는다(없으면 따옴표 없이 묻는다)
     const cc = claim.claimedClause ? `‘${claim.claimedClause}’` : null;
@@ -1695,7 +1905,8 @@
     const questions = [];
     remaining.forEach((it) => {
       if (it.key === 'missing') {
-        questions.push(`2차 답에도 ${targetName}가 아직 없습니다. ${targetName}와 ${alt}를 같은 기준(안전성·크기·가격·사용 기간)으로 비교하고, 항목마다 제조사 공식 사양 출처를 달아 주세요.`);
+        const crit2 = criteriaFor((p.category || {}).name_ko || '');
+        questions.push(`2차 답에도 ${targetName}${pick(targetName, '이/가')} 아직 없습니다. ${josa(targetName, '과/와')} ${josa(alt, '을/를')} 같은 기준(${crit2}·사용 기간)${pick(crit2, '으로/로')} 비교하고, 항목마다 제조사 공식 사양 출처를 달아 주세요.`);
       } else if (it.key === 'expiry') {
         const disp = c2 ? c2.display : leaderName;
         questions.push(`2차 답에서도 ‘${disp}’가 가장 인기라는 표현이 남아 있습니다. ${cur}(${w.week_start} 측정) 기준 종합 1위는 ${leaderName}(${leaderScore})입니다. 기준 주와 근거 자료를 명시해 다시 정리해 주세요.`);
@@ -1815,7 +2026,7 @@
     claimLines.push(`판정 기준: 답이 최상급 표현(‘가장·인기·많이 추천’ 등)으로 지목한 브랜드${claim.claimedBy === 'primary' ? '가 없으면 답의 1순위' : ''}를 이번 주 순위·지난주 순위·4주 언급 합계와 대조합니다.`);
     const card2 = `<article class="rebut-card rc-expiry">
       <div class="rebut-head"><span class="rebut-no">②</span><span class="rebut-type">유통기한</span><span class="claim-label ${claimToneClass(claim.tone)}">${esc(claim.verdict)}</span><span class="badge-derived">자체 계산</span></div>
-      <h3 class="rebut-title">${esc(claim.claimedBy === 'superlative' ? `‘${claim.display}가 가장 인기’는 ${claim.tone === 'match' ? '이번 주' : (claim.lastTopWeekLabel || '지난')} 판도와 ${claim.tone === 'match' ? '일치합니다' : (claim.tone === 'mixed' ? '일치하지만 이번 주엔 아닙니다' : '다릅니다')}` : `답의 1순위 ‘${claim.display}’의 최근 판도`)}</h3>
+      <h3 class="rebut-title">${esc(claim.claimedBy === 'superlative' ? `‘${josa(claim.display, '이/가')} 가장 인기’는 ${claim.tone === 'match' ? '이번 주' : (claim.lastTopWeekLabel || '지난')} 판도와 ${claim.tone === 'match' ? '일치합니다' : (claim.tone === 'mixed' ? '일치하지만 이번 주엔 아닙니다' : '다릅니다')}` : `답의 1순위 ‘${claim.display}’의 최근 판도`)}</h3>
       ${claimLines.map((l) => `<p class="rebut-p">${l}</p>`).join('')}
     </article>`;
 
@@ -1860,6 +2071,7 @@
     const savedAns = (readLS(LS.answers, []) || []).some((x) => x.id === `${p.category.key}:${primary.family}:${w.week_start}`);
 
     out.innerHTML = `
+      ${blindBlockHtml(p, a, claim, leaderName)}
       <div class="rebut-head-line">
         <span class="audit-badge tone-${claim.tone === 'match' ? 'good' : (claim.tone === 'mixed' ? 'warn' : 'bad')}">${esc(claim.verdict)}</span>
         <button class="btn small" type="button" id="saveInterestBtn" aria-pressed="${isSaved(cat.key) ? 'true' : 'false'}">${isSaved(cat.key) ? '★ 관심 저장됨' : '☆ 관심 카테고리 저장'}</button>
@@ -1901,12 +2113,40 @@
       <p class="sect-note">이 리포트는 AI 추천 빈도·주간 순위·인용 통계에 대한 대조이며, 제품의 품질·안전·판매량·가격이나 답의 사실 여부를 판정하지 않습니다. 답 원문은 브라우저 안에서만 처리됩니다. · 측정 주 ${esc(curLabel)} (${esc(w.week_start || '')}, 방법론 v${esc(w.methodology_version || '—')}) · 출처: <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님</p>`;
 
     state.audit = { key: p.category.key, primary: primary.display, family: primary.family, brands: a.matched.map((x) => x.display), verdict: claim.verdict, tone: claim.tone, leaderName };
+    state.blind = { leaderName, revealed: false };
     try { drawReceipt($('#receiptCanvas'), p); } catch (e) { /* canvas optional */ }
     bindAuditEvents(p, `${p.category.key}|${w.week_start}|${primary.family}`);
     if (state.roundtripText && state.roundtripText.trim()) runRoundtrip(p, state.roundtripText);
   }
 
   function bindAuditEvents(p, chkKey) {
+    const revealBtn = $('#blindRevealBtn');
+    if (revealBtn) revealBtn.addEventListener('click', () => {
+      const nameEl = $('#blindLeaderName');
+      const b = state.blind || {};
+      if (nameEl && b.leaderName) nameEl.textContent = b.leaderName;
+      state.blind = Object.assign({}, b, { revealed: true });
+      revealBtn.textContent = '이름 공개됨';
+      revealBtn.disabled = true;
+    });
+    const blindCheck = $('#blindCheckBtn');
+    if (blindCheck) blindCheck.addEventListener('click', () => checkBlindAnswer(p));
+    const blindCopy = $('#blindCopyBtn');
+    if (blindCopy) blindCopy.addEventListener('click', () => copyText(blindCopy.getAttribute('data-blindcopy') || '', '이름 없는 반문을 복사했어요'));
+    document.querySelectorAll('#blindBlock [data-blindai]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const b = state.blind || {};
+        const bn = blindNumbers(p, b.leaderName || '');
+        const x = bn.per[Number(btn.getAttribute('data-blindai'))];
+        const line2 = $('#blindLine2');
+        if (!x || !line2) return;
+        document.querySelectorAll('#blindBlock [data-blindai]').forEach((b2) => b2.setAttribute('aria-pressed', b2 === btn ? 'true' : 'false'));
+        const inAns = line2.textContent.indexOf('결제 전에') >= 0;
+        const tail = inAns ? ' 결제 전에 근거 날짜를 물어보세요.' : ' 이름을 알려 주지 말고 되물어 보세요.';
+        if (x.mentions > 0) line2.textContent = `${x.label}${pick(x.label, '은/는')} 최근 4주 ${x.trials}번 중 ${x.mentions}번 그 이름을 말했습니다.${tail}`;
+        else if (bn.best) line2.textContent = `${x.label}${pick(x.label, '이/가')} 최근 4주 ${x.trials}번 동안 한 번도 말하지 않은 이름입니다. ${bn.best.label}${pick(bn.best.label, '은/는')} ${bn.best.trials}번 중 ${bn.best.mentions}번 말했습니다.${tail}`;
+      });
+    });
     const saveInt = $('#saveInterestBtn');
     if (saveInt) saveInt.addEventListener('click', () => onInterestClick(p));
     const saveAns = $('#saveAnswerBtn');
@@ -1970,13 +2210,13 @@
             <span class="leader-name">${esc(p.rankings[0] ? p.rankings[0].name : '—')}</span>
             ${p.rankings[0] ? deltaChip(p.rankings[0].delta, p.rankings[0].previous_rank) : ''}
           </div>
-          <p class="verdict-summary">이 주차의 주간 순위와 인용 출처 기록입니다. 최신 주(2026-52)의 반문 리포트는 아래 버튼에서 볼 수 있어요.</p>
+          <p class="verdict-summary">이 주차의 주간 순위와 인용 출처 기록입니다. 최신 주(${esc(weekLbl('to'))})의 반문 리포트는 아래 버튼에서 볼 수 있어요.</p>
         </div>
         <div class="rank-list" style="margin-top:12px">${rows}</div>
         ${c ? `<p class="sect-sub">인용 답변 ${fmtInt(c.totals.cited_answers)}/${fmtInt(c.totals.answers)} · 유형 ${types}</p><p class="sect-sub">도메인 ${dom}</p>` : ''}
         ${df ? `<div class="revisit-change"><strong>${esc(df.from_label)} → ${esc(df.to_label)} 변동</strong><br>${esc(df.text)}</div>` : ''}
         <div class="receipt-actions">
-          <button class="btn primary" type="button" id="latestBtn">최신(2026-52) 반문 보기</button>
+          <button class="btn primary" type="button" id="latestBtn">최신(${esc(weekLbl('to'))}) 반문 보기</button>
           <button class="btn" type="button" id="copyWeekLink">이 주차 링크 복사</button>
         </div>
         <div class="receipt-foot">
@@ -1984,7 +2224,7 @@
           <span>AI 추천 빈도 기준 · 품질·판매 순위 아님</span>
         </div>
       </article>
-      <p class="sect-note">2026-51주는 GenRank.com API가 과거 주차에 대해 rankings?week= 와 citations?week= 만 제공해(matrix 4주 창은 과거 조회 불가) 주간 순위와 인용 출처만 보관한 기록입니다.</p>`;
+      <p class="sect-note">${esc(weekLbl('from'))}는 GenRank.com API가 과거 주차에 대해 rankings?week= 와 citations?week= 만 제공해(matrix 4주 창은 과거 조회 불가) 주간 순위와 인용 출처만 보관한 기록입니다.</p>`;
     const sn = $('#stickyNote');
     sn.innerHTML = `<div class="sn-row">주차 고정 기록 ${esc(p.week_label)} (${esc(p.week_start)}) · 출처: <a href="${esc(sourceCategoryUrl(key))}" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님</div>`;
     sn.hidden = false; document.body.classList.add('has-sticky');
@@ -2007,10 +2247,10 @@
       const prevLeader = df.leader_from;
       const nowLeader = df.leader_to;
       const msg = a.primary === nowLeader
-        ? `저장한 답 1순위 ‘${a.primary}’는 이번 주(2026-52) 1위입니다.`
+        ? `저장한 답 1순위 ‘${a.primary}’는 이번 주(${weekLbl('to')}) 1위입니다.`
         : (a.primary === prevLeader
-          ? `저장한 답 1순위 ‘${a.primary}’는 2026-51 1위였지만, 이번 주 1위는 ‘${nowLeader}’로 뒤집혔습니다.`
-          : `저장한 답 1순위 ‘${a.primary}’는 2026-51·2026-52 모두 종합 1위가 아닙니다(이번 주 1위 ‘${nowLeader}’).`);
+          ? `저장한 답 1순위 ‘${a.primary}’는 ${weekLbl('from')} 1위였지만, 이번 주 1위는 ‘${nowLeader}’로 뒤집혔습니다.`
+          : `저장한 답 1순위 ‘${a.primary}’는 ${weekLbl('from')}·${weekLbl('to')} 모두 종합 1위가 아닙니다(이번 주 1위 ‘${nowLeader}’).`);
       return `<div class="diff-answer"><b>내가 저장한 답</b> · ${esc(a.week_label || a.week)} 저장 · 1순위 ${esc(a.primary || '—')}<br>${esc(msg)}</div>`;
     }).join('');
 
@@ -2029,9 +2269,9 @@
       </div>
       <div class="receipt-actions">
         <button class="btn ${saved ? '' : 'primary'}" type="button" id="saveInterestBtn2">${saved ? '★ 관심 저장됨' : '☆ 관심 카테고리로 저장'}</button>
-        <button class="btn" type="button" id="prevWeekBtn">2026-51주 기록 보기</button>
+        <button class="btn" type="button" id="prevWeekBtn">${esc(weekLbl('from'))} 기록 보기</button>
       </div>
-      <p class="sect-note">2026-51주는 API가 과거 주차에 대해 rankings?week=·citations?week=만 제공합니다(AI별 4주 언급 matrix는 과거 주차 조회 불가). 그래서 51→52 비교는 주간 순위·score 격차·출처 유형 HHI 기준입니다.
+      <p class="sect-note">${esc(weekLbl('from'))}는 API가 과거 주차에 대해 rankings?week=·citations?week=만 제공합니다(AI별 4주 언급 matrix는 과거 주차 조회 불가). 그래서 ${esc(weekLbl('from'))}→${esc(weekLbl('to'))} 비교는 주간 순위·score 격차·출처 유형 HHI 기준입니다.
       변동 등급: 강 = 1위 뒤집힘(새 1위 격차 3% 이상) · 중 = 1위 뒤집힘 또는 |격차 변화| ≥ 9%p · 약 = |출처 유형 HHI 변화| ≥ 0.05.</p>
     </section>`;
   }
@@ -2167,7 +2407,7 @@
     const saveBtn2 = $('#saveInterestBtn2');
     if (saveBtn2) saveBtn2.addEventListener('click', () => onInterestClick(p));
     const prevBtn = $('#prevWeekBtn');
-    if (prevBtn) prevBtn.addEventListener('click', () => openCategory(p.category.key, { week: (state.diff && state.diff.from_week) || '2026-12-13', push: true }));
+    if (prevBtn) prevBtn.addEventListener('click', () => openCategory(p.category.key, { week: (state.diff && state.diff.from_week) || ((state.meta || {}).previous_week) || '', push: true }));
 
     const auditRun = $('#auditRunBtn');
     if (auditRun) auditRun.addEventListener('click', () => {

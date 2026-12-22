@@ -684,7 +684,7 @@ class TestFourthRound(unittest.TestCase):
                        "예시 반문 리포트 4건", "공기청정기 및 냉난방 가전", "커피머신", "호텔 및 숙박",
                        "143.8149", "109.3939", "73.1564",
                        "왕복 감사 통과 — 3개 항목 모두 보완되었습니다", "부분 보완 — 3개 항목 중 2개 통과",
-                       "2차 반문 — 아직 부족한 항목", "id=\"heroEvidence\"", "한눈에 보는 핵심 증거"]:
+                       "2차 반문 — 아직 부족한 항목", "id=\"heroEvidence\"", "이 화면의 숫자가 나온 곳, 2026-12-20 측정"]:
             self.assertIn(needle, h, needle)
 
     def test_examples_synced_between_app_js_and_static_builder(self):
@@ -749,7 +749,7 @@ class FifthRoundTests(unittest.TestCase):
         s = self.unsaid["summary"]
         self.assertEqual((s["cells"], s["cells_known"], s["cells_known_pct"]), (312, 293, 93.9))
         self.assertEqual((s["known_answers"], s["known_answers_with_leader"], s["known_answers_with_leader_pct"]), (8840, 1953, 22.1))
-        for needle in ["AI는 1위를 알고도", "8,840편", "1,953편", "22.1%", 'href="unsaid"']:
+        for needle in ["1위 이름조차 답 5편 중 1편에만 나옵니다", "8,840편", "1,953편", "22.1%", 'href="unsaid"']:
             self.assertIn(needle, self.index, needle)
         u = self.unsaid_html
         for needle in ["5번 중 4번", "312가지", "293가지", "8,840편", "1,953편", "22.1%", "Gemini", "28.6%",
@@ -823,6 +823,94 @@ class FifthRoundTests(unittest.TestCase):
         js = self.app_js
         for needle in ["function mentionRejected", "claimedClause", "omittedRank", "hasFinal", "n === '삼성'"]:
             self.assertIn(needle, js, needle)
+
+
+class SixthRoundTests(unittest.TestCase):
+    """6차 — 이름 가린 되묻기(블라인드 반문) · 빈말 제거 · 감시판 · 오류→복구 전진 배치."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index = (ROOT / "index.html").read_text(encoding="utf-8")
+        cls.readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        cls.app_js = (ROOT / "app.js").read_text(encoding="utf-8")
+        cls.styles = (ROOT / "styles.css").read_text(encoding="utf-8")
+        cls.diff = json.loads((ROOT / "data" / "diff.json").read_text(encoding="utf-8"))
+        cls.cat_dir = ROOT / "category"
+
+    def test_hero_reframed_to_blind_rebuttal(self):
+        h = self.index
+        for needle in [
+            "<title>반문 · AI가 빼놓은 1위, 이름을 가린 채 되묻기</title>",
+            '<h1 class="hero-title" id="heroTitle">AI가 빼놓은 1위, 스스로 말하게 해 보세요</h1>',
+            "이름을 가린 채 되물을 문장을 드리고 AI가 스스로 꺼내는지 판정합니다.",
+            "받은 추천 답을 그대로 붙여넣으세요.",
+            '<button class="btn primary audit-btn" type="submit" id="auditBtn">빠진 1위 찾기</button>',
+            "1위 이름조차 답 5편 중 1편에만 나옵니다",
+            "이 화면의 숫자가 나온 곳, 2026-12-20 측정",
+        ]:
+            self.assertIn(needle, h, needle)
+        for old in ["AI 추천 답, 사기 전에 한 번 되물으세요", "AI 추천 답변 이의제기 리포트", "한눈에 보는 핵심 증거"]:
+            self.assertNotIn(old, h, old)
+
+    def test_blind_rebuttal_static_and_js(self):
+        h = self.index
+        for needle in ['id="blindExample"', "이름을 가린 되묻기 — 예시 답 하나로 세 가지 판정", "●●●●",
+                       "스스로 꺼냄", "이름을 대자 꺼냄", "끝까지 꺼내지 않음", "192편 중 31편"]:
+            self.assertIn(needle, h, needle)
+        js = self.app_js
+        for needle in ["function blindBlockHtml", "function checkBlindAnswer", "function blindNumbers",
+                       "스스로 꺼냄", "이름을 대자 꺼냄", "끝까지 꺼내지 않음", "blindRevealBtn", "blindCopyBtn",
+                       "blindCheckBtn", "blindSecondText", "어느 AI의 답인가요?", "이름 없는 반문 복사",
+                       "AI_FRIENDLY", "function criteriaFor"]:
+            self.assertIn(needle, js, needle)
+
+    def test_audit_report_above_paste_box(self):
+        js = self.app_js
+        sec = js[js.index("function auditSectionHtml"): js.index("function verifyTableHtml")]
+        self.assertLess(sec.index('id="auditReport"'), sec.index('class="paste-box"'))
+
+    def test_watch_board_empty_state(self):
+        h = self.index
+        for needle in ['id="watchBoard"', "다음 주에 1위가 바뀔 수 있는 품목 5개",
+                       "지난주 1·2위 차이가 3% 미만이던 11개 품목 중 9개가 이번 주 1위를 내줬습니다",
+                       "지금 3% 미만인 품목은 8개입니다", 'data-watch="products-home-furniture"',
+                       "이케아 → <b>한샘</b>, 지금 2위와 1.1% 차이", "Breville Barista Express 유지, 지금 2위와 0.9% 차이",
+                       'data-watch="products-home-coffee-machines"', "지켜보기"]:
+            self.assertIn(needle, h, needle)
+        js = self.app_js
+        for fn in ["function watchFlips", "function renderWatchBoard", "function toggleWatch", "gc_answers_v2"]:
+            self.assertIn(fn, js, fn)
+        cats = {c["key"]: c for c in self.diff["categories"]}
+        close = [c for c in self.diff["categories"] if c.get("gap_to_pct") is not None and c["gap_to_pct"] < 3]
+        self.assertEqual(len(close), 8)
+        self.assertLess(cats["products-home-furniture"]["gap_to_pct"], 3)
+        self.assertLess(cats["products-home-coffee-machines"]["gap_to_pct"], 3)
+
+    def test_filler_words_removed(self):
+        fillers = ["한눈에", "간편하게", "효율적으로", "스마트한", "완벽한", "혁신적인", "다양한"]
+        texts = {"index.html": self.index, "README.md": self.readme, "app.js": self.app_js}
+        for f in sorted(self.cat_dir.glob("*/index.html")):
+            texts[f"category/{f.parent.name}"] = f.read_text(encoding="utf-8")
+        for name, t in texts.items():
+            for w in fillers:
+                self.assertNotIn(w, t, f"{name}: {w}")
+        # ‘쉽게’·‘최고의’는 원문 인용 데이터에만 있을 수 있어 app.js·index 화면 문구에서는 0건
+        self.assertNotIn("쉽게", self.index)
+        self.assertNotIn("최고의", self.index)
+
+    def test_no_hardcoded_week_in_dynamic_copy(self):
+        js = self.app_js
+        self.assertNotIn("2026-51", js)
+        self.assertIn("function weekLbl", js)
+        self.assertNotIn("지난주(2026-51)", js)
+        self.assertNotIn("최신(2026-52)", js)
+
+    def test_readme_top_has_error_recovery_and_blind_framing(self):
+        top = "\n".join(self.readme.splitlines()[:40])
+        for needle in ["AI가 빼놓은 1위를, 이름을 가린 채 되묻는 웹앱", "이름을 가린 채 되물을 문장",
+                       "스스로 꺼냄 · 이름을 대자 꺼냄 · 끝까지 꺼내지 않음",
+                       "오류→복구 4/4 실측", "가상"]:
+            self.assertIn(needle, top, needle)
 
 
 if __name__ == "__main__":

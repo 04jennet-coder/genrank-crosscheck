@@ -165,6 +165,36 @@ with sync_playwright() as p:
         f"빈 상태 문구에 '없는카테고리'={'없는카테고리' in empty_txt}, 후보 카드={cand_ok}, 리포트 복구={rec_ok2}",
     )
 
+    # --- E. slow response (mock=timeout → 3s delay) → slow notice → snapshot fallback → report
+    page3 = ctx.new_page()
+    page3.goto(BASE + "/?mock=timeout&key=products-baby-nursery", wait_until="domcontentloaded")
+    slow_txt = "(no slow note)"
+    try:
+        page3.wait_for_selector("#resultBody .loading-note", timeout=5000)
+        page3.wait_for_timeout(1600)
+        slow_txt = page3.locator("#resultBody .loading-note").inner_text().strip()
+    except Exception:
+        pass
+    try:
+        page3.wait_for_selector("#sect-audit", timeout=15000)
+    except Exception:
+        pass
+    page3.wait_for_timeout(400)
+    stxt = page3.locator("#resultBody").inner_text()
+    slow_ok = ("응답이 늦어지고 있습니다" in slow_txt and "저장된 주간 스냅샷으로 보여드려요" in stxt
+               and "반문 리포트" in stxt and "104.8437" in stxt)
+    add(
+        "slow_response",
+        "느린 응답(3초 지연) → 늦음 안내 → 저장 스냅샷 폴백 → 리포트 복구",
+        "화면 /?mock=timeout&key=products-baby-nursery · 시연용 3초 지연 후 503으로 전환",
+        f"로딩 중 안내 문구: {slow_txt}",
+        "‘응답이 늦어지고 있습니다. 저장해 둔 2026-52주 자료로 먼저 볼 수 있습니다.’ → 3초 뒤 저장 스냅샷 폴백 배너",
+        ("저장 스냅샷 폴백 배너 + 반문 리포트 정상 표시(도노도노 104.8437)" if slow_ok else "폴백 실패: " + stxt[:180].replace("\n", " ")),
+        slow_ok,
+        f"늦음 안내={'응답이 늦어지고 있습니다' in slow_txt}, 배너={'저장된 주간 스냅샷으로 보여드려요' in stxt}",
+    )
+    page3.close()
+
     browser.close()
 
 doc = {

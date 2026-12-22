@@ -178,7 +178,7 @@ def main() -> None:
     block = f"""<!-- FINDING:START (scripts/build_unsaid_page.py 가 data/unsaid.json 에서 생성) -->
     <section class="panel finding-home" id="findingPanel" aria-labelledby="findingTitle">
       <div class="panel-head">
-        <h2 class="panel-title" id="findingTitle">AI는 1위를 알고도 5번 중 {miss}번은 말하지 않았습니다</h2>
+        <h2 class="panel-title" id="findingTitle">1위 이름조차 답 5편 중 1편에만 나옵니다. 그래서 한 번 더 묻습니다</h2>
         <span class="panel-badge">발견 · {md(U['week_start'])} 측정</span>
       </div>
       <p class="rebut-p">AI 6곳에 52개 품목을 4주 동안 물은 기록입니다. 이번 주 1위 이름은 <strong>{s['cells']}가지 조합</strong>(품목 52개 × AI 6곳) 중 <strong>{s['cells_known']}가지</strong>에서 한 번 이상 나왔는데, 그 답 <strong>{s['known_answers']:,}편</strong> 가운데 이름이 적힌 답은 <strong>{s['known_answers_with_leader']:,}편({s['known_answers_with_leader_pct']}%)</strong>뿐이었습니다.</p>
