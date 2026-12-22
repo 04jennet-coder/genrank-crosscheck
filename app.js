@@ -435,7 +435,7 @@
             <span class="mini-sub">${esc(d ? d.text : (s.saved_leader ? '저장 당시 1위 ' + s.saved_leader : '저장한 카테고리'))}</span>
           </span>
           <span class="diff-level lv-${esc(d ? d.level : 'none')}">${esc(d ? LEVEL_LABELS[d.level] || d.level : '저장')}</span>
-        </button><a class="src-link" href="${esc(sourceCategoryUrl(s.key))}" target="_blank" rel="noopener" aria-label="${esc(s.name_ko)} GenRank.com 원문">원문</a></div>`;
+        </button><a class="src-link" href="${esc(sourceCategoryUrl(s.key))}" target="_blank" rel="noopener" aria-label="${esc(s.name_ko)} GenRank.com 원문">GenRank 원문</a></div>`;
       }).join('');
     } else {
       savedEl.innerHTML = '';
@@ -455,7 +455,7 @@
           <span class="mini-sub">${esc(c.text)}</span>
         </span>
         <span class="diff-level lv-${esc(c.level)}">${esc(LEVEL_LABELS[c.level] || c.level)}</span>
-      </button><a class="src-link" href="${esc(sourceCategoryUrl(c.key))}" target="_blank" rel="noopener" aria-label="${esc(c.name_ko)} GenRank.com 원문">원문</a></div>`).join('');
+      </button><a class="src-link" href="${esc(sourceCategoryUrl(c.key))}" target="_blank" rel="noopener" aria-label="${esc(c.name_ko)} GenRank.com 원문">GenRank 원문</a></div>`).join('');
 
     const note = $('#diffNote');
     note.textContent = saved.length
@@ -496,7 +496,7 @@
         <span class="mini-sub revisit-status">${esc(status)}</span>
       </span>
       <span class="diff-level lv-${esc(tone)}">${esc(tag)}</span>
-    </button><a class="src-link" href="${esc(sourceCategoryUrl(a.key))}" target="_blank" rel="noopener" aria-label="${esc(a.name_ko || a.key)} GenRank.com 원문">원문</a></div>`;
+    </button><a class="src-link" href="${esc(sourceCategoryUrl(a.key))}" target="_blank" rel="noopener" aria-label="${esc(a.name_ko || a.key)} GenRank.com 원문">GenRank 원문</a></div>`;
   }
 
   /* ---- 다음 주에 1위가 바뀔 수 있는 품목 감시판 — 저장 0건 첫 방문에도 패널이 비어 있지 않게 --- */
@@ -539,7 +539,10 @@
         </span>
         <span class="diff-level lv-${esc(c.level)}">${esc(LEVEL_LABELS[c.level] || c.level)}</span>
       </button>
-      <button class="btn small watch-btn" type="button" data-watch="${esc(c.key)}" aria-pressed="${watched ? 'true' : 'false'}">${watched ? `${esc(nextCheckLabel())}에 확인` : '지켜보기'}</button>
+      <div class="watch-actions">
+        <a class="src-link genrank-src watch-src" href="${esc(sourceCategoryUrl(c.key))}" target="_blank" rel="noopener" aria-label="GenRank.com ${esc(c.name_ko || c.key)} 원문">GenRank 원문</a>
+        <button class="btn small watch-btn" type="button" data-watch="${esc(c.key)}" aria-pressed="${watched ? 'true' : 'false'}">${watched ? `${esc(nextCheckLabel())}에 확인` : '지켜보기'}</button>
+      </div>
     </div>`;
   }
 

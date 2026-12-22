@@ -5,6 +5,18 @@ test_finding_panel_and_unsaid_numbers (test_verdict.FifthRoundTests.test_finding
 test_readme_top_has_run_and_api_within_40_lines (test_verdict.FifthRoundTests.test_readme_top_has_run_and_api_within_40_lines) ... ok
 test_revisit_panel_static_and_js (test_verdict.FifthRoundTests.test_revisit_panel_static_and_js) ... ok
 test_sitemap_robots_and_other_pages (test_verdict.FifthRoundTests.test_sitemap_robots_and_other_pages) ... ok
+test_design_polish_css_and_mobile_table (test_verdict.SeventhRoundTests.test_design_polish_css_and_mobile_table) ... ok
+test_finding_table_has_genrank_column (test_verdict.SeventhRoundTests.test_finding_table_has_genrank_column) ... ok
+test_first_screen_order_finding_then_blind_then_revisit (test_verdict.SeventhRoundTests.test_first_screen_order_finding_then_blind_then_revisit) ... ok
+test_genrank_item_links_beside_every_data_block (test_verdict.SeventhRoundTests.test_genrank_item_links_beside_every_data_block) ... ok
+test_readme_top40_error_handling_items (test_verdict.SeventhRoundTests.test_readme_top40_error_handling_items) ... ok
+test_audit_report_above_paste_box (test_verdict.SixthRoundTests.test_audit_report_above_paste_box) ... ok
+test_blind_rebuttal_static_and_js (test_verdict.SixthRoundTests.test_blind_rebuttal_static_and_js) ... ok
+test_filler_words_removed (test_verdict.SixthRoundTests.test_filler_words_removed) ... ok
+test_hero_reframed_to_blind_rebuttal (test_verdict.SixthRoundTests.test_hero_reframed_to_blind_rebuttal) ... ok
+test_no_hardcoded_week_in_dynamic_copy (test_verdict.SixthRoundTests.test_no_hardcoded_week_in_dynamic_copy) ... ok
+test_readme_top_has_error_recovery_and_blind_framing (test_verdict.SixthRoundTests.test_readme_top_has_error_recovery_and_blind_framing) ... ok
+test_watch_board_empty_state (test_verdict.SixthRoundTests.test_watch_board_empty_state) ... ok
 test_citation_index (test_verdict.TestAxesAndRaw.test_citation_index) ... ok
 test_momentum_reversal (test_verdict.TestAxesAndRaw.test_momentum_reversal) ... ok
 test_momentum_steady_leader (test_verdict.TestAxesAndRaw.test_momentum_steady_leader) ... ok
@@ -52,6 +64,6 @@ test_verify_html_has_category_links (test_verdict.TestRebuttalStaticEvidence.tes
 test_verify_html_has_raw_table_and_digest (test_verdict.TestRebuttalStaticEvidence.test_verify_html_has_raw_table_and_digest) ... ok
 
 ----------------------------------------------------------------------
-Ran 52 tests in 0.626s
+Ran 64 tests in 0.636s
 
 OK

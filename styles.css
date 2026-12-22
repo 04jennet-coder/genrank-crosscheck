@@ -779,3 +779,114 @@ body.drawer-open { overflow: hidden; }
   .hero-subtitle { font-size: 16px; }
   .revisit-home .panel-title { font-size: 16.5px; }
 }
+
+/* ==========================================================================
+   7차 통합 — 첫 화면 발견 수치 + 품목별 GenRank.com 원문 링크(표 옆) + 만듦새
+   모바일 360px 한 칸 카드 → 600px 표 4열 → 768px 두 줄 → 1024px 넓은 읽기 폭
+   ========================================================================== */
+
+/* ---------- 공통 만듦새: 제목 위계 · 포커스 링 · 버튼 대비 ---------- */
+a:focus-visible, button:focus-visible, summary:focus-visible, .chip:focus-visible {
+  outline: 3px solid rgba(29, 79, 145, .45); outline-offset: 2px;
+}
+.panel { padding: 16px; margin-top: 16px; }
+.panel-head { flex-wrap: wrap; align-items: baseline; row-gap: 4px; }
+.panel-title { font-size: 17px; line-height: 1.32; letter-spacing: -.015em; text-wrap: balance; word-break: keep-all; }
+.panel-badge { margin-left: auto; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary:hover { background: #173b30; border-color: #173b30; color: #fff; }
+.btn.primary { box-shadow: 0 1px 2px rgba(27, 26, 23, .14); letter-spacing: -.01em; }
+.chip:hover, .chip:focus-visible { background: var(--accent-soft); }
+
+/* 예시 답 칩 — 360px에서 한 줄 가로 스크롤로 첫 화면 높이를 아낀다 */
+.hero-top .chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+.hero-top .chips::-webkit-scrollbar { display: none; }
+.hero-top .chips .chip { flex: none; min-height: 44px; }
+
+/* ---------- 발견 패널 — 5차 수치(312칸 중 293칸 93.9% · 8,840편 중 1,953편 22.1%) ---------- */
+.finding-home { border-color: #b9cdbf; box-shadow: 0 1px 2px rgba(27, 26, 23, .05), 0 8px 24px rgba(31, 77, 63, .10); }
+.finding-home .panel-title { font-size: 19px; color: var(--ink); }
+.finding-lead { margin: 2px 0 6px; font-size: 15px; line-height: 1.6; color: var(--ink); word-break: keep-all; }
+.finding-lead strong { color: var(--accent); font-weight: 850; font-variant-numeric: tabular-nums; }
+.finding-bridge { margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft); font-size: 13px; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.finding-bridge b { color: var(--ink); }
+.finding-bridge a { font-weight: 800; color: var(--accent); }
+.finding-home .sect-note a { color: var(--link); font-weight: 700; }
+
+/* 홈 표 — 6차까지 category.css 전용 클래스(.cat-table)만 써서 홈 표가 기본 스타일로 보이던 결함 수정 */
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 4px 0 2px; }
+.finding-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.finding-table th, .finding-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; word-break: keep-all; }
+.finding-table th { font-size: 11.5px; font-weight: 800; color: var(--muted); border-bottom: 1.5px solid var(--line-2); white-space: nowrap; }
+.finding-table tbody tr:nth-child(even) { background: #faf7f0; }
+.finding-table td:first-child { white-space: nowrap; font-weight: 750; }
+.finding-table td:last-child { white-space: nowrap; text-align: right; }
+.finding-table .cat-name { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-2); }
+.finding-table .leader-name { font-weight: 800; color: var(--ink); }
+.finding-table td:nth-child(3) { font-variant-numeric: tabular-nums; }
+.finding-table td:nth-child(3) strong { color: var(--ink); }
+
+/* GenRank.com 원문 링크 — 데이터 옆에 두는 채운 버튼(링크 파랑 대신 강조 초록으로 절제) */
+.genrank-src { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 11.5px; letter-spacing: -.01em; padding: 4px 10px; }
+.genrank-src:hover, .genrank-src:focus-visible { background: #173b30; border-color: #173b30; color: #fff; }
+.finding-table .genrank-src { width: 100%; justify-content: center; }
+
+/* 360px: 발견 표를 품목 카드 4장으로 — 품목·원문 링크가 한 카드에 나란히 */
+@media (max-width: 599px) {
+  .finding-table thead { display: none; }
+  .finding-table, .finding-table tbody, .finding-table tr, .finding-table td { display: block; }
+  .finding-table tr {
+    display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name src" "leader count";
+    align-items: center; gap: 2px 8px; padding: 9px 10px; margin-bottom: 6px;
+    border: 1px solid var(--line); border-radius: 12px; background: #fff;
+  }
+  .finding-table tbody tr:nth-child(even) { background: #fff; }
+  .finding-table td { border: 0; padding: 0; }
+  .finding-table td:nth-child(1) { grid-area: name; font-size: 14px; }
+  .finding-table td:nth-child(2) { grid-area: leader; font-size: 12.5px; letter-spacing: -.01em; }
+  .finding-table td:nth-child(3) { grid-area: count; justify-self: end; font-size: 12px; color: var(--muted); }
+  .finding-table td:nth-child(4) { grid-area: src; justify-self: end; }
+  .finding-table .genrank-src { width: auto; min-height: 44px; padding: 4px 8px; font-size: 11px; }
+}
+
+/* ---------- 이름 가린 되묻기 정적 예시 — 품목 원문 링크 줄 ---------- */
+.blind-source { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; }
+.blind-source .genrank-src { min-height: 44px; }
+.blind-source .sect-note { margin: 0; }
+
+/* ---------- 감시판 — 행마다 품목별 GenRank.com 원문 링크 + 지켜보기 ---------- */
+.watch-item {
+  display: flex; flex-direction: column; gap: 6px; padding: 10px;
+  border: 1px solid var(--line); border-radius: 12px; background: #fff;
+}
+.watch-item > .mini-row { border: 0; padding: 0; min-height: 0; background: transparent; }
+.watch-actions { display: flex; gap: 6px; }
+.watch-actions .src-link, .watch-actions .watch-btn { flex: 1 1 0; max-width: none; min-height: 44px; white-space: nowrap; }
+.watch-actions .watch-btn { line-height: 1.2; }
+
+/* ---------- 반응형 단계 (mobile-first) ---------- */
+@media (min-width: 600px) {
+  .finding-table { font-size: 13.5px; }
+  .finding-table th, .finding-table td { padding: 9px 8px; }
+  .finding-home .panel-title { font-size: 21px; }
+}
+@media (min-width: 768px) {
+  .finding-lead { font-size: 16px; }
+  .finding-home .panel-title { font-size: 22px; }
+  .watch-item { flex-direction: row; align-items: center; }
+  .watch-actions { flex: none; }
+  .watch-actions .src-link, .watch-actions .watch-btn { flex: none; }
+}
+@media (min-width: 1024px) {
+  .topbar, main, .site-footer { max-width: 880px; padding-left: 28px; padding-right: 28px; }
+  .hero-top { padding-top: 22px; }
+  .hero-top .hero-title { font-size: 44px; }
+  .hero-subtitle { font-size: 16.5px; max-width: 48em; }
+  .panel { padding: 22px; margin-top: 20px; }
+  .panel-title { font-size: 18px; }
+  .finding-lead { font-size: 16.5px; }
+  .finding-table { font-size: 14px; }
+  .finding-table th, .finding-table td { padding: 11px 10px; }
+  .btn { min-height: 48px; }
+  .site-footer { padding-top: 28px; padding-bottom: 26px; }
+}

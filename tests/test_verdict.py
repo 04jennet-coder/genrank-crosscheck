@@ -909,8 +909,85 @@ class SixthRoundTests(unittest.TestCase):
         top = "\n".join(self.readme.splitlines()[:40])
         for needle in ["AI가 빼놓은 1위를, 이름을 가린 채 되묻는 웹앱", "이름을 가린 채 되물을 문장",
                        "스스로 꺼냄 · 이름을 대자 꺼냄 · 끝까지 꺼내지 않음",
-                       "오류→복구 4/4 실측", "가상"]:
+                       "오류→복구 **5/5 실측**", "가상"]:
             self.assertIn(needle, top, needle)
+
+
+class SeventhRoundTests(unittest.TestCase):
+    """7차 통합 — 5차 발견 수치 전진 · 데이터 옆 GenRank.com 품목 원문 링크 · 만듦새 · README 오류 처리 항목."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index = (ROOT / "index.html").read_text(encoding="utf-8")
+        cls.readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        cls.app_js = (ROOT / "app.js").read_text(encoding="utf-8")
+        cls.styles = (ROOT / "styles.css").read_text(encoding="utf-8")
+        cls.cat_dir = ROOT / "category"
+        ix = cls.index
+        cls.finding = ix[ix.index("<!-- FINDING:START"):ix.index("<!-- FINDING:END -->")]
+        cls.blind = ix[ix.index('id="blindExample"'):ix.index("<!-- BLIND-EXAMPLE:END -->")]
+        cls.revisit = ix[ix.index('id="revisitPanel"'):ix.index('id="heroEvidence"')]
+
+    def test_first_screen_order_finding_then_blind_then_revisit(self):
+        h = self.index
+        self.assertLess(h.index('id="auditInput"'), h.index('id="findingPanel"'))
+        self.assertLess(h.index('id="findingPanel"'), h.index('id="blindExample"'))
+        self.assertLess(h.index('id="blindExample"'), h.index('id="revisitPanel"'))
+        self.assertLess(h.index('id="revisitPanel"'), h.index('id="heroEvidence"'))
+        for needle in ["AI는 1위를 알고도 5번 중 4번은 말하지 않았습니다", "312가지 조합", "293가지(93.9%)",
+                       "8,840편", "1,953편(22.1%)", "1위 이름조차 답 5편 중 1편에만 나옵니다",
+                       'href="#blindExample"']:
+            self.assertIn(needle, self.finding, needle)
+        # 발견 수치가 히어로 부제에도 바로 보인다
+        sub = h[h.index('id="heroSub"'):h.index('</p>', h.index('id="heroSub"'))]
+        self.assertIn("312칸 중 293칸(93.9%)", sub)
+        self.assertIn("8,840편 중 1,953편(22.1%)", sub)
+
+    def test_genrank_item_links_beside_every_data_block(self):
+        # 1) 발견 패널 표 — 항목 4개 각각에 
+        # 2) 정적 블라인드 예시 — 항목 원문 링크
+        self.assertIn('class="src-link genrank-src" href="https://www.genrank.com/ko-kr/c/products-baby-nursery"', self.blind)
+        self.assertIn("GenRank.com 아기침대 원문", self.blind)
+        # 3) 감시판 정적 5행 — 행마다 원문 링크 + 지켜보기
+        self.assertEqual(self.revisit.count('class="src-link genrank-src watch-src"'), 5)
+        self.assertEqual(self.revisit.count("data-watch="), 5)
+        for key in ["products-home-furniture", "products-food-instant", "products-baby-educational-toys",
+                    "products-fashion-bags", "products-home-coffee-machines"]:
+            self.assertIn(f'href="https://www.genrank.com/ko-kr/c/{key}"', self.revisit, key)
+            self.assertIn(f'data-watch="{key}"', self.revisit, key)
+        # 4) JS 동적 감시판·저장 반문 행에도 같은 원문 링크
+        wfn = self.app_js[self.app_js.index("function watchRowHtml"):self.app_js.index("function renderWatchBoard")]
+        self.assertIn("genrank-src watch-src", wfn)
+        self.assertIn("GenRank 원문", wfn)
+        self.assertIn("sourceCategoryUrl(c.key)", wfn)
+        self.assertIn("watch-actions", wfn)
+        self.assertGreaterEqual(self.app_js.count("GenRank 원문"), 4)
+        # 5) 52개 카테고리 페이지 — 상단 CTA·표 옆 원문 링크 유지
+        for f in sorted(self.cat_dir.glob("*/index.html")):
+            page = f.read_text(encoding="utf-8")
+            self.assertGreaterEqual(page.count("https://www.genrank.com/ko-kr/c/"), 3, f.parent.name)
+
+    def test_finding_table_has_genrank_column(self):
+        self.assertIn("<th>GenRank.com 원문</th>", self.finding)
+        self.assertEqual(self.finding.count('class="src-link genrank-src"'), 4)
+        self.assertEqual(self.finding.count(">GenRank 원문</a>"), 4)
+
+    def test_readme_top40_error_handling_items(self):
+        top = "\n".join(self.readme.splitlines()[:40])
+        for needle in ["## 빈 결과·오류·느린 응답 처리", "submitAuditFromHome()", "checkBlindAnswer()",
+                       "runSearch()", "renderEmptyChips()", "openCategory()", "renderResultError()",
+                       "loadSnapshot()", "fetchJSON(url, timeoutMs=15000)", "renderLoading()",
+                       "api/category.py", "validate_key()", "docs/error_recovery.json", "5/5 실측"]:
+            self.assertIn(needle, top, needle)
+
+    def test_design_polish_css_and_mobile_table(self):
+        s = self.styles
+        for needle in [".finding-table", "@media (max-width: 599px)", ".watch-actions", ".genrank-src",
+                       ".finding-lead", ".finding-bridge", ".blind-source", ":focus-visible",
+                       "@media (min-width: 1024px)", "--accent:", "--radius:"]:
+            self.assertIn(needle, s, needle)
+        self.assertIn(".finding-table thead { display: none; }", s)
+        self.assertIn(".hero-top .chips { flex-wrap: nowrap", s)
 
 
 if __name__ == "__main__":

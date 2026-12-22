@@ -337,6 +337,30 @@ with sync_playwright() as p:
     he_html = page.content()
     note("6차 빈말 0건(추상 형용사 미사용)", not any(w in page.locator("#view-home").inner_text() for w in ["\ud55c\ub208\uc5d0", "\uac04\ud3b8\ud558\uac8c", "\ud6a8\uc728\uc801\uc73c\ub85c", "\ub2e4\uc591\ud55c"]))
 
+    page.goto(BASE + "/", wait_until="networkidle")
+    page.wait_for_timeout(500)
+    # 8-5c. 7차 — 발견 수치 전진 · 데이터 옆 GenRank.com 품목 원문 링크 · 만듦새
+    order_ok = page.evaluate("""() => {
+      const f=document.querySelector('#findingPanel'), b=document.querySelector('#blindExample'), r=document.querySelector('#revisitPanel'), e=document.querySelector('#heroEvidence');
+      if (!f||!b||!r||!e) return false;
+      const after=(x,y)=>!!(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING);
+      return after(f,b) && after(b,r) && after(r,e);
+    }""")
+    note("7차 첫 화면 순서: #findingPanel → #blindExample → #revisitPanel → #heroEvidence", bool(order_ok))
+    fp7 = page.locator("#findingPanel").inner_text()
+    note("7차 발견 패널: 5차 수치 312·293(93.9%)·8,840·1,953(22.1%) 전진", all(x in fp7 for x in ["312가지", "293가지(93.9%)", "8,840편", "1,953편(22.1%)", "5번 중 4번"]))
+    note("7차 발견 패널 → #blindExample 연결 링크", page.locator("#findingPanel a[href='#blindExample']").count() == 1)
+    fgl = page.locator("#findingPanel a.genrank-src")
+    fgl_hrefs = [fgl.nth(i).get_attribute("href") for i in range(fgl.count())]
+    note("7차 발견 표 4행 각각 GenRank.com 품목 원문 링크(GenRank 원문)", fgl.count() == 4 and all("genrank.com/ko-kr/c/" in (h or "") for h in fgl_hrefs) and "GenRank 원문" in page.locator("#findingPanel").inner_text(), fgl_hrefs)
+    note("7차 정적 블라인드 예시 옆 아기침대 GenRank.com 원문 링크", page.locator("#blindExample a.genrank-src[href='https://www.genrank.com/ko-kr/c/products-baby-nursery']").count() == 1)
+    wgl = page.locator("#watchList a.genrank-src")
+    wgl_hrefs = [wgl.nth(i).get_attribute("href") for i in range(wgl.count())]
+    note("7차 감시판 5행 각각 GenRank.com 품목 원문 링크", wgl.count() == 5 and all("genrank.com/ko-kr/c/" in (h or "") for h in wgl_hrefs), wgl_hrefs)
+    ftbl = page.locator("#findingPanel .finding-table").bounding_box()
+    note("7차 360px 발견 표 카드형(가로 오버플로 없음)", bool(ftbl and ftbl["width"] <= 330), round(ftbl["width"]) if ftbl else None)
+    note("7차 홈 예시 칩 한 줄 스크롤(첫 화면 높이 절약)", page.evaluate("() => { const el=document.querySelector('#auditExamples'); return getComputedStyle(el).flexWrap === 'nowrap'; }"))
+
     page.goto(BASE + "/?key=products-baby-nursery", wait_until="networkidle"); page.wait_for_timeout(500)
     page.locator("[data-example-here]").click()
     page.wait_for_selector("#auditReport .rebut-card", timeout=20000); page.wait_for_timeout(500)
@@ -452,6 +476,7 @@ with sync_playwright() as p:
     ovd = p2.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     note("1024px home no horizontal overflow", ovd <= 1, ovd)
     note("1024px home: watch board 5 rows + blind static visible", p2.locator("#watchList .watch-item").count() == 5 and p2.locator("#blindExample").is_visible())
+    note("1024px home: finding table 4 columns + GenRank links", p2.locator("#findingPanel .finding-table thead th").count() == 4 and p2.locator("#findingPanel .finding-table a.genrank-src").count() == 4)
     p2.screenshot(path=str(OUT / "09_desktop_1024_home.png"))
     p2.goto(BASE + "/?mock=stale&key=products-baby-nursery", wait_until="networkidle")
     p2.wait_for_selector("#sect-audit", timeout=20000)
