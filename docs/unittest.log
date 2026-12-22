@@ -43,6 +43,6 @@ test_static_example_in_index_is_built_from_same_snapshot (test_verdict.TestRebut
 test_verify_html_has_raw_table_and_digest (test_verdict.TestRebuttalStaticEvidence.test_verify_html_has_raw_table_and_digest) ... ok
 
 ----------------------------------------------------------------------
-Ran 43 tests in 0.091s
+Ran 43 tests in 0.092s
 
 OK
