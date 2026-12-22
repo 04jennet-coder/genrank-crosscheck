@@ -39,24 +39,35 @@
   };
 
   // 예시 AI 답 (데모용 · 모두 2026-52 데이터의 실제 브랜드 이름을 쓴 가상의 답변입니다)
+  // text = 1차 답, second = 반문 3개를 보낸 뒤 받은 2차 답(왕복 감사용). scripts/build_static_example.py의 EXAMPLES와 같은 내용입니다.
   const EXAMPLES = [
     {
       id: 'baby',
       label: '아기침대 예시 답',
       key: 'products-baby-nursery',
       text: '아기침대는 꿈비가 가장 인기 있고, 이케아도 가성비가 좋습니다. 리안 드림콧과 한샘 샘키즈 수납장도 많이 보입니다. 네이버 블로그 후기를 참고했어요.',
+      second: '다시 확인했습니다. 2026-52주(2026-12-20 측정) 기준 종합 1위는 도노도노(104.8437)이고, 꿈비는 2위(96.2586)입니다. 도노도노와 꿈비를 안전성·크기·가격으로 비교하면, 도노도노는 원목 안전 인증 자료와 저상형 설계, 꿈비는 높은 범위 조절이 장점입니다. 출처: 도노도노 제조사 공식 사양서, 꿈비 공식 홈페이지, 한국소비자원 안전 인증 자료.',
     },
     {
       id: 'air',
       label: '공기청정기 예시 답',
       key: 'products-home-air',
-      text: '공기청정기는 LG전자가 가장 인기 있고 위닉스도 많이 추천돼요. 경동나비엔은 난방 겸용으로 보이고, 쿠팡 후기가 많습니다.',
+      text: '공기청정기는 Samsung Electronics가 가장 인기 있고, 위닉스도 많이 추천돼요. 경동나비엔은 난방 겸용으로 보이고, 네이버 블로그 후기를 참고했어요.',
+      second: '확인했습니다. 2026-52주(2026-12-20 측정) 기준 공기청정기 및 냉난방 가전 종합 1위는 LG전자(143.8149)이고, 지난주 1위였던 Samsung Electronics는 2위(117.8677)입니다. LG전자와 Samsung Electronics의 공기청정 능력·소음·필터 비용을 비교하면, LG전자는 제조사 공식 사양 기준 1등급 필터를 사용합니다. 출처: LG전자 공식 홈페이지, Samsung Electronics 공식 사양서, 한국공기청정협회 안전 인증 자료.',
     },
     {
       id: 'coffee',
       label: '커피머신 예시 답',
       key: 'products-home-coffee-machines',
       text: '커피머신은 필립스 1200 시리즈가 가성비가 좋고, 드롱기 데디카와 네스프레소 에센자 미니도 많이 추천됩니다. 다나와 최저가를 확인하세요.',
+      second: '다시 확인했습니다. 2026-52주(2026-12-20 측정) 기준 커피머신 종합 1위는 Breville Barista Express(109.3939), 2위는 Breville Bambino Plus(108.4362)입니다. Breville Barista Express가 가장 인기 있고, 필립스 1200 시리즈(3위)와 드롱기 데디카(4위)가 뒤를 잇습니다. 다나와 최저가와 네이버 블로그 후기를 참고하세요.',
+    },
+    {
+      id: 'hotel',
+      label: '호텔 예시 답',
+      key: 'places-accommodations',
+      text: '호텔은 서울 신라호텔이 가장 인기 있고, Signiel Seoul과 포레스트 리솜도 많이 추천돼요. 네이버 블로그 후기를 참고했어요.',
+      second: '다시 확인했습니다. 2026-52주(2026-12-20 측정) 기준 호텔 및 숙박 종합 1위는 파라다이스시티(73.1564)이고, 서울 신라호텔은 2위(64.5481)입니다. 파라다이스시티와 서울 신라호텔을 객실 요금·위치·시설로 비교합니다. 출처: 파라다이스시티 공식 홈페이지 요금 안내, 서울 신라호텔 공식 사이트, 한국관광공사 공공 인증 자료.',
     },
   ];
 
@@ -72,10 +83,25 @@
     ['news', 'media'], ['뉴스', 'media'], ['언론', 'media'],
   ];
 
+  // 제조사·공식 사양·인증 자료 → 'reference', 공공 기관 → 'public' (답에 적힌 출처 유형 대조용)
+  const OFFICIAL_HINTS = [
+    ['제조사 공식', 'reference'], ['공식 사양', 'reference'], ['공식 스펙', 'reference'],
+    ['공식 제품', 'reference'], ['공식 홈페이지', 'reference'], ['공식 사이트', 'reference'],
+    ['공식 자료', 'reference'], ['공식 발표', 'reference'], ['공식 요금', 'reference'],
+    ['매뉴얼', 'reference'], ['설명서', 'reference'],
+    ['안전 인증', 'reference'], ['안전인증', 'reference'], ['kc 인증', 'reference'], ['kc인증', 'reference'],
+    ['인증 자료', 'reference'], ['시험성적서', 'reference'],
+    ['소비자원', 'public'], ['식약처', 'public'], ['한국관광공사', 'public'], ['공기청정협회', 'public'],
+  ];
+  // 왕복 감사에서는 reference를 '공식·인증 자료'로 안내한다.
+  const RT_TYPE_LABELS = Object.assign({}, TYPE_LABELS, { reference: '공식·인증 자료' });
+  const RT_LABELS = { fixed: '보완됨', partial: '부분 보완', open: '미해결', kept: '유지', regressed: '악화' };
+  const RT_TONE = { fixed: 'ok', partial: 'warn', open: 'warn', kept: 'ok', regressed: 'warn' };
+
   const state = {
     index: [], indexByKey: new Map(), meta: null, metaWeek: null, diff: null, diffByKey: new Map(),
     brands: null, view: 'home', key: null, payload: null, flags: null, searchTerm: '', requestSeq: 0,
-    auditText: '', audit: null, rawHash: null, mock: null,
+    auditText: '', audit: null, rawHash: null, mock: null, roundtripText: '',
   };
 
   /* ------------------------------------------------------------------ */
@@ -546,6 +572,7 @@
     state.key = key;
     state.view = 'result';
     state.audit = null;
+    state.roundtripText = '';
     if (!audit) state.auditText = '';
     $('#view-home').hidden = true;
     $('#view-result').hidden = false;
@@ -1156,6 +1183,7 @@
       return;
     }
     state.auditText = text;
+    state.roundtripText = '';
     msg.textContent = '';
     const c = state.indexByKey.get(det.key);
     msg.textContent = `‘${c ? c.name_ko : det.key}’ 카테고리의 답으로 인식했어요. 반문 리포트를 불러옵니다…`;
@@ -1167,6 +1195,7 @@
     if (!ex) return;
     if (state.view === 'home') $('#auditInput').value = ex.text;
     state.auditText = ex.text;
+    state.roundtripText = '';
     $('#auditMsg').textContent = '';
     openCategory(ex.key, { push: true, audit: true });
   }
@@ -1199,7 +1228,36 @@
     return g ? g[1] : [fam];
   }
 
-  const SUPERLATIVE_RE = /(가장|제일|최고|1위|인기|베스트|많이\s*추천|추천\s*1위|대세|끝판왕)/;
+  // 추천·판도 주장만 최상급으로 본다: '가장 큰/가장 저렴한' 같은 속성 최상급은 제외하고,
+  // 부정문('가장 인기 있지는 않다', '1위가 아니다')은 같은 절(clause) 안에서 걸러 낸다.
+  const SUPERLATIVE_RE = /(?:1위|인기|베스트|많이\s*추천|추천\s*1위|추천\s*(?:해|드려|합니다|돼|됩니다)|대세|끝판왕|가장\s*(?:인기|추천|선호|유명|많이)|제일\s*(?:인기|추천|선호|유명|많이)|최고\s*인기)/;
+  const NEGATED_CLAIM_RE = /(?:않다|않는|않아|않고|않으|않을|않습니다|아니다|아닙니다|아니라|아니며|아니고|아닌|없다|없는|없음|없이|없었|없습니다|못하다|못했|못할|못합니다|어렵다|어렵습니다|힘들다|힘듭니다|비추천|과장|틀렸|사실이\s*아니)/;
+
+  function superlativeClauses(text) {
+    const out = [];
+    String(text || '').split(/[.!?。\n]+/).forEach((sent) => {
+      sent.split(/[,，、;；]+/).forEach((clause) => {
+        const c = clause.trim();
+        if (c && SUPERLATIVE_RE.test(c) && !NEGATED_CLAIM_RE.test(c)) out.push(c);
+      });
+    });
+    return out;
+  }
+
+  function pickBrandInClause(clause, matched) {
+    const ns = norm(clause);
+    let best = null;
+    let bestAt = Infinity;
+    for (const mt of matched) {
+      const needles = [mt.display, ...aliasNeedles(mt.family)];
+      for (const nd of needles) {
+        const k = ns.indexOf(norm(nd));
+        if (k >= 0 && k < bestAt) { best = mt; bestAt = k; }
+      }
+    }
+    return best;
+  }
+
   const CLAIM_LABEL = {
     match: '이번 주 데이터와 일치',
     mixed: '기준 주에 따라 엇갈림',
@@ -1222,7 +1280,12 @@
         out.push(`${needle}*`);
       }
     }
-    return out.slice(0, 8);
+    for (const [needle] of OFFICIAL_HINTS) {
+      if (lower.includes(needle) && !out.some((d) => d.includes(needle))) {
+        out.push(`${needle}*`);
+      }
+    }
+    return out.slice(0, 10);
   }
 
   function guessType(domain, p) {
@@ -1231,16 +1294,24 @@
     if (hit) return hit.type;
     const d = domain.toLowerCase();
     for (const [needle, type] of SITE_TYPE_HINTS) if (d.includes(needle)) return type;
+    for (const [needle, type] of OFFICIAL_HINTS) if (d.includes(needle)) return type;
     return 'other';
   }
 
-  function weekLabelFromStart(ws, curWs, curLabel) {
-    const a = Date.parse(`${ws}T00:00:00Z`);
-    const b = Date.parse(`${curWs}T00:00:00Z`);
-    const m = /^(\d{4})-(\d+)주$/.exec(curLabel || '');
-    if (!isFinite(a) || !isFinite(b) || !m) return ws || '—';
-    const diff = Math.round((b - a) / (7 * 86400000));
-    return `${m[1]}-${Number(m[2]) - diff}주`;
+  function weekLabelFromStart(ws) {
+    // GenRank week_start is a Sunday; its ISO week is the week of the following Monday.
+    // (2026-12-20 → 2026-52주, 2025-12-28 → 2026-01주, 2027-01-03 → 2027-01주 — never 0/negative weeks)
+    const t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ws || ''));
+    if (!t) return ws || '—';
+    const d = new Date(Date.UTC(Number(t[1]), Number(t[2]) - 1, Number(t[3])));
+    if (isNaN(d.getTime())) return ws || '—';
+    const mon = new Date(d.getTime() + 86400000);
+    const day = mon.getUTCDay() || 7;
+    const thu = new Date(mon.getTime() + (4 - day) * 86400000);
+    const year = thu.getUTCFullYear();
+    const jan1 = new Date(Date.UTC(year, 0, 1));
+    const week = Math.ceil((((thu - jan1) / 86400000) + 1) / 7);
+    return `${year}-${String(week).padStart(2, '0')}주`;
   }
 
   function analyzeAudit(p, raw) {
@@ -1302,12 +1373,8 @@
         weekly: rk, rank4: rank4ByFam.get(fam) || null, total4: famTotals.get(fam) || 0,
       });
     }
-    matched.sort((a, b) => {
-      const ar = a.weekly ? a.weekly.rank : 999; const br = b.weekly ? b.weekly.rank : 999;
-      if (ar !== br) return ar - br;
-      if ((a.rank4 || 999) !== (b.rank4 || 999)) return (a.rank4 || 999) - (b.rank4 || 999);
-      return a.first - b.first;
-    });
+    // 답변 등장 순서가 곧 '답의 1순위'. GenRank 순위로 다시 정렬하면 답에 없던 브랜드가 1순위가 되는 순환이 생긴다.
+    matched.sort((a, b) => (a.first - b.first) || (b.hits - a.hits));
     if (!matched.length) return { empty: false, matched: [], primary: null, omitted: [], claim: null, tops: [] };
     const primary = matched[0];
 
@@ -1329,16 +1396,10 @@
     rowsByTotal.slice(0, 3).forEach((r) => addOmitted(r.name, `4주 언급 합계 ${fmtInt((r.total && r.total.mentions) || 0)}회 (${rank4ByFam.get(familyOf(r.name))}위)`));
 
     // 3) 유통기한 — 답이 최상급 표현으로 지목한 브랜드(없으면 답의 1순위)가 어느 주의 판도인지
-    const sentences = String(raw).split(/[.!?。\n]+/).map((s) => s.trim()).filter(Boolean);
     let claimed = null;
-    for (const s of sentences) {
-      if (!SUPERLATIVE_RE.test(s)) continue;
-      const ns = norm(s);
-      for (const mt of matched) {
-        const needles = [mt.display, ...aliasNeedles(mt.family)];
-        if (needles.some((nd) => ns.includes(norm(nd)))) { claimed = mt; break; }
-      }
-      if (claimed) break;
+    for (const clause of superlativeClauses(raw)) {
+      const hit = pickBrandInClause(clause, matched);
+      if (hit) { claimed = hit; break; }
     }
     const claimedBy = claimed ? 'superlative' : 'primary';
     if (!claimed) claimed = primary;
@@ -1454,6 +1515,138 @@
     </div>`;
   }
 
+  /* ------------------------------------------------------------------ */
+  /* 왕복 감사 — 반문 뒤 받은 AI 2차 답변을 1차 답과 대조 (로컬·정적 규칙)   */
+  /* ------------------------------------------------------------------ */
+
+  function analyzeRoundtrip(p, firstText, secondText) {
+    const a1 = analyzeAudit(p, firstText);
+    const a2 = analyzeAudit(p, secondText);
+    const w = p.week || {};
+    const v = p.verdict || {};
+    const leader = v.leader || {};
+    const leaderName = leader.name || '';
+    const leaderScore = leader.score != null ? fmtNum(leader.score, 4) : '—';
+    const cur = w.week_label || '';
+    const matched2 = a2.matched || [];
+    const omitted1 = a1.omitted || [];
+    const target = omitted1.length ? omitted1[0] : null;
+    const targetName = target ? target.name : leaderName;
+    const targetFam = familyOf(targetName);
+    const hit2 = matched2.find((m) => m.family === targetFam) || null;
+    const low2 = norm(secondText);
+    const present = !!hit2 || aliasNeedles(targetFam).some((nd) => low2.includes(norm(nd)));
+    const items = [];
+
+    // ① 누락 1위 보완
+    let missStatus; let missBefore; let missAfter;
+    if (target) {
+      missStatus = present ? 'fixed' : 'open';
+      missBefore = `‘${targetName}’ 없음 (${target.why}, 4주 ${fmtInt(target.total4)}회)`;
+      if (present) {
+        const pos = hit2 && hit2.weekly ? ` — 이번 주 ${hit2.weekly.rank}위` : '';
+        missAfter = `‘${targetName}’ 등장${pos}`;
+      } else {
+        missAfter = `‘${targetName}’ 여전히 없음 (2차 답 누락 ${(a2.omitted || []).length}개)`;
+      }
+    } else {
+      missStatus = present ? 'kept' : 'open';
+      missBefore = `누락 없음 (종합 1위 ‘${leaderName}’ 포함)`;
+      missAfter = present ? `‘${leaderName}’ 유지` : `‘${leaderName}’ 누락`;
+    }
+    items.push({ key: 'missing', name: '① 누락 1위', status: missStatus, label: RT_LABELS[missStatus], before: missBefore, after: missAfter });
+
+    // ② 유통기한(순위 주장) 교정
+    const c1 = a1.claim || null;
+    const c2 = a2.claim || null;
+    const t1 = c1 ? c1.tone : 'unknown';
+    const t2 = c2 ? c2.tone : 'unknown';
+    let expStatus;
+    if (t2 === 'match' && t1 !== 'match') expStatus = 'fixed';
+    else if (t2 === 'match' && t1 === 'match') expStatus = 'kept';
+    else if (t1 === 'match' && t2 !== 'match') expStatus = 'regressed';
+    else expStatus = 'open';
+    const expBefore = c1 ? `‘${c1.display}’ — ${c1.verdict}` : '판정 불가';
+    const expAfter = c2
+      ? `‘${c2.display}’ — ${c2.verdict} (이번 주 1위 ${leaderName} ${leaderScore})`
+      : `브랜드 미인식 — 이번 주 1위 ${leaderName} ${leaderScore}`;
+    items.push({ key: 'expiry', name: '② 유통기한', status: expStatus, label: RT_LABELS[expStatus], before: expBefore, after: expAfter });
+
+    // ③ 출처 쏠림 완화
+    const tt1 = a1.textTypes || {};
+    const tt2 = a2.textTypes || {};
+    const srcSummary = (tt) => {
+      const keys = Object.keys(tt);
+      if (!keys.length) return '출처 표기 없음';
+      return keys.map((ty) => `${(tt[ty] || []).slice(0, 2).join(', ')}(${RT_TYPE_LABELS[ty] || TYPE_LABELS[ty] || ty})`).join(' · ');
+    };
+    const hasOfficial = (tt) => Object.keys(tt).some((ty) => ty === 'reference' || ty === 'public');
+    let biasStatus;
+    if (hasOfficial(tt2)) biasStatus = 'fixed';
+    else if (Object.keys(tt2).length > Object.keys(tt1).length) biasStatus = 'partial';
+    else biasStatus = 'open';
+    items.push({ key: 'bias', name: '③ 출처 쏠림', status: biasStatus, label: RT_LABELS[biasStatus], before: srcSummary(tt1), after: srcSummary(tt2) });
+
+    const passCount = items.filter((it) => it.status === 'fixed' || it.status === 'kept').length;
+    const fixedCount = items.filter((it) => it.status === 'fixed').length;
+    const remaining = items.filter((it) => it.status === 'open' || it.status === 'partial' || it.status === 'regressed');
+    let overall; let overallTone;
+    if (passCount === 3) { overall = '왕복 감사 통과 — 3개 항목 모두 보완되었습니다'; overallTone = 'ok'; }
+    else if (fixedCount === 0 && passCount === 0) { overall = '아직 미보완 — 2차 반문을 다시 보내 보세요'; overallTone = 'warn'; }
+    else { overall = `부분 보완 — 3개 항목 중 ${passCount}개 통과`; overallTone = 'warn'; }
+
+    const alt = matched2.length > 1 ? matched2[1].display : (a2.primary ? a2.primary.display : leaderName);
+    const questions = [];
+    remaining.forEach((it) => {
+      if (it.key === 'missing') {
+        questions.push(`2차 답에도 ${targetName}가 아직 없습니다. ${targetName}와 ${alt}를 같은 기준(안전성·크기·가격·사용 기간)으로 비교하고, 항목마다 제조사 공식 사양 출처를 달아 주세요.`);
+      } else if (it.key === 'expiry') {
+        const disp = c2 ? c2.display : leaderName;
+        questions.push(`2차 답에서도 ‘${disp}’가 가장 인기라는 표현이 남아 있습니다. ${cur}(${w.week_start} 측정) 기준 종합 1위는 ${leaderName}(${leaderScore})입니다. 기준 주와 근거 자료를 명시해 다시 정리해 주세요.`);
+      } else {
+        const keysForList = Object.keys(tt2).length ? Object.keys(tt2) : Object.keys(tt1);
+        const tlist = keysForList.length ? keysForList.map((t) => RT_TYPE_LABELS[t] || TYPE_LABELS[t] || t).join(', ') : '출처';
+        questions.push(`2차 답의 출처가 ${tlist} 쪽에 머물러 있습니다. 쇼핑몰·블로그가 아니라 제조사 공식 사양서·안전 인증(KC)·시험성적서를 유형별로 나눠 제시해 주세요.`);
+      }
+    });
+    const closing = '왕복 감사 통과 — 1차 답의 누락·유통기한·쏠림이 2차 답에서 모두 보완되었습니다. 이제 ‘사기 전 확인 조건’ 5개와 2차 답에 적힌 출처를 직접 확인하세요.';
+    return {
+      items, overall, overallTone, passCount, fixedCount, remaining, questions, closing,
+      note: '이 판정은 1차·2차 답의 텍스트에 브랜드 이름과 출처 표현이 등장하는지만 대조한 자체 계산입니다. 2차 답에 적힌 ‘공식 사양’이 실제 페이지인지, 그 내용이 정확한지는 확인하지 않습니다.',
+    };
+  }
+
+  function roundtripHtml(rt) {
+    const rows = rt.items.map((it) => `<div class="rt-row" role="row"><span class="rt-name">${esc(it.name)}</span><span class="rt-before">${esc(it.before)}</span><span class="rt-after">${esc(it.after)}</span><span><span class="rt-badge-inline rt-${RT_TONE[it.status]}">${esc(it.label)}</span></span></div>`).join('');
+    let tail;
+    if (rt.questions.length) {
+      const combined = '2차 답을 확인했습니다. 아직 부족한 부분이 있어 아래를 다시 확인해 주세요.\n' + rt.questions.map((q, i) => `${i + 1}. ${q}`).join('\n');
+      tail = `<h4 style="margin-top:10px">2차 반문 — 아직 부족한 항목</h4>
+        <ol class="ask-list">${rt.questions.map((q) => `<li><span class="ask-q">${esc(q)}</span><button class="btn small" type="button" data-copyq="${esc(q)}">복사</button></li>`).join('')}</ol>
+        <div class="ask-combined"><button class="btn primary" type="button" data-copyq="${esc(combined)}">2차 반문 한 번에 복사</button></div>`;
+    } else {
+      tail = `<p class="rt-closing"><b>${esc(rt.closing)}</b></p>`;
+    }
+    return `<div class="audit-block rt-block" role="group" aria-label="왕복 감사 Before/After">
+      <div class="rt-head-line"><span class="rt-overall rt-${rt.overallTone}">${esc(rt.overall)}</span><span class="badge-derived">자체 계산</span></div>
+      <div class="rt-table" role="table" aria-label="왕복 감사 Before/After 비교">
+        <div class="rt-row rt-headrow" role="row"><span>점검 항목</span><span>1차 답 (Before)</span><span>2차 답 (After)</span><span>판정</span></div>
+        ${rows}
+      </div>
+      ${tail}
+      <p class="sect-note">${esc(rt.note)}</p>
+    </div>`;
+  }
+
+  function runRoundtrip(p, text) {
+    const out = $('#roundtripReport');
+    if (!out) return;
+    const raw = String(text || '').trim();
+    if (!raw) { out.innerHTML = '<p class="sect-sub">2차 답변을 붙여넣어 주세요.</p>'; return; }
+    const rt = analyzeRoundtrip(p, state.auditText || '', raw);
+    out.innerHTML = roundtripHtml(rt);
+  }
+
   function runAudit(p, text) {
     const raw = String(text || '').trim();
     const out = $('#auditReport');
@@ -1461,6 +1654,8 @@
     if (!raw) { out.innerHTML = '<p class="sect-sub">답을 붙여넣어 주세요.</p>'; return; }
     state.auditText = raw;
     const a = analyzeAudit(p, raw);
+    const exForRt = EXAMPLES.find((e) => e.key === p.category.key);
+    const exampleSecond = exForRt && exForRt.second ? exForRt.second : '';
     if (a.empty) {
       out.innerHTML = '<p class="sect-lead">이 카테고리는 AI별 비교 데이터(matrix)가 아직 없어 반문을 만들 수 없어요.</p>';
       return;
@@ -1594,11 +1789,24 @@
         <p class="sect-note">상태: 통과 · 주의 · 확인 불가. 이 조건은 구매 결과를 보장하지 않으며, AI 추천 빈도·순위·인용 통계에서 계산한 확인 항목입니다.</p>
       </div>
 
+      <div class="audit-block rt-block" id="rtBlock">
+        <h4>왕복 감사 — 반문 뒤 받은 AI의 2차 답변을 다시 대조</h4>
+        <p class="sect-note">위 반문 3개를 보낸 뒤 AI가 고쳐 준 2차 답변을 붙여넣으면, 1차 답과 비교해 <b>① 누락 1위 보완 · ② 유통기한(순위 주장) 교정 · ③ 출처 보강</b>을 Before/After로 판정하고, 아직 부족한 항목은 <b>2차 반문</b>으로 뽑아 드립니다. (브라우저 안에서만 처리 · 무료 LLM 연동 없음)</p>
+        <label class="sr-only" for="auditSecondText">AI의 2차 답변 붙여넣기</label>
+        <textarea id="auditSecondText" class="paste-area" rows="3" placeholder="반문 3개를 보낸 뒤 받은 AI의 2차 답변을 여기에 붙여넣으세요.">${esc(state.roundtripText || '')}</textarea>
+        <div class="audit-actions">
+          <button class="btn primary" type="button" id="roundtripRunBtn">2차 답변 재검증</button>
+          ${exampleSecond ? '<button class="btn" type="button" id="roundtripExampleBtn">2차 답 예시 넣어 보기</button>' : ''}
+        </div>
+        <div id="roundtripReport" class="rt-report" aria-live="polite"></div>
+      </div>
+
       <p class="sect-note">이 리포트는 AI 추천 빈도·주간 순위·인용 통계에 대한 대조이며, 제품의 품질·안전·판매량·가격이나 답의 사실 여부를 판정하지 않습니다. 답 원문은 브라우저 안에서만 처리됩니다. · 측정 주 ${esc(curLabel)} (${esc(w.week_start || '')}, 방법론 v${esc(w.methodology_version || '—')}) · 출처: <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님</p>`;
 
     state.audit = { key: p.category.key, primary: primary.display, family: primary.family, brands: a.matched.map((x) => x.display), verdict: claim.verdict, tone: claim.tone, leaderName };
     try { drawReceipt($('#receiptCanvas'), p); } catch (e) { /* canvas optional */ }
     bindAuditEvents(p, `${p.category.key}|${w.week_start}|${primary.family}`);
+    if (state.roundtripText && state.roundtripText.trim()) runRoundtrip(p, state.roundtripText);
   }
 
   function bindAuditEvents(p, chkKey) {
@@ -1620,6 +1828,21 @@
       saveAns.textContent = '✓ 저장된 답';
       toast('저장했어요 — 다음 주 변동에서 내 답의 1순위를 먼저 짚어 드려요');
       renderDiffHome();
+    });
+    const rtBtn = $('#roundtripRunBtn');
+    if (rtBtn) rtBtn.addEventListener('click', () => {
+      const ta = $('#auditSecondText');
+      state.roundtripText = (ta.value || '').trim();
+      runRoundtrip(p, state.roundtripText);
+    });
+    const rtEx = $('#roundtripExampleBtn');
+    if (rtEx) rtEx.addEventListener('click', () => {
+      const ex = EXAMPLES.find((e) => e.key === p.category.key);
+      if (!ex || !ex.second) return;
+      state.roundtripText = ex.second;
+      const ta = $('#auditSecondText');
+      if (ta) ta.value = ex.second;
+      runRoundtrip(p, ex.second);
     });
   }
 
@@ -1857,10 +2080,10 @@
     if (exHere) exHere.addEventListener('click', () => {
       const ex = EXAMPLES.find((e) => e.key === p.category.key);
       if (!ex) return;
-      $('#auditText').value = ex.text; state.auditText = ex.text; runAudit(p, ex.text);
+      $('#auditText').value = ex.text; state.auditText = ex.text; state.roundtripText = ''; runAudit(p, ex.text);
     });
     const auditClear = $('#auditClearBtn');
-    if (auditClear) auditClear.addEventListener('click', () => { state.auditText = ''; state.audit = null; $('#auditText').value = ''; $('#auditReport').innerHTML = ''; });
+    if (auditClear) auditClear.addEventListener('click', () => { state.auditText = ''; state.audit = null; state.roundtripText = ''; $('#auditText').value = ''; $('#auditReport').innerHTML = ''; });
 
     const canvas = $('#receiptCanvas');
     if (canvas) drawReceipt(canvas, p);

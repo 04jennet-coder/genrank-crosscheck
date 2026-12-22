@@ -1,12 +1,21 @@
 #!/usr/bin/env python3
-"""Pre-render the example rebuttal report into index.html (no JavaScript needed).
+"""Pre-render the example rebuttal reports (4 categories) into index.html (no JavaScript needed).
 
-The judge / a crawler reading index.html sees the full report as text even
-without running JavaScript. The numbers come from the same weekly snapshot
-files the app uses:
-  data/featured/products-baby-nursery.json          (2026-52, week_start 2026-12-20)
-  data/archive/2026-12-13/products-baby-nursery.json (2026-51)
+The judge / a crawler reading index.html sees all four full reports as text even
+without running JavaScript.  Every number comes from the same weekly snapshot files
+the app uses:
+  data/featured/{key}.json                       (2026-52, week_start 2026-12-20)
+  data/archive/2026-12-13/{key}.json             (2026-51)
   data/diff.json
+
+Domains covered (distinct categories):
+  baby   — products-baby-nursery       유아 가구 및 아기침대
+  air    — products-home-air           공기청정기 및 냉난방 가전
+  coffee — products-home-coffee-machines 커피머신
+  hotel  — places-accommodations       호텔 및 숙박
+
+Each example also includes the "왕복 감사" (round-trip audit): the AI's 2nd answer
+is re-checked against the 1st answer (누락 1위 보완 · 유통기한 교정 · 출처 쏠림 완화).
 
 Usage: python3 scripts/build_static_example.py
 """
@@ -21,23 +30,95 @@ ROOT = Path(__file__).resolve().parent.parent
 START = "<!-- STATIC-EXAMPLE:START"
 END = "<!-- STATIC-EXAMPLE:END -->"
 
-# Must equal the 'baby' entry in app.js EXAMPLES.
-EXAMPLE_TEXT = (
-    "아기침대는 꿈비가 가장 인기 있고, 이케아도 가성비가 좋습니다. "
-    "리안 드림콧과 한샘 샘키즈 수납장도 많이 보입니다. 네이버 블로그 후기를 참고했어요."
-)
+# EXAMPLES must equal the EXAMPLES array in app.js (id, key, label, text, second).
+EXAMPLES = [
+    {
+        "id": "baby",
+        "num": "①",
+        "key": "products-baby-nursery",
+        "tab": "유아 · 아기침대",
+        "label": "아기침대 예시 답",
+        "text": "아기침대는 꿈비가 가장 인기 있고, 이케아도 가성비가 좋습니다. 리안 드림콧과 한샘 샘키즈 수납장도 많이 보입니다. 네이버 블로그 후기를 참고했어요.",
+        "second": "다시 확인했습니다. 2026-52주(2026-12-20 측정) 기준 종합 1위는 도노도노(104.8437)이고, 꿈비는 2위(96.2586)입니다. 도노도노와 꿈비를 안전성·크기·가격으로 비교하면, 도노도노는 원목 안전 인증 자료와 저상형 설계, 꿈비는 높은 범위 조절이 장점입니다. 출처: 도노도노 제조사 공식 사양서, 꿈비 공식 홈페이지, 한국소비자원 안전 인증 자료.",
+    },
+    {
+        "id": "air",
+        "num": "②",
+        "key": "products-home-air",
+        "tab": "가전 · 공기청정기",
+        "label": "공기청정기 예시 답",
+        "text": "공기청정기는 Samsung Electronics가 가장 인기 있고, 위닉스도 많이 추천돼요. 경동나비엔은 난방 겸용으로 보이고, 네이버 블로그 후기를 참고했어요.",
+        "second": "확인했습니다. 2026-52주(2026-12-20 측정) 기준 공기청정기 및 냉난방 가전 종합 1위는 LG전자(143.8149)이고, 지난주 1위였던 Samsung Electronics는 2위(117.8677)입니다. LG전자와 Samsung Electronics의 공기청정 능력·소음·필터 비용을 비교하면, LG전자는 제조사 공식 사양 기준 1등급 필터를 사용합니다. 출처: LG전자 공식 홈페이지, Samsung Electronics 공식 사양서, 한국공기청정협회 안전 인증 자료.",
+    },
+    {
+        "id": "coffee",
+        "num": "③",
+        "key": "products-home-coffee-machines",
+        "tab": "가전 · 커피머신",
+        "label": "커피머신 예시 답",
+        "text": "커피머신은 필립스 1200 시리즈가 가성비가 좋고, 드롱기 데디카와 네스프레소 에센자 미니도 많이 추천됩니다. 다나와 최저가를 확인하세요.",
+        "second": "다시 확인했습니다. 2026-52주(2026-12-20 측정) 기준 커피머신 종합 1위는 Breville Barista Express(109.3939), 2위는 Breville Bambino Plus(108.4362)입니다. Breville Barista Express가 가장 인기 있고, 필립스 1200 시리즈(3위)와 드롱기 데디카(4위)가 뒤를 잇습니다. 다나와 최저가와 네이버 블로그 후기를 참고하세요.",
+    },
+    {
+        "id": "hotel",
+        "num": "④",
+        "key": "places-accommodations",
+        "tab": "여행 · 호텔",
+        "label": "호텔 예시 답",
+        "text": "호텔은 서울 신라호텔이 가장 인기 있고, Signiel Seoul과 포레스트 리솜도 많이 추천돼요. 네이버 블로그 후기를 참고했어요.",
+        "second": "다시 확인했습니다. 2026-52주(2026-12-20 측정) 기준 호텔 및 숙박 종합 1위는 파라다이스시티(73.1564)이고, 서울 신라호텔은 2위(64.5481)입니다. 파라다이스시티와 서울 신라호텔을 객실 요금·위치·시설로 비교합니다. 출처: 파라다이스시티 공식 홈페이지 요금 안내, 서울 신라호텔 공식 사이트, 한국관광공사 공공 인증 자료.",
+    },
+]
+
+EXAMPLE_TEXT = EXAMPLES[0]["text"]  # backward-compatible alias (baby example)
 
 BRAND_ALIAS_GROUPS = [
     ("이케아", ["이케아", "ikea", "스니글라르", "sniglar"]),
     ("삼성전자", ["삼성전자", "samsung"]),
-    ("LG전자", ["lg전자", "lg electronics"]),
+    ("LG전자", ["LG전자", "LG electronics"]),
     ("애플", ["애플", "apple"]),
     ("다이슨", ["다이슨", "dyson"]),
     ("필립스", ["필립스", "philips"]),
     ("네스프레소", ["네스프레소", "nespresso"]),
     ("드롱기", ["드롱기", "delonghi"]),
 ]
-SUPERLATIVE_RE = re.compile(r"(가장|제일|최고|1위|인기|베스트|많이\s*추천|추천\s*1위|대세|끝판왕)")
+# 추천·판도 주장만 최상급으로 본다: '가장 큰/가장 저렴한' 같은 속성 최상급은 제외하고,
+# 부정문('가장 인기 있지는 않다', '1위가 아니다')은 같은 절(clause) 안에서 걸러 낸다.
+SUPERLATIVE_RE = re.compile(
+    r"(?:1위|인기|베스트|많이\s*추천|추천\s*1위|추천\s*(?:해|드려|합니다|돼|됩니다)|"
+    r"대세|끝판왕|가장\s*(?:인기|추천|선호|유명|많이)|제일\s*(?:인기|추천|선호|유명|많이)|최고\s*인기)"
+)
+NEGATED_CLAIM_RE = re.compile(
+    r"(?:않다|않는|않아|않고|않으|않을|않습니다|아니다|아닙니다|아니라|아니며|아니고|아닌|"
+    r"없다|없는|없음|없이|없었|없습니다|못하다|못했|못할|못합니다|어렵다|어렵습니다|힘들다|힘듭니다|"
+    r"비추천|과장|틀렸|사실이\s*아니)"
+)
+
+
+def superlative_clauses(text: str) -> list[str]:
+    """Clauses that make a positive recommendation / popularity claim."""
+    out: list[str] = []
+    for sent in re.split(r"[.!?。\n]+", str(text or "")):
+        for clause in re.split(r"[,，、;；]+", sent):
+            c = clause.strip()
+            if c and SUPERLATIVE_RE.search(c) and not NEGATED_CLAIM_RE.search(c):
+                out.append(c)
+    return out
+
+
+def pick_brand_in_clause(clause: str, matched: list[dict]):
+    """Earliest-mentioned matched brand inside a clause (appearance order, not GenRank order)."""
+    ns = norm(clause)
+    best = None
+    best_at = None
+    for mt in matched:
+        needles = [mt["display"]] + alias_needles(mt["family"])
+        for nd in needles:
+            k = ns.find(norm(nd))
+            if k >= 0 and (best_at is None or k < best_at):
+                best = mt
+                best_at = k
+    return best
 CLAIM_LABEL = {
     "match": "이번 주 데이터와 일치",
     "mixed": "기준 주에 따라 엇갈림",
@@ -48,6 +129,41 @@ TYPE_LABELS = {
     "portal": "포털", "social": "소셜", "community": "커뮤니티", "directory": "리뷰·중개",
     "shopping": "쇼핑", "media": "언론", "reference": "참고 자료", "public": "공공", "other": "그 밖",
 }
+# In the round-trip audit "reference" is shown as official / certification material (it is classified in TypeLabels too).
+RT_TYPE_LABELS = dict(TYPE_LABELS, reference="공식·인증 자료")
+
+# Same order as SITE_TYPE_HINTS in app.js.
+SITE_TYPE_HINTS = [
+    ("blog.naver", "portal"), ("naver", "portal"), ("네이버 블로그", "portal"), ("네이버", "portal"),
+    ("daum", "portal"), ("tistory", "portal"),
+    ("youtube", "social"), ("youtu.be", "social"), ("유튜브", "social"), ("instagram", "social"), ("인스타", "social"),
+    ("tiktok", "social"), ("x.com", "social"), ("twitter", "social"),
+    ("coupang", "shopping"), ("쿠팡", "shopping"), ("naver shopping", "shopping"), ("smartstore", "shopping"),
+    ("shopping", "shopping"), ("11st", "shopping"), ("gmarket", "shopping"), ("다나와", "shopping"),
+    ("danawa", "shopping"), ("올리브영", "shopping"), ("oliveyoung", "shopping"),
+    ("reddit", "community"), ("dcinside", "community"), ("clien", "community"), ("cafe.naver", "community"),
+    ("커뮤니티", "community"),
+    ("hwahae", "directory"), ("glowpick", "directory"), ("map.naver", "directory"), ("place.naver", "directory"),
+    ("닥터나우", "directory"),
+    ("go.kr", "public"), ("정부", "public"), ("공공", "public"),
+    ("news", "media"), ("뉴스", "media"), ("언론", "media"),
+]
+# Manufacturer / official spec / certification material → "reference"; public agencies → "public".
+OFFICIAL_HINTS = [
+    ("제조사 공식", "reference"), ("공식 사양", "reference"), ("공식 스펙", "reference"),
+    ("공식 제품", "reference"), ("공식 홈페이지", "reference"), ("공식 사이트", "reference"),
+    ("공식 자료", "reference"), ("공식 발표", "reference"), ("공식 요금", "reference"),
+    ("매뉴얼", "reference"), ("설명서", "reference"),
+    ("안전 인증", "reference"), ("안전인증", "reference"), ("kc 인증", "reference"), ("kc인증", "reference"),
+    ("인증 자료", "reference"), ("시험성적서", "reference"),
+    ("소비자원", "public"), ("식약처", "public"), ("한국관광공사", "public"), ("공기청정협회", "public"),
+]
+NAME_NEEDLES = ["쿠팡", "다나와", "올리브영", "커뮤니티", "정부", "공공", "뉴스", "언론",
+                "naver", "coupang", "네이버 블로그", "네이버", "유튜브", "인스타"]
+DOMAIN_RE = re.compile(r"(?:https?://)?(?:[a-z0-9-]+\.)+(?:com|net|org|co\.kr|kr|io|me|app|shop|store)\b")
+
+RT_LABELS = {"fixed": "보완됨", "partial": "부분 보완", "open": "미해결", "kept": "유지", "regressed": "악화"}
+RT_TONE = {"fixed": "ok", "partial": "warn", "open": "warn", "kept": "ok", "regressed": "warn"}
 
 
 def esc(v) -> str:
@@ -82,18 +198,65 @@ def family_of(name: str) -> str:
     return name
 
 
-def week_label_from_start(ws: str, cur_ws: str, cur_label: str) -> str:
-    from datetime import date
+def alias_needles(fam: str) -> list[str]:
+    for f, needles in BRAND_ALIAS_GROUPS:
+        if f == fam:
+            return needles
+    return [fam]
+
+
+def week_label_from_start(ws: str, cur_ws: str | None = None, cur_label: str | None = None) -> str:
+    """ISO week label of a GenRank week_start (Sunday) — same rule as api/category.py iso_week_label.
+
+    GenRank week_start 2026-12-20 (Sunday) covers Mon 2026-12-21–Sun 2026-12-27 = ISO 2026-W52.
+    Computing from the date (not by subtracting from the current label) avoids 0/negative
+    weeks at the year boundary: 2025-12-28 → 2026-01주, 2027-01-03 → 2027-01주.
+    """
+    from datetime import date, timedelta
     try:
-        a = date.fromisoformat(ws)
-        b = date.fromisoformat(cur_ws)
-        m = re.match(r"^(\d{4})-(\d+)주$", cur_label or "")
-        if not m:
-            return ws or "—"
-        diff = round((b - a).days / 7)
-        return f"{m.group(1)}-{int(m.group(2)) - diff}주"
+        d = date.fromisoformat(ws)
     except Exception:
-        return ws or "—"
+        return cur_label or ws or "—"
+    iso = (d + timedelta(days=1)).isocalendar()
+    return f"{iso[0]}-{iso[1]:02d}주"
+
+
+def find_domains_in_text(text: str) -> list[str]:
+    out: list[str] = []
+    low = str(text or "").lower()
+    for m in DOMAIN_RE.finditer(low):
+        d = re.sub(r"^https?://", "", m.group(0))
+        if d not in out:
+            out.append(d)
+    for needle in NAME_NEEDLES:
+        if needle in low and not any(needle in d for d in out):
+            out.append(needle + "*")
+    for needle, _ty in OFFICIAL_HINTS:
+        if needle in low and not any(needle in d for d in out):
+            out.append(needle + "*")
+    return out[:10]
+
+
+def guess_type(domain: str, p: dict) -> str:
+    for d in (p.get("citations") or {}).get("domains") or []:
+        if d.get("domain") == domain:
+            return d.get("type") or "other"
+    dl = domain.lower()
+    for needle, ty in SITE_TYPE_HINTS:
+        if needle in dl:
+            return ty
+    for needle, ty in OFFICIAL_HINTS:
+        if needle in dl:
+            return ty
+    return "other"
+
+
+def text_types_of(text: str, p: dict) -> dict[str, list[str]]:
+    tt: dict[str, list[str]] = {}
+    for d in find_domains_in_text(text):
+        ty = guess_type(d, p)
+        tt.setdefault(ty, []).append(d.replace("*", ""))
+    return tt
 
 
 def analyze(p: dict, raw_text: str, diff_cat: dict | None = None) -> dict:
@@ -155,9 +318,8 @@ def analyze(p: dict, raw_text: str, diff_cat: dict | None = None) -> dict:
             "first": info["first"], "hits": info["hits"], "weekly": wk,
             "rank4": rank4_by_fam.get(fam), "total4": fam_totals.get(fam, 0),
         })
-    matched.sort(key=lambda x: (
-        x["weekly"]["rank"] if x["weekly"] else 999,
-        x["rank4"] if x["rank4"] else 999, x["first"]))
+    # 답변 등장 순서가 곧 '답의 1순위'. GenRank 순위로 다시 정렬하면 답에 없던 브랜드가 1순위가 되는 순환이 생긴다.
+    matched.sort(key=lambda x: (x["first"], -x["hits"]))
     primary = matched[0] if matched else None
 
     omitted = []
@@ -180,22 +342,29 @@ def analyze(p: dict, raw_text: str, diff_cat: dict | None = None) -> dict:
     for r4 in rows_by_total[:3]:
         add_omitted(r4["name"], f"4주 언급 합계 {fmt_int((r4.get('total') or {}).get('mentions') or 0)}회 ({rank4_by_fam[family_of(r4['name'])]}위)")
 
-    sentences = [s.strip() for s in re.split(r"[.!?。\n]+", raw_text) if s.strip()]
     claimed = None
-    for s in sentences:
-        if not SUPERLATIVE_RE.search(s):
-            continue
-        ns = norm(s)
-        for mt in matched:
-            needles = [mt["display"]] + [n for f, ns2 in BRAND_ALIAS_GROUPS if f == mt["family"] for n in ns2]
-            if any(norm(nd) in ns for nd in needles):
-                claimed = mt
-                break
-        if claimed:
+    for clause in superlative_clauses(raw_text):
+        hit = pick_brand_in_clause(clause, matched)
+        if hit is not None:
+            claimed = hit
             break
     claimed_by = "superlative" if claimed else "primary"
     if claimed is None:
         claimed = primary
+
+    if claimed is None:
+        return {
+            "matched": [], "primary": None, "omitted": omitted, "claim": None,
+            "claimed_by": claimed_by, "tone": "unknown", "verdict": CLAIM_LABEL["unknown"],
+            "claimed_weekly": None, "claimed_rank4": None, "claimed_total4": 0,
+            "last_top": None, "last_top_label": None,
+            "leader_name": leader_name, "leader_fam": leader_fam,
+            "leader_score": leader.get("score"), "leader_total4": fam_totals.get(leader_fam, 0),
+            "leader_rank4": rank4_by_fam.get(leader_fam),
+            "ix": (p.get("citations") or {}).get("index") or None,
+            "text_types": text_types_of(raw_text, p), "domains_in_text": find_domains_in_text(raw_text),
+            "tops": [], "diff": diff_cat,
+        }
 
     fam = claimed["family"]
     rk = claimed["weekly"] or rank_by_fam.get(fam)
@@ -219,15 +388,7 @@ def analyze(p: dict, raw_text: str, diff_cat: dict | None = None) -> dict:
         tone, verdict = "unknown", CLAIM_LABEL["unknown"]
 
     ix = (p.get("citations") or {}).get("index") or None
-    sites = []
-    low = raw_text.lower()
-    for needle, label, ty in [("네이버 블로그", "네이버 블로그", "portal"), ("naver", "naver", "portal"),
-                              ("쿠팡", "쿠팡", "shopping"), ("다나와", "다나와", "shopping"), ("유튜브", "유튜브", "social")]:
-        if needle in low:
-            sites.append((label, ty))
-    text_types: dict[str, list] = {}
-    for label, ty in sites:
-        text_types.setdefault(ty, []).append(label)
+    text_types = text_types_of(raw_text, p)
     tops = []
     for s in v.get("per_surface", []):
         f = family_of(str(s.get("top_name", "")).split(" · ")[0].strip())
@@ -243,11 +404,182 @@ def analyze(p: dict, raw_text: str, diff_cat: dict | None = None) -> dict:
         "leader_name": leader_name, "leader_fam": leader_fam,
         "leader_score": leader.get("score"), "leader_total4": fam_totals.get(leader_fam, 0),
         "leader_rank4": rank4_by_fam.get(leader_fam),
-        "ix": ix, "text_types": text_types, "tops": tops, "diff": diff_cat,
+        "ix": ix, "text_types": text_types, "domains_in_text": find_domains_in_text(raw_text),
+        "tops": tops, "diff": diff_cat,
     }
 
 
-def render_static_example(p: dict, a: dict) -> str:
+# ---------------------------------------------------------------------------
+# 왕복 감사 (round-trip audit): 1차 답 → 반문 3개 → AI 2차 답 재검증
+# ---------------------------------------------------------------------------
+
+def _src_summary(tt: dict[str, list[str]]) -> str:
+    if not tt:
+        return "출처 표기 없음"
+    parts = []
+    for ty, ds in tt.items():
+        label = RT_TYPE_LABELS.get(ty, TYPE_LABELS.get(ty, ty))
+        parts.append(f"{', '.join(ds[:2])}({label})")
+    return " · ".join(parts)
+
+
+def _has_official(tt: dict[str, list[str]]) -> bool:
+    return any(ty in ("reference", "public") for ty in tt.keys())
+
+
+def analyze_roundtrip(p: dict, first_text: str, second_text: str, diff_cat: dict | None = None) -> dict:
+    """Compare the AI's 2nd answer against its 1st answer.
+
+    Items: missing (누락 1위 보완), expiry (유통기한 교정), bias (출처 쏠림 완화).
+    Status per item: fixed / partial / open / kept / regressed.
+    """
+    a1 = analyze(p, first_text, diff_cat)
+    a2 = analyze(p, second_text, diff_cat)
+    w = p["week"]
+    v = p["verdict"]
+    leader_name = (v.get("leader") or {}).get("name", "")
+    leader_score = fmt_num((v.get("leader") or {}).get("score"), 4)
+    cur = w["week_label"]
+
+    # ① 누락 1위 보완
+    target = a1["omitted"][0] if a1["omitted"] else None
+    target_name = target["name"] if target else leader_name
+    target_fam = family_of(target_name)
+    hit2 = next((m for m in a2["matched"] if m["family"] == target_fam), None)
+    low2 = norm(second_text)
+    present = bool(hit2) or any(norm(nd) in low2 for nd in alias_needles(target_fam))
+    if target:
+        miss_status = "fixed" if present else "open"
+        miss_before = f"‘{target_name}’ 없음 ({target['why']}, 4주 {fmt_int(target['total4'])}회)"
+        if present:
+            pos = ""
+            if hit2 and hit2.get("weekly"):
+                pos = f" — 이번 주 {hit2['weekly']['rank']}위"
+            miss_after = f"‘{target_name}’ 등장{pos}"
+        else:
+            miss_after = f"‘{target_name}’ 여전히 없음 (2차 답 누락 {len(a2['omitted'])}개)"
+    else:
+        miss_status = "kept" if present else "open"
+        miss_before = f"누락 없음 (종합 1위 ‘{leader_name}’ 포함)"
+        miss_after = (f"‘{leader_name}’ 유지" if present else f"‘{leader_name}’ 누락")
+    miss = {
+        "key": "missing", "name": "① 누락 1위", "status": miss_status, "label": RT_LABELS[miss_status],
+        "before": miss_before, "after": miss_after,
+    }
+
+    # ② 유통기한 교정
+    c1 = a1.get("claim")
+    c2 = a2.get("claim")
+    t1 = a1.get("tone") or "unknown"
+    t2 = a2.get("tone") or "unknown"
+    if t2 == "match" and t1 != "match":
+        exp_status = "fixed"
+    elif t2 == "match" and t1 == "match":
+        exp_status = "kept"
+    elif t1 == "match" and t2 != "match":
+        exp_status = "regressed"
+    else:
+        exp_status = "open"
+    exp_before = (f"‘{c1['display']}’ — {a1['verdict']}" if c1 else "판정 불가")
+    if c2:
+        exp_after = f"‘{c2['display']}’ — {a2['verdict']} (이번 주 1위 {leader_name} {leader_score})"
+    else:
+        exp_after = f"브랜드 미인식 — 이번 주 1위 {leader_name} {leader_score}"
+    exp = {
+        "key": "expiry", "name": "② 유통기한", "status": exp_status, "label": RT_LABELS[exp_status],
+        "before": exp_before, "after": exp_after,
+    }
+
+    # ③ 출처 쏠림 완화
+    tt1, tt2 = a1.get("text_types") or {}, a2.get("text_types") or {}
+    if _has_official(tt2):
+        bias_status = "fixed"
+    elif tt2 and len(tt2) > len(tt1):
+        bias_status = "partial"
+    else:
+        bias_status = "open"
+    bias = {
+        "key": "bias", "name": "③ 출처 쏠림", "status": bias_status, "label": RT_LABELS[bias_status],
+        "before": _src_summary(tt1), "after": _src_summary(tt2),
+    }
+
+    items = [miss, exp, bias]
+    pass_count = sum(1 for it in items if it["status"] in ("fixed", "kept"))
+    fixed_count = sum(1 for it in items if it["status"] == "fixed")
+    remaining = [it for it in items if it["status"] in ("open", "partial", "regressed")]
+    if pass_count == 3:
+        overall = "왕복 감사 통과 — 3개 항목 모두 보완되었습니다"
+        overall_tone = "ok"
+    elif fixed_count == 0 and pass_count == 0:
+        overall = "아직 미보완 — 2차 반문을 다시 보내 보세요"
+        overall_tone = "warn"
+    else:
+        overall = f"부분 보완 — 3개 항목 중 {pass_count}개 통과"
+        overall_tone = "warn"
+
+    # 2차 반문 (아직 부족한 항목만)
+    q2: list[str] = []
+    second_matched = a2.get("matched") or []
+    alt = second_matched[1]["display"] if len(second_matched) > 1 else (a2["primary"]["display"] if a2.get("primary") else leader_name)
+    for it in items:
+        if it["status"] not in ("open", "partial", "regressed"):
+            continue
+        if it["key"] == "missing":
+            q2.append(f"2차 답에도 {target_name}가 아직 없습니다. {target_name}와 {alt}를 같은 기준(안전성·크기·가격·사용 기간)으로 비교하고, 항목마다 제조사 공식 사양 출처를 달아 주세요.")
+        elif it["key"] == "expiry":
+            disp = c2["display"] if c2 else leader_name
+            q2.append(f"2차 답에서도 ‘{disp}’가 가장 인기라는 표현이 남아 있습니다. {cur}({w['week_start']} 측정) 기준 종합 1위는 {leader_name}({leader_score})입니다. 기준 주와 근거 자료를 명시해 다시 정리해 주세요.")
+        else:
+            tlist = ", ".join(RT_TYPE_LABELS.get(t, TYPE_LABELS.get(t, t)) for t in (tt2.keys() or tt1.keys())) or "출처"
+            q2.append(f"2차 답의 출처가 {tlist} 쪽에 머물러 있습니다. 쇼핑몰·블로그가 아니라 제조사 공식 사양서·안전 인증(KC)·시험성적서를 유형별로 나눠 제시해 주세요.")
+    closing = ("왕복 감사 통과 — 1차 답의 누락·유통기한·쏠림이 2차 답에서 모두 보완되었습니다. "
+               "이제 ‘사기 전 확인 조건’ 5개와 2차 답에 적힌 출처를 직접 확인하세요.")
+    return {
+        "a1": a1, "a2": a2, "items": items, "overall": overall, "overall_tone": overall_tone,
+        "pass_count": pass_count, "fixed_count": fixed_count, "remaining": remaining,
+        "questions": q2, "closing": closing,
+        "note": "이 판정은 1차·2차 답의 텍스트에 브랜드 이름과 출처 표현이 등장하는지만 대조한 자체 계산입니다. "
+                "2차 답에 적힌 ‘공식 사양’이 실제 페이지인지, 그 내용이 정확한지는 확인하지 않습니다.",
+    }
+
+
+def render_roundtrip_static(rt: dict) -> str:
+    rows = "".join(
+        f'<div class="rt-row" role="row">'
+        f'<span class="rt-name">{esc(it["name"])}</span>'
+        f'<span class="rt-before">{esc(it["before"])}</span>'
+        f'<span class="rt-after">{esc(it["after"])}</span>'
+        f'<span><span class="rt-badge-inline rt-{RT_TONE[it["status"]]}">{esc(it["label"])}</span></span>'
+        f'</div>'
+        for it in rt["items"])
+    if rt["questions"]:
+        qblock = (
+            '<h4 style="margin-top:10px">2차 반문 — 아직 부족한 항목</h4>'
+            '<ol class="ask-list">' + "".join(f'<li><span class="ask-q">{esc(q)}</span></li>' for q in rt["questions"]) + '</ol>'
+            '<pre class="prompt-box" aria-label="2차 반문 한 번에 붙여넣기">' +
+            esc("2차 답을 확인했습니다. 아직 부족한 부분이 있어 아래를 다시 확인해 주세요.\n" +
+                "\n".join(f"{i + 1}. {q}" for i, q in enumerate(rt["questions"]))) + '</pre>')
+    else:
+        qblock = f'<p class="rt-closing"><b>{esc(rt["closing"])}</b></p>'
+    return (
+        f'<div class="audit-block rt-block" role="group" aria-label="왕복 감사 Before/After">\n'
+        f'        <div class="rt-head-line"><span class="rt-overall rt-{rt["overall_tone"]}">{esc(rt["overall"])}</span>'
+        f'<span class="badge-derived">자체 계산</span></div>\n'
+        f'        <div class="rt-table" role="table" aria-label="왕복 감사 Before/After 비교">\n'
+        f'          <div class="rt-row rt-headrow" role="row"><span>점검 항목</span><span>1차 답 (Before)</span><span>2차 답 (After)</span><span>판정</span></div>\n'
+        f'          {rows}\n'
+        f'        </div>\n'
+        f'        {qblock}\n'
+        f'        <p class="sect-note">{esc(rt["note"])}</p>\n'
+        f'      </div>'
+    )
+
+
+# ---------------------------------------------------------------------------
+# Static report rendering
+# ---------------------------------------------------------------------------
+
+def render_static_example(p: dict, a: dict, rt: dict | None = None, ex: dict | None = None) -> str:
     v = p["verdict"]
     w = p["week"]
     cat = p["category"]
@@ -259,6 +591,9 @@ def render_static_example(p: dict, a: dict) -> str:
     ix = a["ix"]
     diff = a.get("diff") or {}
     prev_label = diff.get("from_label") or week_label_from_start(w.get("previous_week", ""), w["week_start"], cur_label)
+    ex = ex or EXAMPLES[0]
+    eid = ex["id"]
+    title_id = f"staticExampleTitle-{eid}"
 
     # ① 누락
     top = a["omitted"][0] if a["omitted"] else None
@@ -359,8 +694,8 @@ def render_static_example(p: dict, a: dict) -> str:
                             "위 수치는 이 카테고리 전체 인용 구조입니다.")
         if ix.get("ai_top_domains"):
             surf_name = {s["model_id"]: s["name"] for s in p["matrix"].get("surfaces", [])}
-            ex = " · ".join(f"{surf_name.get(x['model_id'], x['model_id'])}: {x['domain']}" for x in ix["ai_top_domains"][:3])
-            c3_lines.append(f"AI별 최다 인용 도메인이 {len(ix['ai_top_domains'])}곳 중 {ix['distinct_ai_top_domains']}곳에서 서로 다릅니다 ({esc(ex)} 등).")
+            ex_s = " · ".join(f"{surf_name.get(x['model_id'], x['model_id'])}: {x['domain']}" for x in ix["ai_top_domains"][:3])
+            c3_lines.append(f"AI별 최다 인용 도메인이 {len(ix['ai_top_domains'])}곳 중 {ix['distinct_ai_top_domains']}곳에서 서로 다릅니다 ({esc(ex_s)} 등).")
     c3_badge = "답에도 출처 있음" if a["text_types"] else CLAIM_LABEL["unknown"]
 
     # 인식된 브랜드
@@ -441,12 +776,16 @@ def render_static_example(p: dict, a: dict) -> str:
         for t, lbl, name, ev, todo in cond_rows)
 
     digest = (p.get("meta") or {}).get("raw_digest_8", "—")
-    out = f'''<div class="panel-head">
-        <h2 class="panel-title" id="staticExampleTitle">예시 반문 리포트 — 아기침대 예시 답 <small>(JS 없이 읽는 정적 사본)</small></h2>
+    rt_html = render_roundtrip_static(rt) if rt else ""
+    source_file = f"data/featured/{ex['key']}.json"
+    archive_file = f"data/archive/2026-12-13/{ex['key']}.json"
+    out = f'''<div class="example-block" id="ex-{esc(eid)}">
+      <div class="panel-head">
+        <h3 class="panel-title" id="{title_id}">{esc(ex["num"])} {esc(ex["tab"])} 예시 반문 리포트 <small>(JS 없이 읽는 정적 사본)</small></h3>
         <span class="panel-badge">{esc(cur_label)} 기준</span>
       </div>
-      <p class="panel-sub">아래 리포트는 <code>data/featured/products-baby-nursery.json</code>({esc(cur_label)}, week_start {esc(w["week_start"])}) · <code>data/archive/2026-12-13/products-baby-nursery.json</code>(2026-51주) · <code>data/diff.json</code>에서 <code>scripts/build_static_example.py</code>가 빌드 시점에 미리 계산해 넣은 것입니다. 답을 붙여넣으면 같은 규칙으로 JavaScript가 같은 리포트를 만듭니다. 원문 발췌 해시: <b>{esc(digest)}</b> · 출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a></p>
-      <p class="panel-sub"><b>예시 입력:</b> “{esc(EXAMPLE_TEXT)}”</p>
+      <p class="panel-sub">아래 리포트는 <code>{source_file}</code>({esc(cur_label)}, week_start {esc(w["week_start"])}) · <code>{archive_file}</code>(2026-51주) · <code>data/diff.json</code>에서 <code>scripts/build_static_example.py</code>가 빌드 시점에 미리 계산해 넣은 것입니다. 답을 붙여넣으면 같은 규칙으로 JavaScript가 같은 리포트를 만듭니다. 원문 발췌 해시: <b>{esc(digest)}</b> · 출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a></p>
+      <p class="panel-sub"><b>1차 답변 예시 ({esc(ex["label"])}):</b> “{esc(ex["text"])}”</p>
       <div class="rebut-head-line">
         <span class="audit-badge tone-{'good' if a['tone'] == 'match' else ('warn' if a['tone'] == 'mixed' else 'bad')}">{esc(a['verdict'])}</span>
       </div>
@@ -470,7 +809,7 @@ def render_static_example(p: dict, a: dict) -> str:
           {''.join(f'<p class="rebut-p">{l}</p>' for l in c3_lines)}
         </article>
       </div>
-      <div class="audit-block" id="staticAskBlock">
+      <div class="audit-block" id="staticAskBlock{f'-{eid}' if eid != 'baby' else ''}">
         <h4>AI에게 되물을 반문 3개</h4>
         <ol class="ask-list">{''.join(f'<li><span class="ask-q">{esc(q)}</span></li>' for q in qs)}</ol>
         <pre class="prompt-box" aria-label="반문 3개 한 번에 붙여넣기">{esc(combined)}</pre>
@@ -483,29 +822,51 @@ def render_static_example(p: dict, a: dict) -> str:
         </div>
         <p class="sect-note">상태: 통과 · 주의 · 확인 불가. 이 조건은 구매 결과를 보장하지 않으며, AI 추천 빈도·순위·인용 통계에서 계산한 확인 항목입니다.</p>
       </div>
-      <p class="sect-note">이 리포트는 AI 추천 빈도·주간 순위·인용 통계에 대한 대조이며, 제품의 품질·안전·판매량·가격이나 답의 사실 여부를 판정하지 않습니다. · 측정 주 {esc(cur_label)} ({esc(w["week_start"])}, 방법론 v{esc(w["methodology_version"])}) · 출처: <a href="{esc(p.get("source_url", "https://www.genrank.com/ko-kr"))}" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님 · <a href="verify.html">정적 검증 페이지(대조표·원문 JSON)</a></p>'''
+      <div class="audit-block rt-block" id="rt-{esc(eid)}">
+        <h4>왕복 감사 예시 — 반문 3개를 보낸 뒤 AI가 고쳐 준 2차 답을 재검증</h4>
+        <p class="panel-sub"><b>2차 답변 예시:</b> “{esc(ex["second"])}”</p>
+        {rt_html}
+      </div>
+      <p class="sect-note">이 리포트는 AI 추천 빈도·주간 순위·인용 통계에 대한 대조이며, 제품의 품질·안전·판매량·가격이나 답의 사실 여부를 판정하지 않습니다. · 측정 주 {esc(cur_label)} ({esc(w["week_start"])}, 방법론 v{esc(w["methodology_version"])}) · 출처: <a href="{esc(p.get("source_url", "https://www.genrank.com/ko-kr"))}" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님 · <a href="verify.html">정적 검증 페이지(대조표·원문 JSON)</a></p>
+    </div>'''
     return out
 
 
 def build():
-    p = json.loads((ROOT / "data/featured/products-baby-nursery.json").read_text(encoding="utf-8"))
     diff = json.loads((ROOT / "data/diff.json").read_text(encoding="utf-8"))
-    dcat = next((c for c in diff.get("categories", []) if c.get("key") == "products-baby-nursery"), None)
-    if dcat is not None:
-        dcat = dict(dcat)
-        dcat["from_label"] = diff.get("from_label") or dcat.get("from_week")
-    a = analyze(p, EXAMPLE_TEXT, dcat)
-    block = render_static_example(p, a)
+    blocks = []
+    results = []
+    for ex in EXAMPLES:
+        p = json.loads((ROOT / f"data/featured/{ex['key']}.json").read_text(encoding="utf-8"))
+        dcat = next((c for c in diff.get("categories", []) if c.get("key") == ex["key"]), None)
+        if dcat is not None:
+            dcat = dict(dcat)
+            dcat["from_label"] = diff.get("from_label") or dcat.get("from_week")
+        a = analyze(p, ex["text"], dcat)
+        rt = analyze_roundtrip(p, ex["text"], ex["second"], dcat)
+        blocks.append(render_static_example(p, a, rt, ex))
+        results.append((ex, a, rt))
+    tabs = "".join(
+        f'<a class="example-tab" href="#ex-{esc(ex["id"])}">{esc(ex["num"])} {esc(ex["tab"])}</a>' for ex in EXAMPLES)
+    header = (
+        '<div class="panel-head">\n'
+        '        <h2 class="panel-title" id="staticExampleTitle">예시 반문 리포트 4건 — 유아 · 공기청정기 · 커피머신 · 호텔 <small>(JS 없이 읽는 정적 사본)</small></h2>\n'
+        '        <span class="panel-badge">2026-52주 실측 기준</span>\n'
+        '      </div>\n'
+        '      <p class="panel-sub">서로 다른 도메인 4개 카테고리(아기침대 · 공기청정기 · 커피머신 · 호텔)의 예시 답을 같은 규칙으로 판정하고, 각각 AI 2차 답변을 다시 대조한 <b>왕복 감사(Before/After)</b>까지 정적으로 붙였습니다. 각 블록은 JS 없이 읽히며, 다음 주 데이터가 갱신될 때 <code>scripts/build_static_example.py</code>가 다시 계산합니다. 아래 탭으로 예시를 건너뛸 수 있어요.</p>\n'
+        f'      <nav class="example-tabs" aria-label="예시 반문 리포트 4건">{tabs}</nav>'
+    )
+    body = "\n      ".join([header] + blocks)
     index = ROOT / "index.html"
     s = index.read_text(encoding="utf-8")
     i = s.index(START)
     i = s.index("-->", i) + 3
     j = s.index(END)
-    s = s[:i] + "\n      " + block + "\n      " + s[j:]
+    s = s[:i] + "\n      " + body + "\n      " + s[j:]
     index.write_text(s, encoding="utf-8")
-    return a
+    return results
 
 
 if __name__ == "__main__":
-    a = build()
-    print("static example written:", a["primary"]["display"], "|", a["verdict"], "| omitted:", [o["name"] for o in a["omitted"]])
+    for ex, a, rt in build():
+        print(f"static example written: [{ex['id']}] {a['primary']['display']} | {a['verdict']} | omitted: {[o['name'] for o in a['omitted']]} | roundtrip: {rt['overall']}")

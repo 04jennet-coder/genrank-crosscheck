@@ -631,3 +631,36 @@ body.drawer-open { overflow: hidden; }
 .brand-text small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
 
 #auditReport .ask-list .btn.small, #auditReport .ask-combined .btn, #auditReport .rebut-head-line .btn.small { min-height: 44px; min-width: 44px; }
+
+/* ---------- 정적 예시 4건 · 왕복 감사 (round-trip audit) ---------- */
+.example-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.example-tab { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: #fff; color: var(--ink); font-size: 12px; font-weight: 750; text-decoration: none; }
+.example-block { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line-2); }
+.example-block .panel-head { margin-bottom: 4px; }
+.rt-block { border-color: #cdd9cf; }
+.rt-head-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 8px; }
+.rt-overall { display: inline-block; font-size: 13px; font-weight: 850; padding: 4px 10px; border-radius: 10px; border: 1.5px solid currentColor; word-break: keep-all; }
+.rt-overall.rt-ok { color: #1b6b44; background: #eef8f2; }
+.rt-overall.rt-warn { color: #9a5a06; background: #fbf3e2; }
+.rt-table { display: grid; gap: 6px; }
+.rt-row { display: grid; grid-template-columns: 1fr; gap: 3px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+.rt-row.rt-headrow { display: none; }
+.rt-name { font-weight: 800; color: var(--ink); }
+.rt-before, .rt-after { word-break: keep-all; }
+.rt-before::before { content: "Before · "; color: var(--muted); font-weight: 700; }
+.rt-after::before { content: "After · "; color: var(--muted); font-weight: 700; }
+.rt-badge-inline { display: inline-block; font-size: 11px; font-weight: 850; padding: 2px 8px; border-radius: 999px; border: 1.5px solid currentColor; white-space: nowrap; }
+.rt-badge-inline.rt-ok { color: #1b7a4b; background: #eaf5ee; }
+.rt-badge-inline.rt-warn { color: #9a5205; background: #fbf1e3; }
+.rt-closing { margin: 8px 0 0; font-size: 12.5px; color: #1c5539; line-height: 1.55; word-break: keep-all; }
+.rt-report { margin-top: 10px; }
+.rt-report:empty { display: none; }
+@media (min-width: 720px) {
+  .rt-row { grid-template-columns: 96px 1.1fr 1.2fr 76px; align-items: start; gap: 8px; }
+  .rt-row.rt-headrow { display: grid; background: transparent; border: 0; padding: 0 9px; font-size: 11px; font-weight: 800; color: var(--muted); }
+  .rt-headrow .rt-before::before, .rt-headrow .rt-after::before { content: none; }
+}
+.hero-evidence { margin-top: 14px; padding: 11px 12px; border: 1px solid #cdd9cf; border-radius: 12px; background: #f2f7f2; }
+.hero-evidence-title { margin: 0 0 5px; font-size: 12.5px; font-weight: 850; color: var(--accent); }
+.hero-evidence-list { margin: 0; padding-left: 17px; display: grid; gap: 4px; font-size: 12px; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+.hero-evidence-list b { color: var(--ink); }

@@ -514,5 +514,184 @@ class TestRebuttalStaticEvidence(unittest.TestCase):
                 self.assertNotIn(w, text, f"{w} in {name}")
 
 
+class TestFourthRound(unittest.TestCase):
+    """4차: AI 재답변 전후 비교(왕복 감사) · 코드 결함 3건 수정 · 다른 카테고리 3개 · 정적 증거."""
+
+    @classmethod
+    def setUpClass(cls):
+        import json, importlib.util as iu
+        cls.diff = json.loads((ROOT / "data/diff.json").read_text(encoding="utf-8"))
+        cls.index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+        cls.verify_html = (ROOT / "verify.html").read_text(encoding="utf-8")
+        cls.app_js = (ROOT / "app.js").read_text(encoding="utf-8")
+        spec = iu.spec_from_file_location("bse4", ROOT / "scripts" / "build_static_example.py")
+        cls.bse = iu.module_from_spec(spec)
+        spec.loader.exec_module(cls.bse)
+        cls.examples = cls.bse.EXAMPLES
+
+    def _ex(self, eid):
+        return next(e for e in self.examples if e["id"] == eid)
+
+    def _load(self, key):
+        import json
+        return json.loads((ROOT / f"data/featured/{key}.json").read_text(encoding="utf-8"))
+
+    def _dcat(self, key):
+        return next(c for c in self.diff["categories"] if c["key"] == key)
+
+    # ---- 결함 1: SUPERLATIVE_RE 오탐 ----
+    def test_superlative_skips_attribute_and_negated_claims(self):
+        sc = self.bse.superlative_clauses
+        for bad in [
+            "가장 큰 사이즈는 이케아입니다.",
+            "가장 저렴한 제품은 꿈비입니다.",
+            "제일 싼 건 이케아다.",
+            "가장 비싼 제품은 한샘입니다.",
+            "꿈비는 가장 인기 있지는 않습니다.",
+            "꿈비가 1위인 것은 아닙니다.",
+            "꿈비가 가장 인기 있다고 보기 어렵다.",
+            "이케아가 1위라고는 볼 수 없다.",
+        ]:
+            self.assertEqual(sc(bad), [], bad)
+        self.assertTrue(sc("꿈비가 가장 인기 있고"))
+        self.assertTrue(sc("이케아가 많이 추천됩니다"))
+        self.assertTrue(sc("드롱기 데디카가 1위입니다"))
+
+    def test_attribute_superlative_does_not_claim_brand_and_negation_falls_back(self):
+        p = self._load("products-baby-nursery")
+        d = self._dcat("products-baby-nursery")
+        attr = ("아기침대는 이케아가 가성비가 좋고, 꿈비는 가장 큰 사이즈입니다. "
+                "리안 드림콧과 한샘 샘키즈 수납장도 많이 보입니다. 네이버 블로그 후기를 참고했어요.")
+        a = self.bse.analyze(p, attr, d)
+        self.assertEqual(a["primary"]["display"], "이케아")
+        self.assertEqual(a["claimed_by"], "primary")
+        self.assertEqual(a["claim"]["display"], "이케아")
+        neg = ("아기침대는 이케아가 가성비가 좋습니다. 꿈비가 가장 인기 있지는 않습니다. "
+               "리안 드림콧과 한샘 샘키즈 수납장도 많이 보입니다. 네이버 블로그 후기를 참고했어요.")
+        b = self.bse.analyze(p, neg, d)
+        self.assertEqual(b["claimed_by"], "primary")
+        self.assertEqual(b["claim"]["display"], "이케아")
+        # 1차 예시(긍정 최상급)는 그대로 최상급 지목을 유지한다
+        good = self.bse.analyze(p, self._ex("baby")["text"], d)
+        self.assertEqual(good["claimed_by"], "superlative")
+        self.assertEqual(good["claim"]["display"], "꿈비")
+
+    # ---- 결함 2: matched.sort() — 답변 등장 순서 우선 ----
+    def test_primary_follows_answer_order_not_genrank_rank(self):
+        p = self._load("products-baby-nursery")
+        d = self._dcat("products-baby-nursery")
+        text = ("아기침대는 한샘 샘키즈 수납장이 먼저고, 꿈비가 가장 인기 있습니다. "
+                "이케아도 가성비가 좋습니다. 네이버 블로그 후기를 참고했어요.")
+        a = self.bse.analyze(p, text, d)
+        self.assertEqual(a["primary"]["display"], "한샘 샘키즈 수납장")
+        self.assertEqual([m["display"] for m in a["matched"]], ["한샘 샘키즈 수납장", "꿈비", "이케아"])
+        # 최상급 지목은 여전히 꿈비
+        self.assertEqual(a["claim"]["display"], "꿈비")
+        self.assertEqual(a["claimed_by"], "superlative")
+        # app.js에도 같은 규칙(등장 순서 우선)이 들어가고, 옛 정렬(주간 순위 우선)은 없다
+        self.assertIn("matched.sort((a, b) => (a.first - b.first) || (b.hits - a.hits));", self.app_js)
+        self.assertNotIn("const ar = a.weekly ? a.weekly.rank : 999", self.app_js)
+
+    # ---- 결함 3: weekLabelFromStart 연도 경계 ----
+    def test_week_label_year_boundary(self):
+        wlf = self.bse.week_label_from_start
+        self.assertEqual(wlf("2026-12-20"), "2026-52주")
+        self.assertEqual(wlf("2026-12-13"), "2026-51주")
+        self.assertEqual(wlf("2025-12-28"), "2026-01주")
+        self.assertEqual(wlf("2026-01-04"), "2026-02주")
+        self.assertEqual(wlf("2026-12-27"), "2026-53주")
+        self.assertEqual(wlf("2027-01-03"), "2027-01주")
+        self.assertEqual(wlf("2027-01-10"), "2027-02주")
+        for ws in ["2025-12-21", "2025-12-28", "2026-01-04", "2026-12-27", "2027-01-03"]:
+            label = wlf(ws)
+            week = int(label.split("-")[1].replace("주", ""))
+            self.assertGreaterEqual(week, 1, label)
+        # app.js도 날짜 기반 ISO 주차(연도 경계 안전)를 쓴다
+        self.assertIn("String(week).padStart(2, '0')", self.app_js)
+        self.assertNotIn("Number(m[2]) - diff", self.app_js)
+
+    def test_app_js_week_label_via_node(self):
+        import shutil, subprocess, re
+        node = shutil.which("node")
+        if not node and Path("/workspace/.tools/node/bin/node").exists():
+            node = "/workspace/.tools/node/bin/node"
+        if not node:
+            self.skipTest("node not available")
+        m = re.search(r"function weekLabelFromStart\(ws\) \{.*?\n  \}", self.app_js, re.S)
+        self.assertIsNotNone(m)
+        js = m.group(0) + "\nconsole.log(JSON.stringify(['2026-12-20','2025-12-28','2026-01-04','2027-01-03'].map(weekLabelFromStart)));"
+        out = subprocess.run([node, "-e", js], capture_output=True, text=True).stdout.strip()
+        self.assertEqual(out, '["2026-52주","2026-01주","2026-02주","2027-01주"]')
+
+    # ---- 왕복 감사 (재답변 전후 비교) ----
+    def test_roundtrip_baby_fully_fixed(self):
+        ex = self._ex("baby")
+        p = self._load(ex["key"])
+        rt = self.bse.analyze_roundtrip(p, ex["text"], ex["second"], self._dcat(ex["key"]))
+        self.assertEqual(rt["overall_tone"], "ok")
+        self.assertIn("왕복 감사 통과", rt["overall"])
+        self.assertEqual([it["status"] for it in rt["items"]], ["fixed", "fixed", "fixed"])
+        self.assertEqual(rt["questions"], [])
+        self.assertIn("도노도노", rt["items"][0]["after"])
+        self.assertIn("104.8437", rt["items"][1]["after"])
+        self.assertIn("공식", rt["items"][2]["after"])
+
+    def test_roundtrip_air_and_hotel_fixed(self):
+        for eid in ("air", "hotel"):
+            ex = self._ex(eid)
+            p = self._load(ex["key"])
+            rt = self.bse.analyze_roundtrip(p, ex["text"], ex["second"], self._dcat(ex["key"]))
+            self.assertEqual([it["status"] for it in rt["items"]], ["fixed", "fixed", "fixed"], eid)
+        air = self._ex("air")
+        a = self.bse.analyze(self._load(air["key"]), air["text"], self._dcat(air["key"]))
+        self.assertEqual(a["primary"]["display"], "Samsung Electronics")
+        self.assertEqual(a["verdict"], "기준 주에 따라 엇갈림")
+        self.assertEqual([o["name"] for o in a["omitted"]], ["LG전자"])
+
+    def test_roundtrip_coffee_partial_with_second_question(self):
+        ex = self._ex("coffee")
+        p = self._load(ex["key"])
+        rt = self.bse.analyze_roundtrip(p, ex["text"], ex["second"], self._dcat(ex["key"]))
+        self.assertEqual([it["status"] for it in rt["items"]], ["fixed", "fixed", "partial"])
+        self.assertIn("부분 보완 — 3개 항목 중 2개 통과", rt["overall"])
+        self.assertEqual(len(rt["questions"]), 1)
+        self.assertIn("출처", rt["questions"][0])
+        self.assertIn("제조사 공식 사양서", rt["questions"][0])
+
+    # ---- 정적 텍스트 증거 ----
+    def test_index_has_four_examples_roundtrip_and_hero_evidence(self):
+        h = self.index_html
+        for needle in ["ex-baby", "ex-air", "ex-coffee", "ex-hotel", "rt-baby", "rt-air", "rt-coffee", "rt-hotel",
+                       "예시 반문 리포트 4건", "공기청정기 및 냉난방 가전", "커피머신", "호텔 및 숙박",
+                       "143.8149", "109.3939", "73.1564",
+                       "왕복 감사 통과 — 3개 항목 모두 보완되었습니다", "부분 보완 — 3개 항목 중 2개 통과",
+                       "2차 반문 — 아직 부족한 항목", "id=\"heroEvidence\"", "한눈에 보는 핵심 증거"]:
+            self.assertIn(needle, h, needle)
+
+    def test_examples_synced_between_app_js_and_static_builder(self):
+        js = self.app_js
+        for ex in self.examples:
+            self.assertIn(ex["text"], js, ex["id"])
+            self.assertIn(ex["second"], js, ex["id"])
+            self.assertIn(f"id: '{ex['id']}'", js)
+            self.assertIn(f"key: '{ex['key']}'", js)
+        self.assertIn("function analyzeRoundtrip", js)
+        self.assertIn("function runRoundtrip", js)
+        self.assertIn("roundtripRunBtn", js)
+        self.assertIn("OFFICIAL_HINTS", js)
+        self.assertIn("NEGATED_CLAIM_RE", js)
+
+    def test_verify_html_other_categories_roundtrip_and_recovery(self):
+        v = self.verify_html
+        for needle in ["1-2. 다른 카테고리 검증 사례 3개", "33/33행 일치", "other-products-home-air",
+                       "other-products-home-coffee-machines", "other-places-accommodations",
+                       "LG전자", "143.8149", "Breville Barista Express", "109.3939", "파라다이스시티", "73.1564",
+                       "1-3. 왕복 감사(2차 답변 재검증) 정적 예시", "왕복 감사 통과 — 3개 항목 모두 보완되었습니다",
+                       "부분 보완 — 3개 항목 중 2개 통과",
+                       "4-2. 실제 오류 발생 → 안내 문구 → 복구 결과", "route.abort",
+                       "이 카테고리를 찾을 수 없어요", "저장된 주간 스냅샷으로 보여드려요", "VALIDATION_ERROR"]:
+            self.assertIn(needle, v, needle)
+
+
 if __name__ == "__main__":
     unittest.main()

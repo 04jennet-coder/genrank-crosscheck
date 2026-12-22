@@ -18,6 +18,17 @@ test_missing_rankings_is_pending (test_verdict.TestEdgeCases.test_missing_rankin
 test_previous_rank_null_means_new (test_verdict.TestEdgeCases.test_previous_rank_null_means_new) ... ok
 test_summarize_citations (test_verdict.TestEdgeCases.test_summarize_citations) ... ok
 test_tie_splits_vote (test_verdict.TestEdgeCases.test_tie_splits_vote) ... ok
+test_app_js_week_label_via_node (test_verdict.TestFourthRound.test_app_js_week_label_via_node) ... ok
+test_attribute_superlative_does_not_claim_brand_and_negation_falls_back (test_verdict.TestFourthRound.test_attribute_superlative_does_not_claim_brand_and_negation_falls_back) ... ok
+test_examples_synced_between_app_js_and_static_builder (test_verdict.TestFourthRound.test_examples_synced_between_app_js_and_static_builder) ... ok
+test_index_has_four_examples_roundtrip_and_hero_evidence (test_verdict.TestFourthRound.test_index_has_four_examples_roundtrip_and_hero_evidence) ... ok
+test_primary_follows_answer_order_not_genrank_rank (test_verdict.TestFourthRound.test_primary_follows_answer_order_not_genrank_rank) ... ok
+test_roundtrip_air_and_hotel_fixed (test_verdict.TestFourthRound.test_roundtrip_air_and_hotel_fixed) ... ok
+test_roundtrip_baby_fully_fixed (test_verdict.TestFourthRound.test_roundtrip_baby_fully_fixed) ... ok
+test_roundtrip_coffee_partial_with_second_question (test_verdict.TestFourthRound.test_roundtrip_coffee_partial_with_second_question) ... ok
+test_superlative_skips_attribute_and_negated_claims (test_verdict.TestFourthRound.test_superlative_skips_attribute_and_negated_claims) ... ok
+test_verify_html_other_categories_roundtrip_and_recovery (test_verdict.TestFourthRound.test_verify_html_other_categories_roundtrip_and_recovery) ... ok
+test_week_label_year_boundary (test_verdict.TestFourthRound.test_week_label_year_boundary) ... ok
 test_comparable_bridge_7x (test_verdict.TestHelpers.test_comparable_bridge_7x) ... ok
 test_grade_for_thresholds (test_verdict.TestHelpers.test_grade_for_thresholds) ... ok
 test_iso_week_label (test_verdict.TestHelpers.test_iso_week_label) ... ok
@@ -32,6 +43,6 @@ test_static_example_in_index_is_built_from_same_snapshot (test_verdict.TestRebut
 test_verify_html_has_raw_table_and_digest (test_verdict.TestRebuttalStaticEvidence.test_verify_html_has_raw_table_and_digest) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 0.013s
+Ran 43 tests in 0.091s
 
 OK

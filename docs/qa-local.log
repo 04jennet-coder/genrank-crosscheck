@@ -1,18 +1,21 @@
 PASS home hero headline (되물으세요) — AI가 준 추천, 사기 전에 한 번 되물으세요
 PASS home has audit textarea+button
 PASS audit button label 반문 만들기 — 반문 만들기
-PASS 3 example answer chips — 3
+PASS 4 example answer chips — 4
 PASS hero category chips >= 6 — 8
 PASS home asof week+source — 이번 주 측정: 2026-52주 (2026-12-20 측정) · 방법론 v7.2 · 카테고리 622개 · 출처: GenRank.com
 PASS week diff panel visible — 2026-51주 → 2026-52주
 PASS diff rows >= 4 — 8
 PASS diff has baby flip (꿈비 → 도노도노) — 공기청정기 및 냉난방 가전 예시 Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%) 강 정수기 예시 
 PASS static example report visible on home
-PASS static example has 누락·유통기한·쏠림 cards — 3
+PASS static example has 4 category blocks × 3 cards (누락·유통기한·쏠림) — 4
 PASS static example numbers match snapshot — …
+PASS static example other categories 3 (air·coffee·hotel)
+PASS static example round-trip blocks 4 + outcomes — 4
 PASS static example verdict label
 PASS static example has 반문 3개 + prompt + 조건 5 — 5
 PASS static example alias note IKEA TROFAST
+PASS hero evidence summary text (JS-free) — 883
 PASS footer links verify.html + demo
 PASS old identity vocabulary absent on home
 PASS home no horizontal overflow at 360
@@ -38,6 +41,12 @@ PASS conditions include 줄어든 판도 변동 0.7%→8.2%
 PASS honesty note (품질·안전 판정 아님)
 PASS report shows 출처 GenRank.com + week
 PASS old identity vocabulary absent in report
+PASS round-trip box present in audit report
+PASS round-trip audit baby all fixed (3/3) — 3
+PASS round-trip Before/After text
+PASS round-trip manual paste works
+PASS fix2 JS: 답의 1순위 = answer order (한샘 샘키즈 수납장) — 반문 리포트 · 유아 가구 및 아기침대 · 2026-52주(2026-12-20) 기준 · 답의 1순위 한샘 샘키즈 수납장 · 이번 주 종합 1위 도노도노(104.
+PASS fix1 JS: '가장 큰' is not a popularity claim — 반문 리포트 · 유아 가구 및 아기침대 · 2026-52주(2026-12-20) 기준 · 답의 1순위 이케아 · 이번 주 종합 1위 도노도노(104.8437) ·
 PASS rebuttal card canvas drawn — 286338
 PASS copy prompt button works — 질문을 복사했어요
 PASS save answer toast + label — 저장했어요 — 다음 주 변동에서 내 답의 1순위를 먼저 짚어 드려요
@@ -58,9 +67,14 @@ PASS API 400 status for invalid key — 400
 PASS live API result (dev server) shows 도노도노 104.8437
 PASS live API payload digest present — 7110dac7
 PASS no mock banner on live path
+PASS coffee round-trip partial 2/3 + 2차 반문 — 1
+PASS coffee example primary is 필립스 1200 시리즈 (appearance order)
 PASS verify.html static table 26/26 + digest 7110dac7
 PASS verify.html has raw JSON, diff flips, error table, QA logs
-PASS touch targets >= 44px — [['.back-btn', 44], ['#auditRunBtn', 46], ['#saveInterestBtn', 44], ['#saveAnswerBtn', 44], ['.share-actions .btn', 52], ['#askBlock [data-copyq]', 44]]
+PASS verify.html has 3 other category cases (33/33)
+PASS verify.html has round-trip static examples
+PASS verify.html has real error recovery evidence
+PASS touch targets >= 44px — [['.back-btn', 44], ['#auditRunBtn', 46], ['#saveInterestBtn', 44], ['#saveAnswerBtn', 44], ['.share-actions .btn', 52], ['#askBlock [data-copyq]', 44], ['#roundtripRunBtn', 46], ['#roundtripExampleBtn', 46]]
 PASS no console errors
 
-SUMMARY: 64 passed, 0 failed
+SUMMARY: 78 passed, 0 failed

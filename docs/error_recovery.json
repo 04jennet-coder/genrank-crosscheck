@@ -1,0 +1,48 @@
+{
+ "schema": 1,
+ "ran_at": "2026-12-22T21:06:23+09:00",
+ "base": "http://127.0.0.1:4321",
+ "note": "로컬 dev_server.py(Vercel 함수 api/category.py와 같은 핸들러)에서 360px 헤드리스 Chromium으로 실측한 오류→안내→복구 기록입니다.",
+ "cases": [
+  {
+   "id": "not_found_404",
+   "name": "없는 카테고리 (실제 API 404)",
+   "trigger": "GET /api/category?key=no-such-cat-xyz → HTTP 404 · 화면 /?key=no-such-cat-xyz",
+   "error_state": "화면: 🧾 / 이 카테고리를 찾을 수 없어요 / GenRank.com에 아직 이 카테고리의 주간 순위가 없거나, 이름이 바뀌었을 수 있어요. /  / no-such-cat-xyz /  / 인기 카테고리 보기",
+   "guidance": "[인기 카테고리 보기] 버튼 → 홈 인기 카테고리 칩 [아기침대]",
+   "recovery": "홈 → 아기침대 클릭 → 2026-52주 리포트 정상 표시: '반문 리포트', '도노도노', '104.8437' 확인",
+   "ok": true,
+   "evidence": "API 404 본문: {\"error\":\"GenRank.com에서 이 카테고리를 찾을 수 없어요\",\"code\":\"NOT_FOUND\",\"key\":\"no-such-cat-xyz\"}"
+  },
+  {
+   "id": "network_fail_fallback",
+   "name": "실시간 API 네트워크 실패 → 저장 스냅샷 폴백 → 반문 리포트 복구",
+   "trigger": "Playwright가 /api/category 요청을 중단(route.abort) → fetch 실패 → 클라이언트가 data/featured/products-baby-nursery.json 자동 전환 · 화면 /?key=products-baby-nursery",
+   "error_state": "오류 카드 대신 저장 스냅샷 리포트 + 상단 배너: 저장된 주간 스냅샷으로 보여드려요 / 실시간 API 호출이 어려워 2026-52주 (2026-12-20) 저장본(2026-12-21)을 사용했습니다. 수치는 같은 주 기준입니다.",
+   "guidance": "배너 안내: '실시간 API 호출이 어려워 2026-52주 (2026-12-20) 저장본(2026-12-21)을 사용했습니다. 수치는 같은 주 기준입니다.' → '예시 답 넣어 보기'로 반문 리포트 실행",
+   "recovery": "저장 스냅샷으로 반문 카드 3개 정상 렌더: ‘도노도노’ 누락 · ‘기준 주에 따라 엇갈림’ · 쇼핑 52.2% 확인",
+   "ok": true,
+   "evidence": "배너=True, 반문 카드(도노도노/엇갈림/52.2%)=True"
+  },
+  {
+   "id": "invalid_key_400",
+   "name": "잘못된 key 형식 (실제 API 400)",
+   "trigger": "GET /api/category?key=bad%20key",
+   "error_state": "HTTP 400 · {\"error\":\"key 파라미터가 없거나 형식이 올바르지 않아요\",\"code\":\"VALIDATION_ERROR\",\"key\":\"bad key\"}",
+   "guidance": "api/category.py validate_key() → {\"error\":\"key 파라미터가 없거나 형식이 올바르지 않아요\",\"code\":\"VALIDATION_ERROR\"}",
+   "recovery": "형식 검증으로 잘못된 요청을 400으로 즉시 반환 (실제 카테고리 조회 없음)",
+   "ok": true,
+   "evidence": "status=400 body={\"error\":\"key 파라미터가 없거나 형식이 올바르지 않아요\",\"code\":\"VALIDATION_ERROR\",\"key\":\"bad key\"}"
+  },
+  {
+   "id": "search_empty",
+   "name": "카테고리 검색 0건 → 빈 상태 안내 → 추천 검색어 칩",
+   "trigger": "홈 검색창에 'zzzz없는카테고리' 입력 (클라이언트 즉시 검색)",
+   "error_state": "화면: ‘zzzz없는카테고리’과 맞는 측정 카테고리가 없어요. /  / ‘아기침대’, ‘유모차’, ‘노트북’처럼 일반명으로 검색해 보세요. /  / 아기침대 / 유모차 / 노트북 / 가습기 / 호텔 / 치과",
+   "guidance": "추천 검색어 칩 [아기침대] 클릭",
+   "recovery": "추천 검색어 칩 클릭 → 검색 결과 후보 카드 표시 → 첫 후보 클릭 → 2026-52주 반문 리포트 정상 표시",
+   "ok": true,
+   "evidence": "빈 상태 문구에 '없는카테고리'=True, 후보 카드=True, 리포트 복구=True"
+  }
+ ]
+}

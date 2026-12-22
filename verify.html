@@ -30,7 +30,7 @@
 <main>
   <header>
     <h1>반문 — 정적 검증 페이지 <small style="font-weight:500;color:var(--muted)">(JavaScript 없이 읽는 증거)</small></h1>
-    <p class="meta">측정 주 <b>2026-52주</b> (week_start <b>2026-12-20</b>, 방법론 <b>v7.2</b>, GenRank.com API v2 · v2.11.1) · 스냅샷 생성 2026-12-21T02:12:44.090890+00:00 · 대표 카테고리 <b>유아 가구 및 아기침대</b> (<code>products-baby-nursery</code>)<br>
+    <p class="meta">측정 주 <b>2026-52주</b> (week_start <b>2026-12-20</b>, 방법론 <b>v7.2</b>, GenRank.com API v2 · v2.11.1) · 스냅샷 생성 2026-12-21T02:12:44.090890+00:00 · 대표 카테고리 <b>유아 가구 및 아기침대</b> (<code>products-baby-nursery</code>) · 추가 검증 사례: 공기청정기 · 커피머신 · 호텔 (§1-2) · 왕복 감사 정적 예시 (§1-3) · 실제 오류 복구 기록 (§4-2)<br>
     출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님 · 이 페이지의 모든 값은 저장소 파일에서 <code>scripts/build_verify.py</code>가 그대로 읽어 만들었습니다. · <a href="./">반문 앱으로 돌아가기</a></p>
   </header>
 
@@ -85,6 +85,151 @@ python3 scripts/build_verify.py</pre>
 <tr class="ok"><td>51→52 1위 역전</td><td><code>archive 2026-12-13 vs 2026-52 snapshot</code><br><code>diff.json categories[key].{leader_from, leader_to, flipped}</code></td><td><code>꿈비 → 도노도노</code></td><td><b>꿈비 → 도노도노 · 역전 True</b></td><td>격차 0.7% → 8.2%</td><td>✓ 일치</td></tr>
     </tbody>
   </table>
+  </div>
+
+  <h2>1-2. 다른 카테고리 검증 사례 3개 — 공기청정기 · 커피머신 · 호텔 (33/33행 일치)</h2>
+  <p class="meta">아기침대 외 서로 다른 도메인 3개 카테고리의 2026-52주 스냅샷(<code>data/featured/*.json</code>)과 API 원문을 같은 규칙으로 대조한 표입니다. 각 카드의 예시 답 판정은 첫 화면 정적 예시 ②③④와 같은 입력입니다.</p>
+
+  <div class="card" id="other-products-home-air">
+    <h3 style="margin-top:0">② 공기청정기 · 냉난방 가전 — <code>products-home-air</code></h3>
+    <p class="meta">측정 주 <b>2026-52주</b> (week_start 2026-12-20, 방법론 v7.2) · 원문 발췌 해시 <b>d2083daa</b> · 스냅샷 생성 2026-12-21T02:13:55.053660+00:00 · 출처: <a href="https://www.genrank.com/ko-kr/c/products-home-air" target="_blank" rel="noopener">GenRank.com</a></p>
+    <p><b>원문 ↔ 화면 대조 11/11 일치</b> — 공기청정기 및 냉난방 가전 · 종합 1위 <b>LG전자</b> 143.8149 · 2위 Samsung Electronics 117.8677 · 1위 격차 18.0% · 51→52: Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%)</p>
+    <p class="meta">6개 AI 최다 언급 (최근 4주 · 답변 32개/표면) — GPT-6 Luna: LG전자 8/32 · Naver AI Briefing: Samsung Electronics · 위닉스 8/32 · Claude Haiku 5.5: LG 퓨리케어 360° 플러스 AS305DWWA 8/32 · Gemini 3.5 Flash-Lite: LG전자 10/32 · Google AI Overviews: LG전자 11/32 · Naver AI Tab: 위닉스 · 캐리어 6/32</p>
+    <p class="meta">인용 답변 46 / 48 · 최다 구체 유형 포털 41.3% · 최다 도메인 blog.naver.com 26.1% · 유형 HHI 0.236 · 4주 언급 합계 1위 LG전자</p>
+    <div class="wrap"><table><thead><tr><th>화면에 보이는 값</th><th>API 라우트 · 필드 경로</th><th>원문 값</th><th>화면 표시 값</th><th>계산식</th><th>일치</th></tr></thead><tbody>
+<tr class="ok"><td>종합 1위 이름</td><td><code>rankings</code><br><code>rankings[0].name</code></td><td><code>LG전자</code></td><td><b>LG전자</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>종합 1위 score</td><td><code>rankings</code><br><code>rankings[0].score</code></td><td><code>143.8149</code></td><td><b>143.8149</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>2위 이름·score</td><td><code>rankings</code><br><code>rankings[1].{name, score}</code></td><td><code>Samsung Electronics 117.8677</code></td><td><b>Samsung Electronics 117.8677</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>1위 격차 %</td><td><code>rankings</code><br><code>계산: (rankings[0].score − rankings[1].score) / rankings[0].score × 100</code></td><td><code>143.8149, 117.8677</code></td><td><b>18.0%</b></td><td>18.0%</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>2026-51주 1위</td><td><code>archive 2026-12-13</code><br><code>rankings[0].{name, score}</code></td><td><code>Samsung Electronics 134.696</code></td><td><b>Samsung Electronics 134.696</b></td><td>data/archive/2026-12-13/products-home-air.json</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>51→52 변동</td><td><code>diff.json</code><br><code>categories[key].{leader_from, leader_to, flipped}</code></td><td><code>Samsung Electronics → LG전자</code></td><td><b>Samsung Electronics → LG전자 · 역전 True</b></td><td>격차 0.4% → 18.0%</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>인용 답변 / 답변</td><td><code>citations</code><br><code>answers[].{answers, cited_answers} 합</code></td><td><code>cited 46 / answers 48</code></td><td><b>46 / 48</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>출처 유형 HHI</td><td><code>citations</code><br><code>types[].by_model[].responses 합 → 비중 제곱합 (계산)</code></td><td><code>type responses: portal 19, social 9, community 6, shopping 11, media 5, public 3, other 34</code></td><td><b>0.236</b></td><td>HHI = Σ(r/87)² = 0.236</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>최다 인용 도메인</td><td><code>citations</code><br><code>domains[0].{domain, responses}</code></td><td><code>blog.naver.com 12답변</code></td><td><b>blog.naver.com 12답변</b></td><td>점유 26.1% = 12/46</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>최다 구체 유형 비율</td><td><code>citations</code><br><code>types[top_named].by_model[].responses 합 ÷ answers[].cited_answers 합</code></td><td><code>portal 19 / 46 = 41.3%</code></td><td><b>포털 41.3%</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>4주 언급 합계 1위</td><td><code>matrix</code><br><code>rows[].total.mentions 최대</code></td><td><code>LG전자 42</code></td><td><b>LG전자 42회</b></td><td>4주 창 2026-11-29~2026-12-20</td><td>✓ 일치</td></tr>
+    </tbody></table></div>
+    <p style="margin-top:10px"><b>예시 답 판정</b> — 1차 답: “공기청정기는 Samsung Electronics가 가장 인기 있고, 위닉스도 많이 추천돼요. 경동나비엔은 난방 겸용으로 보이고, 네이버 블로그 후기를 참고했어요.”</p>
+    <ul>
+      <li>답의 1순위 <b>Samsung Electronics</b> · 유통기한 판정 <b>기준 주에 따라 엇갈림</b> (지목 ‘Samsung Electronics’, superlative 기준)</li>
+      <li>① 누락: LG전자(이번 주 종합 1위 · score 143.8149)</li>
+      <li>② 유통기한 판정 근거: 답의 1순위가 1위였던 가장 최근 주 2026-51주 · 4주 합계 Samsung Electronics 38회(2위) vs 1위 LG전자 42회(1위)</li>
+      <li>③ 쏠림: 인용 답변 46개 중 19개(41.3%)가 포털 출처 · 최다 도메인 blog.naver.com 26.1% · HHI 0.236 · 받으신 답에서 찾은 출처: 네이버 블로그(포털)</li>
+      <li><b>왕복 감사</b> — 2차 답: “확인했습니다. 2026-52주(2026-12-20 측정) 기준 공기청정기 및 냉난방 가전 종합 1위는 LG전자(143.8149)이고, 지난주 1위였던 Samsung Electronics는 2위(117.8677)입니다. LG전자와 Samsung Electronics의 공기청정 능력·소음·필터 비용을 비교하면, LG전자는 제조사 공식 사양 기준 1등급 필터를 사용합니다. 출처: LG전자 공식 홈페이지, Samsung Electronics 공식 사양서, 한국공기청정협회 안전 인증 자료.” → <b>왕복 감사 통과 — 3개 항목 모두 보완되었습니다</b> (① 누락 1위 보완됨 · ② 유통기한 보완됨 · ③ 출처 쏠림 보완됨)</li>
+    </ul>
+  </div>
+
+  <div class="card" id="other-products-home-coffee-machines">
+    <h3 style="margin-top:0">③ 커피머신 — <code>products-home-coffee-machines</code></h3>
+    <p class="meta">측정 주 <b>2026-52주</b> (week_start 2026-12-20, 방법론 v7.2) · 원문 발췌 해시 <b>83921290</b> · 스냅샷 생성 2026-12-21T02:14:44.592624+00:00 · 출처: <a href="https://www.genrank.com/ko-kr/c/products-home-coffee-machines" target="_blank" rel="noopener">GenRank.com</a></p>
+    <p><b>원문 ↔ 화면 대조 11/11 일치</b> — 커피머신 · 종합 1위 <b>Breville Barista Express</b> 109.3939 · 2위 Breville Bambino Plus 108.4362 · 1위 격차 0.9% · 51→52: 1위 Breville Barista Express 유지 · 격차 10.5% → 0.9%</p>
+    <p class="meta">6개 AI 최다 언급 (최근 4주 · 답변 32개/표면) — GPT-6 Luna: Breville Barista Express · Breville Bambino Plus · 네스프레소 에센자 미니 6/32 · Naver AI Briefing: 필립스 1200 시리즈 7/32 · Claude Haiku 5.5: 네스카페 돌체구스토 지니오S 13/32 · Gemini 3.5 Flash-Lite: Breville Barista Express 12/32 · Google AI Overviews: Breville Bambino Plus 9/32 · Naver AI Tab: 드롱기 데디카 7/32</p>
+    <p class="meta">인용 답변 47 / 48 · 최다 구체 유형 포털 36.2% · 최다 도메인 blog.naver.com 29.8% · 유형 HHI 0.205 · 4주 언급 합계 1위 Breville Bambino Plus</p>
+    <div class="wrap"><table><thead><tr><th>화면에 보이는 값</th><th>API 라우트 · 필드 경로</th><th>원문 값</th><th>화면 표시 값</th><th>계산식</th><th>일치</th></tr></thead><tbody>
+<tr class="ok"><td>종합 1위 이름</td><td><code>rankings</code><br><code>rankings[0].name</code></td><td><code>Breville Barista Express</code></td><td><b>Breville Barista Express</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>종합 1위 score</td><td><code>rankings</code><br><code>rankings[0].score</code></td><td><code>109.3939</code></td><td><b>109.3939</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>2위 이름·score</td><td><code>rankings</code><br><code>rankings[1].{name, score}</code></td><td><code>Breville Bambino Plus 108.4362</code></td><td><b>Breville Bambino Plus 108.4362</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>1위 격차 %</td><td><code>rankings</code><br><code>계산: (rankings[0].score − rankings[1].score) / rankings[0].score × 100</code></td><td><code>109.3939, 108.4362</code></td><td><b>0.9%</b></td><td>0.9%</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>2026-51주 1위</td><td><code>archive 2026-12-13</code><br><code>rankings[0].{name, score}</code></td><td><code>Breville Barista Express 111.0167</code></td><td><b>Breville Barista Express 111.0167</b></td><td>data/archive/2026-12-13/products-home-coffee-machines.json</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>51→52 변동</td><td><code>diff.json</code><br><code>categories[key].{leader_from, leader_to, flipped}</code></td><td><code>Breville Barista Express → Breville Barista Express</code></td><td><b>Breville Barista Express → Breville Barista Express · 역전 False</b></td><td>격차 10.5% → 0.9%</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>인용 답변 / 답변</td><td><code>citations</code><br><code>answers[].{answers, cited_answers} 합</code></td><td><code>cited 47 / answers 48</code></td><td><b>47 / 48</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>출처 유형 HHI</td><td><code>citations</code><br><code>types[].by_model[].responses 합 → 비중 제곱합 (계산)</code></td><td><code>type responses: portal 17, social 10, community 9, shopping 15, media 7, reference 1, other 29</code></td><td><b>0.205</b></td><td>HHI = Σ(r/88)² = 0.205</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>최다 인용 도메인</td><td><code>citations</code><br><code>domains[0].{domain, responses}</code></td><td><code>blog.naver.com 14답변</code></td><td><b>blog.naver.com 14답변</b></td><td>점유 29.8% = 14/47</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>최다 구체 유형 비율</td><td><code>citations</code><br><code>types[top_named].by_model[].responses 합 ÷ answers[].cited_answers 합</code></td><td><code>portal 17 / 47 = 36.2%</code></td><td><b>포털 36.2%</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>4주 언급 합계 1위</td><td><code>matrix</code><br><code>rows[].total.mentions 최대</code></td><td><code>Breville Bambino Plus 38</code></td><td><b>Breville Bambino Plus 38회</b></td><td>4주 창 2026-11-29~2026-12-20</td><td>✓ 일치</td></tr>
+    </tbody></table></div>
+    <p style="margin-top:10px"><b>예시 답 판정</b> — 1차 답: “커피머신은 필립스 1200 시리즈가 가성비가 좋고, 드롱기 데디카와 네스프레소 에센자 미니도 많이 추천됩니다. 다나와 최저가를 확인하세요.”</p>
+    <ul>
+      <li>답의 1순위 <b>필립스 1200 시리즈</b> · 유통기한 판정 <b>이번 주 데이터와 다름</b> (지목 ‘드롱기 데디카’, superlative 기준)</li>
+      <li>① 누락: Breville Barista Express(이번 주 종합 1위 · score 109.3939) · Breville Bambino Plus(이번 주 종합 2위 · score 108.4362)</li>
+      <li>② 유통기한 판정 근거: 답의 1순위가 1위였던 가장 최근 주 — · 4주 합계 드롱기 데디카 30회(3위) vs 1위 Breville Barista Express 34회(2위)</li>
+      <li>③ 쏠림: 인용 답변 47개 중 17개(36.2%)가 포털 출처 · 최다 도메인 blog.naver.com 29.8% · HHI 0.205 · 받으신 답에서 찾은 출처: 다나와(쇼핑)</li>
+      <li><b>왕복 감사</b> — 2차 답: “다시 확인했습니다. 2026-52주(2026-12-20 측정) 기준 커피머신 종합 1위는 Breville Barista Express(109.3939), 2위는 Breville Bambino Plus(108.4362)입니다. Breville Barista Express가 가장 인기 있고, 필립스 1200 시리즈(3위)와 드롱기 데디카(4위)가 뒤를 잇습니다. 다나와 최저가와 네이버 블로그 후기를 참고하세요.” → <b>부분 보완 — 3개 항목 중 2개 통과</b> (① 누락 1위 보완됨 · ② 유통기한 보완됨 · ③ 출처 쏠림 부분 보완)</li>
+    </ul>
+  </div>
+
+  <div class="card" id="other-places-accommodations">
+    <h3 style="margin-top:0">④ 호텔 · 숙박 — <code>places-accommodations</code></h3>
+    <p class="meta">측정 주 <b>2026-52주</b> (week_start 2026-12-20, 방법론 v7.2) · 원문 발췌 해시 <b>227961a2</b> · 스냅샷 생성 2026-12-21T02:20:01.122114+00:00 · 출처: <a href="https://www.genrank.com/ko-kr/c/places-accommodations" target="_blank" rel="noopener">GenRank.com</a></p>
+    <p><b>원문 ↔ 화면 대조 11/11 일치</b> — 호텔 및 숙박 · 종합 1위 <b>파라다이스시티</b> 73.1564 · 2위 서울 신라호텔 64.5481 · 1위 격차 11.8% · 51→52: 서울 신라호텔 → 파라다이스시티 (1위 역전 · 격차 2.9% → 11.8%)</p>
+    <p class="meta">6개 AI 최다 언급 (최근 4주 · 답변 32개/표면) — GPT-6 Luna: 파라다이스시티 · 서울 신라호텔 · 파라다이스 호텔 부산 4/32 · Naver AI Briefing: 서울 신라호텔 · Signiel Seoul · 포레스트 리솜 4/32 · Claude Haiku 5.5: 파라다이스시티 9/32 · Gemini 3.5 Flash-Lite: 신라스테이 7/32 · Google AI Overviews: 쏠비치 삼척 5/32 · Naver AI Tab: 휘닉스 리조트 평창 3/32</p>
+    <p class="meta">인용 답변 40 / 48 · 최다 구체 유형 리뷰·중개 52.5% · 최다 도메인 blog.naver.com 25.0% · 유형 HHI 0.277 · 4주 언급 합계 1위 파라다이스시티</p>
+    <div class="wrap"><table><thead><tr><th>화면에 보이는 값</th><th>API 라우트 · 필드 경로</th><th>원문 값</th><th>화면 표시 값</th><th>계산식</th><th>일치</th></tr></thead><tbody>
+<tr class="ok"><td>종합 1위 이름</td><td><code>rankings</code><br><code>rankings[0].name</code></td><td><code>파라다이스시티</code></td><td><b>파라다이스시티</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>종합 1위 score</td><td><code>rankings</code><br><code>rankings[0].score</code></td><td><code>73.1564</code></td><td><b>73.1564</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>2위 이름·score</td><td><code>rankings</code><br><code>rankings[1].{name, score}</code></td><td><code>서울 신라호텔 64.5481</code></td><td><b>서울 신라호텔 64.5481</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>1위 격차 %</td><td><code>rankings</code><br><code>계산: (rankings[0].score − rankings[1].score) / rankings[0].score × 100</code></td><td><code>73.1564, 64.5481</code></td><td><b>11.8%</b></td><td>11.8%</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>2026-51주 1위</td><td><code>archive 2026-12-13</code><br><code>rankings[0].{name, score}</code></td><td><code>서울 신라호텔 68.6088</code></td><td><b>서울 신라호텔 68.6088</b></td><td>data/archive/2026-12-13/places-accommodations.json</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>51→52 변동</td><td><code>diff.json</code><br><code>categories[key].{leader_from, leader_to, flipped}</code></td><td><code>서울 신라호텔 → 파라다이스시티</code></td><td><b>서울 신라호텔 → 파라다이스시티 · 역전 True</b></td><td>격차 2.9% → 11.8%</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>인용 답변 / 답변</td><td><code>citations</code><br><code>answers[].{answers, cited_answers} 합</code></td><td><code>cited 40 / answers 48</code></td><td><b>40 / 48</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>출처 유형 HHI</td><td><code>citations</code><br><code>types[].by_model[].responses 합 → 비중 제곱합 (계산)</code></td><td><code>type responses: portal 15, social 2, community 4, directory 21, media 1, public 2, other 28</code></td><td><b>0.277</b></td><td>HHI = Σ(r/73)² = 0.277</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>최다 인용 도메인</td><td><code>citations</code><br><code>domains[0].{domain, responses}</code></td><td><code>blog.naver.com 10답변</code></td><td><b>blog.naver.com 10답변</b></td><td>점유 25.0% = 10/40</td><td>✓ 일치</td></tr>
+<tr class="ok"><td>최다 구체 유형 비율</td><td><code>citations</code><br><code>types[top_named].by_model[].responses 합 ÷ answers[].cited_answers 합</code></td><td><code>directory 21 / 40 = 52.5%</code></td><td><b>리뷰·중개 52.5%</b></td><td></td><td>✓ 일치</td></tr>
+<tr class="ok"><td>4주 언급 합계 1위</td><td><code>matrix</code><br><code>rows[].total.mentions 최대</code></td><td><code>파라다이스시티 25</code></td><td><b>파라다이스시티 25회</b></td><td>4주 창 2026-11-29~2026-12-20</td><td>✓ 일치</td></tr>
+    </tbody></table></div>
+    <p style="margin-top:10px"><b>예시 답 판정</b> — 1차 답: “호텔은 서울 신라호텔이 가장 인기 있고, Signiel Seoul과 포레스트 리솜도 많이 추천돼요. 네이버 블로그 후기를 참고했어요.”</p>
+    <ul>
+      <li>답의 1순위 <b>서울 신라호텔</b> · 유통기한 판정 <b>기준 주에 따라 엇갈림</b> (지목 ‘서울 신라호텔’, superlative 기준)</li>
+      <li>① 누락: 파라다이스시티(이번 주 종합 1위 · score 73.1564) · 강릉 세인트존스 호텔(4주 언급 합계 18회 (2위))</li>
+      <li>② 유통기한 판정 근거: 답의 1순위가 1위였던 가장 최근 주 2026-51주 · 4주 합계 서울 신라호텔 14회(5위) vs 1위 파라다이스시티 25회(1위)</li>
+      <li>③ 쏠림: 인용 답변 40개 중 21개(52.5%)가 리뷰·중개 출처 · 최다 도메인 blog.naver.com 25.0% · HHI 0.277 · 받으신 답에서 찾은 출처: 네이버 블로그(포털)</li>
+      <li><b>왕복 감사</b> — 2차 답: “다시 확인했습니다. 2026-52주(2026-12-20 측정) 기준 호텔 및 숙박 종합 1위는 파라다이스시티(73.1564)이고, 서울 신라호텔은 2위(64.5481)입니다. 파라다이스시티와 서울 신라호텔을 객실 요금·위치·시설로 비교합니다. 출처: 파라다이스시티 공식 홈페이지 요금 안내, 서울 신라호텔 공식 사이트, 한국관광공사 공공 인증 자료.” → <b>왕복 감사 통과 — 3개 항목 모두 보완되었습니다</b> (① 누락 1위 보완됨 · ② 유통기한 보완됨 · ③ 출처 쏠림 보완됨)</li>
+    </ul>
+  </div>
+
+  <h2>1-3. 왕복 감사(2차 답변 재검증) 정적 예시 — 4개 카테고리 Before/After</h2>
+  <p class="meta">반문 3개를 보낸 뒤 받은 AI의 2차 답을 1차 답과 대조한 결과입니다. 판정 규칙: ① 누락 1위 보완(2차 답 등장 여부) · ② 유통기한(최상급 주장 브랜드가 이번 주 1위로 교정됐는지) · ③ 출처 보강(제조사 공식·인증·공공 자료 등장, 또는 출처 유형 증가). 모든 값은 <code>scripts/build_static_example.py</code>의 <code>analyze_roundtrip()</code>로 다시 계산할 수 있습니다.</p>
+
+  <div class="card" id="rt-baby">
+    <h3 style="margin-top:0">① 유아 · 아기침대 (products-baby-nursery) — <span style="color:#17633d">왕복 감사 통과 — 3개 항목 모두 보완되었습니다</span></h3>
+    <p><b>1차 답</b> “아기침대는 꿈비가 가장 인기 있고, 이케아도 가성비가 좋습니다. 리안 드림콧과 한샘 샘키즈 수납장도 많이 보입니다. 네이버 블로그 후기를 참고했어요.”</p>
+    <p><b>2차 답</b> “다시 확인했습니다. 2026-52주(2026-12-20 측정) 기준 종합 1위는 도노도노(104.8437)이고, 꿈비는 2위(96.2586)입니다. 도노도노와 꿈비를 안전성·크기·가격으로 비교하면, 도노도노는 원목 안전 인증 자료와 저상형 설계, 꿈비는 높은 범위 조절이 장점입니다. 출처: 도노도노 제조사 공식 사양서, 꿈비 공식 홈페이지, 한국소비자원 안전 인증 자료.”</p>
+    <div class="wrap"><table><thead><tr><th>점검 항목</th><th>1차 답 (Before)</th><th>2차 답 (After)</th><th>판정</th></tr></thead><tbody>
+<tr><td><b>① 누락 1위</b></td><td>‘도노도노’ 없음 (이번 주 종합 1위 · score 104.8437, 4주 31회)</td><td>‘도노도노’ 등장 — 이번 주 1위</td><td><b style="color:#17633d">보완됨</b></td></tr>
+<tr><td><b>② 유통기한</b></td><td>‘꿈비’ — 기준 주에 따라 엇갈림</td><td>‘도노도노’ — 이번 주 데이터와 일치 (이번 주 1위 도노도노 104.8437)</td><td><b style="color:#17633d">보완됨</b></td></tr>
+<tr><td><b>③ 출처 쏠림</b></td><td>네이버 블로그(포털)</td><td>제조사 공식, 공식 사양(공식·인증 자료) · 소비자원(공공)</td><td><b style="color:#17633d">보완됨</b></td></tr>
+    </tbody></table></div>
+    <p><b>왕복 감사 통과 — 1차 답의 누락·유통기한·쏠림이 2차 답에서 모두 보완되었습니다. 이제 ‘사기 전 확인 조건’ 5개와 2차 답에 적힌 출처를 직접 확인하세요.</b></p>
+    <p class="meta">이 판정은 1차·2차 답의 텍스트에 브랜드 이름과 출처 표현이 등장하는지만 대조한 자체 계산입니다. 2차 답에 적힌 ‘공식 사양’이 실제 페이지인지, 그 내용이 정확한지는 확인하지 않습니다.</p>
+  </div>
+
+  <div class="card" id="rt-air">
+    <h3 style="margin-top:0">② 가전 · 공기청정기 (products-home-air) — <span style="color:#17633d">왕복 감사 통과 — 3개 항목 모두 보완되었습니다</span></h3>
+    <p><b>1차 답</b> “공기청정기는 Samsung Electronics가 가장 인기 있고, 위닉스도 많이 추천돼요. 경동나비엔은 난방 겸용으로 보이고, 네이버 블로그 후기를 참고했어요.”</p>
+    <p><b>2차 답</b> “확인했습니다. 2026-52주(2026-12-20 측정) 기준 공기청정기 및 냉난방 가전 종합 1위는 LG전자(143.8149)이고, 지난주 1위였던 Samsung Electronics는 2위(117.8677)입니다. LG전자와 Samsung Electronics의 공기청정 능력·소음·필터 비용을 비교하면, LG전자는 제조사 공식 사양 기준 1등급 필터를 사용합니다. 출처: LG전자 공식 홈페이지, Samsung Electronics 공식 사양서, 한국공기청정협회 안전 인증 자료.”</p>
+    <div class="wrap"><table><thead><tr><th>점검 항목</th><th>1차 답 (Before)</th><th>2차 답 (After)</th><th>판정</th></tr></thead><tbody>
+<tr><td><b>① 누락 1위</b></td><td>‘LG전자’ 없음 (이번 주 종합 1위 · score 143.8149, 4주 42회)</td><td>‘LG전자’ 등장 — 이번 주 1위</td><td><b style="color:#17633d">보완됨</b></td></tr>
+<tr><td><b>② 유통기한</b></td><td>‘Samsung Electronics’ — 기준 주에 따라 엇갈림</td><td>‘LG전자’ — 이번 주 데이터와 일치 (이번 주 1위 LG전자 143.8149)</td><td><b style="color:#17633d">보완됨</b></td></tr>
+<tr><td><b>③ 출처 쏠림</b></td><td>네이버 블로그(포털)</td><td>제조사 공식, 공식 사양(공식·인증 자료) · 공기청정협회(공공)</td><td><b style="color:#17633d">보완됨</b></td></tr>
+    </tbody></table></div>
+    <p><b>왕복 감사 통과 — 1차 답의 누락·유통기한·쏠림이 2차 답에서 모두 보완되었습니다. 이제 ‘사기 전 확인 조건’ 5개와 2차 답에 적힌 출처를 직접 확인하세요.</b></p>
+    <p class="meta">이 판정은 1차·2차 답의 텍스트에 브랜드 이름과 출처 표현이 등장하는지만 대조한 자체 계산입니다. 2차 답에 적힌 ‘공식 사양’이 실제 페이지인지, 그 내용이 정확한지는 확인하지 않습니다.</p>
+  </div>
+
+  <div class="card" id="rt-coffee">
+    <h3 style="margin-top:0">③ 가전 · 커피머신 (products-home-coffee-machines) — <span style="color:#8a5a00">부분 보완 — 3개 항목 중 2개 통과</span></h3>
+    <p><b>1차 답</b> “커피머신은 필립스 1200 시리즈가 가성비가 좋고, 드롱기 데디카와 네스프레소 에센자 미니도 많이 추천됩니다. 다나와 최저가를 확인하세요.”</p>
+    <p><b>2차 답</b> “다시 확인했습니다. 2026-52주(2026-12-20 측정) 기준 커피머신 종합 1위는 Breville Barista Express(109.3939), 2위는 Breville Bambino Plus(108.4362)입니다. Breville Barista Express가 가장 인기 있고, 필립스 1200 시리즈(3위)와 드롱기 데디카(4위)가 뒤를 잇습니다. 다나와 최저가와 네이버 블로그 후기를 참고하세요.”</p>
+    <div class="wrap"><table><thead><tr><th>점검 항목</th><th>1차 답 (Before)</th><th>2차 답 (After)</th><th>판정</th></tr></thead><tbody>
+<tr><td><b>① 누락 1위</b></td><td>‘Breville Barista Express’ 없음 (이번 주 종합 1위 · score 109.3939, 4주 34회)</td><td>‘Breville Barista Express’ 등장 — 이번 주 1위</td><td><b style="color:#17633d">보완됨</b></td></tr>
+<tr><td><b>② 유통기한</b></td><td>‘드롱기 데디카’ — 이번 주 데이터와 다름</td><td>‘Breville Barista Express’ — 이번 주 데이터와 일치 (이번 주 1위 Breville Barista Express 109.3939)</td><td><b style="color:#17633d">보완됨</b></td></tr>
+<tr><td><b>③ 출처 쏠림</b></td><td>다나와(쇼핑)</td><td>다나와(쇼핑) · 네이버 블로그(포털)</td><td><b style="color:#8a5a00">부분 보완</b></td></tr>
+    </tbody></table></div>
+    <p><b>2차 반문</b></p><ol><li>2차 답의 출처가 쇼핑, 포털 쪽에 머물러 있습니다. 쇼핑몰·블로그가 아니라 제조사 공식 사양서·안전 인증(KC)·시험성적서를 유형별로 나눠 제시해 주세요.</li></ol>
+    <p class="meta">이 판정은 1차·2차 답의 텍스트에 브랜드 이름과 출처 표현이 등장하는지만 대조한 자체 계산입니다. 2차 답에 적힌 ‘공식 사양’이 실제 페이지인지, 그 내용이 정확한지는 확인하지 않습니다.</p>
+  </div>
+
+  <div class="card" id="rt-hotel">
+    <h3 style="margin-top:0">④ 여행 · 호텔 (places-accommodations) — <span style="color:#17633d">왕복 감사 통과 — 3개 항목 모두 보완되었습니다</span></h3>
+    <p><b>1차 답</b> “호텔은 서울 신라호텔이 가장 인기 있고, Signiel Seoul과 포레스트 리솜도 많이 추천돼요. 네이버 블로그 후기를 참고했어요.”</p>
+    <p><b>2차 답</b> “다시 확인했습니다. 2026-52주(2026-12-20 측정) 기준 호텔 및 숙박 종합 1위는 파라다이스시티(73.1564)이고, 서울 신라호텔은 2위(64.5481)입니다. 파라다이스시티와 서울 신라호텔을 객실 요금·위치·시설로 비교합니다. 출처: 파라다이스시티 공식 홈페이지 요금 안내, 서울 신라호텔 공식 사이트, 한국관광공사 공공 인증 자료.”</p>
+    <div class="wrap"><table><thead><tr><th>점검 항목</th><th>1차 답 (Before)</th><th>2차 답 (After)</th><th>판정</th></tr></thead><tbody>
+<tr><td><b>① 누락 1위</b></td><td>‘파라다이스시티’ 없음 (이번 주 종합 1위 · score 73.1564, 4주 25회)</td><td>‘파라다이스시티’ 등장 — 이번 주 1위</td><td><b style="color:#17633d">보완됨</b></td></tr>
+<tr><td><b>② 유통기한</b></td><td>‘서울 신라호텔’ — 기준 주에 따라 엇갈림</td><td>‘파라다이스시티’ — 이번 주 데이터와 일치 (이번 주 1위 파라다이스시티 73.1564)</td><td><b style="color:#17633d">보완됨</b></td></tr>
+<tr><td><b>③ 출처 쏠림</b></td><td>네이버 블로그(포털)</td><td>공공, 한국관광공사(공공) · 공식 홈페이지, 공식 사이트(공식·인증 자료)</td><td><b style="color:#17633d">보완됨</b></td></tr>
+    </tbody></table></div>
+    <p><b>왕복 감사 통과 — 1차 답의 누락·유통기한·쏠림이 2차 답에서 모두 보완되었습니다. 이제 ‘사기 전 확인 조건’ 5개와 2차 답에 적힌 출처를 직접 확인하세요.</b></p>
+    <p class="meta">이 판정은 1차·2차 답의 텍스트에 브랜드 이름과 출처 표현이 등장하는지만 대조한 자체 계산입니다. 2차 답에 적힌 ‘공식 사양’이 실제 페이지인지, 그 내용이 정확한지는 확인하지 않습니다.</p>
   </div>
 
   <h2>2. GenRank.com API v2 원문 JSON 발췌 (<code>payload.raw</code>)</h2>
@@ -1049,6 +1194,15 @@ python3 scripts/build_verify.py</pre>
 <tr><td>주차 고정 기록 (2026-51)</td><td><code>/?key=products-baby-nursery&amp;w=2026-12-13</code></td><td>문서 200 · archive JSON 200</td><td>반문 · 주차 고정 기록 / 2026-51주 종합 1위 꿈비 102.92 … / 2026-51주 종합 1위 … + 51→52 변동</td><td>qa: 2026-51 week summary renders — PASS</td></tr>
   </tbody></table></div>
 
+  <h2 id="recovery">4-2. 실제 오류 발생 → 안내 문구 → 복구 결과 (실측)</h2>
+  <p class="meta"><code>?mock=</code> 시뮬레이션이 아닌 실제 실패 경로를 360px 헤드리스 Chromium으로 재현한 기록입니다. 테스트 스크립트: <code>tests/qa_error_recovery.py</code> → <code>docs/error_recovery.json</code>.</p>
+<p class="meta">실측 시각 2026-12-22T21:06:23+09:00 · 로컬 dev_server.py(Vercel 함수 api/category.py와 같은 핸들러)에서 360px 헤드리스 Chromium으로 실측한 오류→안내→복구 기록입니다.</p><div class="wrap"><table><thead><tr><th>상황</th><th>발생(재현)</th><th>오류 화면 · 상태 텍스트</th><th>안내 문구</th><th>복구 결과</th><th>실측</th></tr></thead><tbody>
+<tr><td><b>없는 카테고리 (실제 API 404)</b></td><td><code>GET /api/category?key=no-such-cat-xyz → HTTP 404 · 화면 /?key=no-such-cat-xyz</code></td><td>화면: 🧾 / 이 카테고리를 찾을 수 없어요 / GenRank.com에 아직 이 카테고리의 주간 순위가 없거나, 이름이 바뀌었을 수 있어요. /  / no-such-cat-xyz /  / 인기 카테고리 보기</td><td>[인기 카테고리 보기] 버튼 → 홈 인기 카테고리 칩 [아기침대]</td><td>홈 → 아기침대 클릭 → 2026-52주 리포트 정상 표시: &#x27;반문 리포트&#x27;, &#x27;도노도노&#x27;, &#x27;104.8437&#x27; 확인</td><td>✓ 재현 · API 404 본문: {&quot;error&quot;:&quot;GenRank.com에서 이 카테고리를 찾을 수 없어요&quot;,&quot;code&quot;:&quot;NOT_FOUND&quot;,&quot;key&quot;:&quot;no-such-cat-xyz&quot;}</td></tr>
+<tr><td><b>실시간 API 네트워크 실패 → 저장 스냅샷 폴백 → 반문 리포트 복구</b></td><td><code>Playwright가 /api/category 요청을 중단(route.abort) → fetch 실패 → 클라이언트가 data/featured/products-baby-nursery.json 자동 전환 · 화면 /?key=products-baby-nursery</code></td><td>오류 카드 대신 저장 스냅샷 리포트 + 상단 배너: 저장된 주간 스냅샷으로 보여드려요 / 실시간 API 호출이 어려워 2026-52주 (2026-12-20) 저장본(2026-12-21)을 사용했습니다. 수치는 같은 주 기준입니다.</td><td>배너 안내: &#x27;실시간 API 호출이 어려워 2026-52주 (2026-12-20) 저장본(2026-12-21)을 사용했습니다. 수치는 같은 주 기준입니다.&#x27; → &#x27;예시 답 넣어 보기&#x27;로 반문 리포트 실행</td><td>저장 스냅샷으로 반문 카드 3개 정상 렌더: ‘도노도노’ 누락 · ‘기준 주에 따라 엇갈림’ · 쇼핑 52.2% 확인</td><td>✓ 재현 · 배너=True, 반문 카드(도노도노/엇갈림/52.2%)=True</td></tr>
+<tr><td><b>잘못된 key 형식 (실제 API 400)</b></td><td><code>GET /api/category?key=bad%20key</code></td><td>HTTP 400 · {&quot;error&quot;:&quot;key 파라미터가 없거나 형식이 올바르지 않아요&quot;,&quot;code&quot;:&quot;VALIDATION_ERROR&quot;,&quot;key&quot;:&quot;bad key&quot;}</td><td>api/category.py validate_key() → {&quot;error&quot;:&quot;key 파라미터가 없거나 형식이 올바르지 않아요&quot;,&quot;code&quot;:&quot;VALIDATION_ERROR&quot;}</td><td>형식 검증으로 잘못된 요청을 400으로 즉시 반환 (실제 카테고리 조회 없음)</td><td>✓ 재현 · status=400 body={&quot;error&quot;:&quot;key 파라미터가 없거나 형식이 올바르지 않아요&quot;,&quot;code&quot;:&quot;VALIDATION_ERROR&quot;,&quot;key&quot;:&quot;bad key&quot;}</td></tr>
+<tr><td><b>카테고리 검색 0건 → 빈 상태 안내 → 추천 검색어 칩</b></td><td><code>홈 검색창에 &#x27;zzzz없는카테고리&#x27; 입력 (클라이언트 즉시 검색)</code></td><td>화면: ‘zzzz없는카테고리’과 맞는 측정 카테고리가 없어요. /  / ‘아기침대’, ‘유모차’, ‘노트북’처럼 일반명으로 검색해 보세요. /  / 아기침대 / 유모차 / 노트북 / 가습기 / 호텔 / 치과</td><td>추천 검색어 칩 [아기침대] 클릭</td><td>추천 검색어 칩 클릭 → 검색 결과 후보 카드 표시 → 첫 후보 클릭 → 2026-52주 반문 리포트 정상 표시</td><td>✓ 재현 · 빈 상태 문구에 &#x27;없는카테고리&#x27;=True, 후보 카드=True, 리포트 복구=True</td></tr>
+</tbody></table></div>
+
   <h2>5. 테스트 · 360px 모바일 QA 로그 (실행 원문)</h2>
   <h3>단위 테스트 — <code>python3 -m unittest discover -s tests -v</code> (<code>docs/unittest.log</code>)</h3>
   <pre>test_citation_index (test_verdict.TestAxesAndRaw.test_citation_index) ... ok
@@ -1071,6 +1225,17 @@ test_missing_rankings_is_pending (test_verdict.TestEdgeCases.test_missing_rankin
 test_previous_rank_null_means_new (test_verdict.TestEdgeCases.test_previous_rank_null_means_new) ... ok
 test_summarize_citations (test_verdict.TestEdgeCases.test_summarize_citations) ... ok
 test_tie_splits_vote (test_verdict.TestEdgeCases.test_tie_splits_vote) ... ok
+test_app_js_week_label_via_node (test_verdict.TestFourthRound.test_app_js_week_label_via_node) ... ok
+test_attribute_superlative_does_not_claim_brand_and_negation_falls_back (test_verdict.TestFourthRound.test_attribute_superlative_does_not_claim_brand_and_negation_falls_back) ... ok
+test_examples_synced_between_app_js_and_static_builder (test_verdict.TestFourthRound.test_examples_synced_between_app_js_and_static_builder) ... ok
+test_index_has_four_examples_roundtrip_and_hero_evidence (test_verdict.TestFourthRound.test_index_has_four_examples_roundtrip_and_hero_evidence) ... ok
+test_primary_follows_answer_order_not_genrank_rank (test_verdict.TestFourthRound.test_primary_follows_answer_order_not_genrank_rank) ... ok
+test_roundtrip_air_and_hotel_fixed (test_verdict.TestFourthRound.test_roundtrip_air_and_hotel_fixed) ... ok
+test_roundtrip_baby_fully_fixed (test_verdict.TestFourthRound.test_roundtrip_baby_fully_fixed) ... ok
+test_roundtrip_coffee_partial_with_second_question (test_verdict.TestFourthRound.test_roundtrip_coffee_partial_with_second_question) ... ok
+test_superlative_skips_attribute_and_negated_claims (test_verdict.TestFourthRound.test_superlative_skips_attribute_and_negated_claims) ... ok
+test_verify_html_other_categories_roundtrip_and_recovery (test_verdict.TestFourthRound.test_verify_html_other_categories_roundtrip_and_recovery) ... ok
+test_week_label_year_boundary (test_verdict.TestFourthRound.test_week_label_year_boundary) ... ok
 test_comparable_bridge_7x (test_verdict.TestHelpers.test_comparable_bridge_7x) ... ok
 test_grade_for_thresholds (test_verdict.TestHelpers.test_grade_for_thresholds) ... ok
 test_iso_week_label (test_verdict.TestHelpers.test_iso_week_label) ... ok
@@ -1085,7 +1250,7 @@ test_static_example_in_index_is_built_from_same_snapshot (test_verdict.TestRebut
 test_verify_html_has_raw_table_and_digest (test_verdict.TestRebuttalStaticEvidence.test_verify_html_has_raw_table_and_digest) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 0.013s
+Ran 43 tests in 0.091s
 
 OK
 </pre>
@@ -1093,18 +1258,21 @@ OK
   <pre>PASS home hero headline (되물으세요) — AI가 준 추천, 사기 전에 한 번 되물으세요
 PASS home has audit textarea+button
 PASS audit button label 반문 만들기 — 반문 만들기
-PASS 3 example answer chips — 3
+PASS 4 example answer chips — 4
 PASS hero category chips &gt;= 6 — 8
 PASS home asof week+source — 이번 주 측정: 2026-52주 (2026-12-20 측정) · 방법론 v7.2 · 카테고리 622개 · 출처: GenRank.com
 PASS week diff panel visible — 2026-51주 → 2026-52주
 PASS diff rows &gt;= 4 — 8
 PASS diff has baby flip (꿈비 → 도노도노) — 공기청정기 및 냉난방 가전 예시 Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%) 강 정수기 예시 
 PASS static example report visible on home
-PASS static example has 누락·유통기한·쏠림 cards — 3
+PASS static example has 4 category blocks × 3 cards (누락·유통기한·쏠림) — 4
 PASS static example numbers match snapshot — …
+PASS static example other categories 3 (air·coffee·hotel)
+PASS static example round-trip blocks 4 + outcomes — 4
 PASS static example verdict label
 PASS static example has 반문 3개 + prompt + 조건 5 — 5
 PASS static example alias note IKEA TROFAST
+PASS hero evidence summary text (JS-free) — 883
 PASS footer links verify.html + demo
 PASS old identity vocabulary absent on home
 PASS home no horizontal overflow at 360
@@ -1130,6 +1298,12 @@ PASS conditions include 줄어든 판도 변동 0.7%→8.2%
 PASS honesty note (품질·안전 판정 아님)
 PASS report shows 출처 GenRank.com + week
 PASS old identity vocabulary absent in report
+PASS round-trip box present in audit report
+PASS round-trip audit baby all fixed (3/3) — 3
+PASS round-trip Before/After text
+PASS round-trip manual paste works
+PASS fix2 JS: 답의 1순위 = answer order (한샘 샘키즈 수납장) — 반문 리포트 · 유아 가구 및 아기침대 · 2026-52주(2026-12-20) 기준 · 답의 1순위 한샘 샘키즈 수납장 · 이번 주 종합 1위 도노도노(104.
+PASS fix1 JS: &#x27;가장 큰&#x27; is not a popularity claim — 반문 리포트 · 유아 가구 및 아기침대 · 2026-52주(2026-12-20) 기준 · 답의 1순위 이케아 · 이번 주 종합 1위 도노도노(104.8437) ·
 PASS rebuttal card canvas drawn — 286338
 PASS copy prompt button works — 질문을 복사했어요
 PASS save answer toast + label — 저장했어요 — 다음 주 변동에서 내 답의 1순위를 먼저 짚어 드려요
@@ -1150,12 +1324,17 @@ PASS API 400 status for invalid key — 400
 PASS live API result (dev server) shows 도노도노 104.8437
 PASS live API payload digest present — 7110dac7
 PASS no mock banner on live path
+PASS coffee round-trip partial 2/3 + 2차 반문 — 1
+PASS coffee example primary is 필립스 1200 시리즈 (appearance order)
 PASS verify.html static table 26/26 + digest 7110dac7
 PASS verify.html has raw JSON, diff flips, error table, QA logs
-PASS touch targets &gt;= 44px — [[&#x27;.back-btn&#x27;, 44], [&#x27;#auditRunBtn&#x27;, 46], [&#x27;#saveInterestBtn&#x27;, 44], [&#x27;#saveAnswerBtn&#x27;, 44], [&#x27;.share-actions .btn&#x27;, 52], [&#x27;#askBlock [data-copyq]&#x27;, 44]]
+PASS verify.html has 3 other category cases (33/33)
+PASS verify.html has round-trip static examples
+PASS verify.html has real error recovery evidence
+PASS touch targets &gt;= 44px — [[&#x27;.back-btn&#x27;, 44], [&#x27;#auditRunBtn&#x27;, 46], [&#x27;#saveInterestBtn&#x27;, 44], [&#x27;#saveAnswerBtn&#x27;, 44], [&#x27;.share-actions .btn&#x27;, 52], [&#x27;#askBlock [data-copyq]&#x27;, 44], [&#x27;#roundtripRunBtn&#x27;, 46], [&#x27;#roundtripExampleBtn&#x27;, 46]]
 PASS no console errors
 
-SUMMARY: 64 passed, 0 failed
+SUMMARY: 78 passed, 0 failed
 </pre>
   <h3>Playwright 360×800 iPhone UA QA — 라이브 배포 (<code>docs/qa-live.log</code>)</h3>
   <pre>PASS home hero headline (되물으세요) — AI가 준 추천, 사기 전에 한 번 되물으세요
@@ -1228,7 +1407,7 @@ SUMMARY: 64 passed, 0 failed
 
   <h2>6. 이 페이지에서 확인할 수 있는 것 / 없는 것</h2>
   <ul>
-    <li><b>확인 가능</b>: 이번 주(<code>week_start 2026-12-20</code>) 순위·score, 6개 AI 표면별 언급 횟수(mentions/trials), 최근 4주 순위 이력, 인용 답변 수·출처 유형·도메인, 2026-51주 대비 변동, 화면 수치와의 1:1 대조, 오류 화면 문구, 테스트 통과 로그.</li>
+    <li><b>확인 가능</b>: 이번 주(<code>week_start 2026-12-20</code>) 순위·score, 6개 AI 표면별 언급 횟수(mentions/trials), 최근 4주 순위 이력, 인용 답변 수·출처 유형·도메인, 2026-51주 대비 변동, 화면 수치와의 1:1 대조, 다른 카테고리 3개(공기청정기·커피머신·호텔)의 원문 대조와 예시 판정(§1-2), 왕복 감사 Before/After 판정(§1-3), 실제 오류 발생→안내→복구 기록(§4-2), 오류 화면 문구, 테스트 통과 로그.</li>
     <li><b>확인 불가</b>: 제품의 품질·안전성·판매량·가격 적정성, AI 답변의 사실 여부, 2026-51주의 AI별 4주 언급(API가 과거 주차 matrix를 제공하지 않음). “유통기한” 판정은 이번 주 순위·지난주 순위·4주 언급 합계만 대조한 자체 계산입니다.</li>
     <li>이전 버전의 등급(V·C·S·T)과 답변 유사도(%) 표기는 3차 개편에서 화면에서 제거했습니다. 남은 파생 지표는 1위 격차 %, 출처 유형 HHI, 별칭 병합 후 최다 언급 계열 수, 유통기한 판정이며 모두 위 원문 수치에서 계산 과정을 보여 줍니다.</li>
   </ul>

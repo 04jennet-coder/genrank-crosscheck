@@ -14,10 +14,23 @@ from __future__ import annotations
 import html
 import json
 import hashlib
+import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 KEY = "products-baby-nursery"
+OTHER_KEYS = [
+    ("products-home-air", "② 공기청정기 · 냉난방 가전"),
+    ("products-home-coffee-machines", "③ 커피머신"),
+    ("places-accommodations", "④ 호텔 · 숙박"),
+]
+
+
+def _bse():
+    spec = importlib.util.spec_from_file_location("bse_verify", ROOT / "scripts" / "build_static_example.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def esc(v) -> str:
@@ -130,6 +143,168 @@ def li(items):
     return "\n".join(items)
 
 
+def build_other_rows(p, a51, dcat):
+    """Generic raw ↔ shown comparison rows for the 3 other categories (air / coffee / hotel)."""
+    raw = p["raw"]
+    v = p["verdict"]
+    rows = []
+
+    def add(label, route, path, raw_value, shown, calc, ok):
+        rows.append((label, route, path, raw_value, shown, calc, ok))
+
+    rk = raw["rankings"]
+    first = rk["rankings"][0]
+    second = rk["rankings"][1] if len(rk["rankings"]) > 1 else None
+    add("종합 1위 이름", "rankings", "rankings[0].name", first["name"], v["leader"]["name"], "", first["name"] == v["leader"]["name"])
+    add("종합 1위 score", "rankings", "rankings[0].score", fmt_num(first["score"], 4), fmt_num(v["leader"]["score"], 4), "", fmt_num(first["score"], 4) == fmt_num(v["leader"]["score"], 4))
+    if second:
+        add("2위 이름·score", "rankings", "rankings[1].{name, score}", f'{second["name"]} {fmt_num(second["score"], 4)}',
+            f'{v["rank_gap"]["runner_up"]} {fmt_num(v["rank_gap"]["runner_up_score"], 4)}', "",
+            second["name"] == v["rank_gap"]["runner_up"] and fmt_num(second["score"], 4) == fmt_num(v["rank_gap"]["runner_up_score"], 4))
+        gap = (first["score"] - second["score"]) / first["score"] * 100
+        add("1위 격차 %", "rankings", "계산: (rankings[0].score − rankings[1].score) / rankings[0].score × 100",
+            f'{fmt_num(first["score"], 4)}, {fmt_num(second["score"], 4)}', f'{v["rank_gap"]["gap_pct"]}%', f'{gap:.1f}%',
+            abs(gap - float(v["rank_gap"]["gap_pct"])) < 0.05)
+    r51 = a51["rankings"][0]
+    add("2026-51주 1위", "archive 2026-12-13", "rankings[0].{name, score}", f'{r51["name"]} {fmt_num(r51["score"], 4)}',
+        f'{dcat["leader_from"]} {fmt_num(dcat.get("score_from"), 4)}', f'data/archive/2026-12-13/{p["category"]["key"]}.json',
+        r51["name"] == dcat["leader_from"] and abs(float(r51["score"]) - float(dcat["score_from"])) < 1e-6)
+    add("51→52 변동", "diff.json", "categories[key].{leader_from, leader_to, flipped}", f'{r51["name"]} → {first["name"]}',
+        f'{dcat["leader_from"]} → {dcat["leader_to"]} · 역전 {dcat["flipped"]}', f'격차 {dcat["gap_from_pct"]}% → {dcat["gap_to_pct"]}%',
+        dcat["leader_from"] == r51["name"] and dcat["leader_to"] == first["name"])
+    ans = raw["citations"]["answers"]
+    sum_c = sum(x["cited_answers"] for x in ans); sum_a = sum(x["answers"] for x in ans)
+    t = p["citations"]["totals"]
+    add("인용 답변 / 답변", "citations", "answers[].{answers, cited_answers} 합", f'cited {sum_c} / answers {sum_a}', f'{t["cited_answers"]} / {t["answers"]}', "",
+        sum_c == t["cited_answers"] and sum_a == t["answers"])
+    type_sums = {}
+    for ty in raw["citations"]["types"]:
+        resp = sum(m["responses"] for m in ty["by_model"])
+        if resp:
+            type_sums[ty["type"]] = resp
+    total_t = sum(type_sums.values())
+    hhi = sum((r / total_t) ** 2 for r in type_sums.values())
+    ix = p["citations"]["index"]
+    add("출처 유형 HHI", "citations", "types[].by_model[].responses 합 → 비중 제곱합 (계산)",
+        "type responses: " + ", ".join(f"{k} {v}" for k, v in type_sums.items()), ix["hhi"], f"HHI = Σ(r/{total_t})² = {hhi:.3f}",
+        abs(hhi - float(ix["hhi"])) < 0.001)
+    dom = raw["citations"]["domains"][0]
+    add("최다 인용 도메인", "citations", "domains[0].{domain, responses}", f'{dom["domain"]} {dom["responses"]}답변',
+        f'{ix["top_domain"]["domain"]} {ix["top_domain"]["responses"]}답변',
+        f'점유 {dom["responses"] / sum_c * 100:.1f}% = {dom["responses"]}/{sum_c}',
+        dom["domain"] == ix["top_domain"]["domain"] and abs(dom["responses"] / sum_c * 100 - float(ix["top_domain"]["share_pct"])) < 0.1)
+    tn = ix.get("top_named_type")
+    if tn:
+        named_sums = {k: v for k, v in type_sums.items() if k != "other"}
+        top_named = max(named_sums.items(), key=lambda kv: kv[1]) if named_sums else None
+        if top_named:
+            raw_pct = top_named[1] / sum_c * 100
+            add("최다 구체 유형 비율", "citations", "types[top_named].by_model[].responses 합 ÷ answers[].cited_answers 합",
+                f'{top_named[0]} {top_named[1]} / {sum_c} = {raw_pct:.1f}%', f'{tn["label"]} {tn["cited_pct"]}%', "",
+                top_named[0] == tn["type"] and abs(raw_pct - float(tn["cited_pct"])) < 0.1)
+    mrows = sorted(p["matrix"]["rows"], key=lambda r: -int((r.get("total") or {}).get("mentions") or 0))
+    top4 = mrows[0]
+    win = p["matrix"].get("window") or {}
+    add("4주 언급 합계 1위", "matrix", "rows[].total.mentions 최대", f'{top4["name"]} {top4["total"]["mentions"]}',
+        f'{top4["name"]} {top4["total"]["mentions"]}회', f"4주 창 {win.get('from_week', '')}~{win.get('to_week', '')}", True)
+    return rows
+
+
+def other_categories_section(bse):
+    """§1-2: raw ↔ shown tables + example rebuttal/round-trip results for air / coffee / hotel."""
+    diff = json.loads((ROOT / "data/diff.json").read_text(encoding="utf-8"))
+    blocks = []
+    total_ok = 0
+    total_rows = 0
+    for key, tab in OTHER_KEYS:
+        p = json.loads((ROOT / f"data/featured/{key}.json").read_text(encoding="utf-8"))
+        a51 = json.loads((ROOT / f"data/archive/2026-12-13/{key}.json").read_text(encoding="utf-8"))
+        dcat = next(c for c in diff["categories"] if c["key"] == key)
+        ex = next(e for e in bse.EXAMPLES if e["key"] == key)
+        rows = build_other_rows(p, a51, dcat)
+        n_ok = sum(1 for r in rows if r[6])
+        total_ok += n_ok
+        total_rows += len(rows)
+        table = "\n".join(
+            f'<tr class="{"ok" if ok else "warn"}"><td>{esc(label)}</td><td><code>{esc(route)}</code><br><code>{esc(path)}</code></td>'
+            f'<td><code>{esc(rawv)}</code></td><td><b>{esc(shown)}</b></td><td>{esc(calc)}</td><td>{"✓ 일치" if ok else "∅ 확인 필요"}</td></tr>'
+            for (label, route, path, rawv, shown, calc, ok) in rows)
+        a = bse.analyze(p, ex["text"], dcat)
+        rt = bse.analyze_roundtrip(p, ex["text"], ex["second"], dcat)
+        v = p["verdict"]
+        ix = p["citations"]["index"]
+        surfaces = " · ".join(f'{s["name"]}: {s["top_name"]} {s["top_mentions"]}/{s["trials"]}' for s in v.get("per_surface", []))
+        omitted = " · ".join(f'{o["name"]}({o["why"]})' for o in a["omitted"]) or "없음"
+        rt_rows = " · ".join(f'{it["name"]} {it["label"]}' for it in rt["items"])
+        top4_name = sorted(p["matrix"]["rows"], key=lambda r: -int((r.get("total") or {}).get("mentions") or 0))[0]["name"]
+        blocks.append(f"""
+  <div class="card" id="other-{esc(key)}">
+    <h3 style="margin-top:0">{esc(tab)} — <code>{esc(key)}</code></h3>
+    <p class="meta">측정 주 <b>{esc(p['week']['week_label'])}</b> (week_start {esc(p['week']['week_start'])}, 방법론 v{esc(p['week']['methodology_version'])}) · 원문 발췌 해시 <b>{esc(p['meta'].get('raw_digest_8', '—'))}</b> · 스냅샷 생성 {esc(p['meta'].get('generated_at', ''))} · 출처: <a href="{esc(p.get('source_url', 'https://www.genrank.com/ko-kr'))}" target="_blank" rel="noopener">GenRank.com</a></p>
+    <p><b>원문 ↔ 화면 대조 {n_ok}/{len(rows)} 일치</b> — {esc(p['category']['name_ko'])} · 종합 1위 <b>{esc(v['leader']['name'])}</b> {fmt_num(v['leader']['score'], 4)} · 2위 {esc(v['rank_gap']['runner_up'])} {fmt_num(v['rank_gap']['runner_up_score'], 4)} · 1위 격차 {v['rank_gap']['gap_pct']}% · 51→52: {esc(dcat['text'])}</p>
+    <p class="meta">6개 AI 최다 언급 (최근 4주 · 답변 32개/표면) — {esc(surfaces)}</p>
+    <p class="meta">인용 답변 {p['citations']['totals']['cited_answers']} / {p['citations']['totals']['answers']} · 최다 구체 유형 {esc(ix['top_named_type']['label'])} {ix['top_named_type']['cited_pct']}% · 최다 도메인 {esc(ix['top_domain']['domain'])} {ix['top_domain']['share_pct']}% · 유형 HHI {ix['hhi']} · 4주 언급 합계 1위 {esc(top4_name)}</p>
+    <div class="wrap"><table><thead><tr><th>화면에 보이는 값</th><th>API 라우트 · 필드 경로</th><th>원문 값</th><th>화면 표시 값</th><th>계산식</th><th>일치</th></tr></thead><tbody>
+{table}
+    </tbody></table></div>
+    <p style="margin-top:10px"><b>예시 답 판정</b> — 1차 답: “{esc(ex['text'])}”</p>
+    <ul>
+      <li>답의 1순위 <b>{esc(a['primary']['display'] if a['primary'] else '—')}</b> · 유통기한 판정 <b>{esc(a['verdict'])}</b> (지목 ‘{esc(a['claim']['display'] if a['claim'] else '—')}’, {esc(a['claimed_by'])} 기준)</li>
+      <li>① 누락: {esc(omitted)}</li>
+      <li>② 유통기한 판정 근거: 답의 1순위가 1위였던 가장 최근 주 {esc(a.get('last_top_label') or '—')} · 4주 합계 {esc(a['claim']['display'] if a['claim'] else '—')} {a.get('claimed_total4', 0)}회({a.get('claimed_rank4', '—')}위) vs 1위 {esc(v['leader']['name'])} {a.get('leader_total4', 0)}회({a.get('leader_rank4', '—')}위)</li>
+      <li>③ 쏠림: 인용 답변 {p['citations']['totals']['cited_answers']}개 중 {ix['top_named_type']['responses']}개({ix['top_named_type']['cited_pct']}%)가 {esc(ix['top_named_type']['label'])} 출처 · 최다 도메인 {esc(ix['top_domain']['domain'])} {ix['top_domain']['share_pct']}% · HHI {ix['hhi']} · 받으신 답에서 찾은 출처: {esc(bse._src_summary(a['text_types']))}</li>
+      <li><b>왕복 감사</b> — 2차 답: “{esc(ex['second'])}” → <b>{esc(rt['overall'])}</b> ({esc(rt_rows)})</li>
+    </ul>
+  </div>""")
+    return "\n".join(blocks), total_ok, total_rows
+
+
+def roundtrip_section(bse):
+    """§1-3: the round-trip audit (1차 답 → 2차 답 Before/After) as plain static text."""
+    blocks = []
+    for ex in bse.EXAMPLES:
+        p = json.loads((ROOT / f"data/featured/{ex['key']}.json").read_text(encoding="utf-8"))
+        diff = json.loads((ROOT / "data/diff.json").read_text(encoding="utf-8"))
+        dcat = next(c for c in diff["categories"] if c["key"] == ex["key"])
+        rt = bse.analyze_roundtrip(p, ex["text"], ex["second"], dcat)
+        rows = "\n".join(
+            f'<tr><td><b>{esc(it["name"])}</b></td><td>{esc(it["before"])}</td><td>{esc(it["after"])}</td>'
+            f'<td>{"<b style=\"color:#17633d\">" if it["status"] in ("fixed", "kept") else "<b style=\"color:#8a5a00\">"}{esc(it["label"])}</b></td></tr>'
+            for it in rt["items"])
+        tail = ""
+        if rt["questions"]:
+            tail = "<p><b>2차 반문</b></p><ol>" + "".join(f"<li>{esc(q)}</li>" for q in rt["questions"]) + "</ol>"
+        else:
+            tail = f"<p><b>{esc(rt['closing'])}</b></p>"
+        blocks.append(f"""
+  <div class="card" id="rt-{esc(ex['id'])}">
+    <h3 style="margin-top:0">{esc(ex['num'])} {esc(ex['tab'])} ({esc(ex['key'])}) — <span style="color:{'#17633d' if rt['overall_tone'] == 'ok' else '#8a5a00'}">{esc(rt['overall'])}</span></h3>
+    <p><b>1차 답</b> “{esc(ex['text'])}”</p>
+    <p><b>2차 답</b> “{esc(ex['second'])}”</p>
+    <div class="wrap"><table><thead><tr><th>점검 항목</th><th>1차 답 (Before)</th><th>2차 답 (After)</th><th>판정</th></tr></thead><tbody>
+{rows}
+    </tbody></table></div>
+    {tail}
+    <p class="meta">{esc(rt['note'])}</p>
+  </div>""")
+    return "\n".join(blocks)
+
+
+def recovery_section():
+    """§4-2: real error → guidance → recovery evidence recorded by tests/qa_error_recovery.py."""
+    path = ROOT / "docs/error_recovery.json"
+    if not path.exists():
+        return "<p class=\"meta\">(docs/error_recovery.json 없음 — tests/qa_error_recovery.py 실행 후 build_verify.py를 다시 실행합니다)</p>"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    rows = "\n".join(
+        f'<tr><td><b>{esc(c["name"])}</b></td><td><code>{esc(c["trigger"])}</code></td><td>{esc(c["error_state"])}</td>'
+        f'<td>{esc(c["guidance"])}</td><td>{esc(c["recovery"])}</td><td>{"✓ 재현" if c["ok"] else "✗ 실패"} · {esc(c["evidence"])}</td></tr>'
+        for c in doc.get("cases", []))
+    return (f'<p class="meta">실측 시각 {esc(doc.get("ran_at", ""))} · {esc(doc.get("note", ""))}</p>'
+            f'<div class="wrap"><table><thead><tr><th>상황</th><th>발생(재현)</th><th>오류 화면 · 상태 텍스트</th>'
+            f'<th>안내 문구</th><th>복구 결과</th><th>실측</th></tr></thead><tbody>\n{rows}\n</tbody></table></div>')
+
+
 def build():
     p = json.loads((ROOT / f"data/featured/{KEY}.json").read_text(encoding="utf-8"))
     a51 = json.loads((ROOT / f"data/archive/2026-12-13/{KEY}.json").read_text(encoding="utf-8"))
@@ -143,6 +318,11 @@ def build():
     file_sha = hashlib.sha256(file_bytes).hexdigest()
     rows = build_rows(p, a51, dcat)
     n_ok = sum(1 for r in rows if r[6])
+
+    bse = _bse()
+    other_html, other_ok, other_total = other_categories_section(bse)
+    rt_html = roundtrip_section(bse)
+    recovery_html = recovery_section()
 
     table = "\n".join(
         f'<tr class="{"ok" if ok else "warn"}"><td>{esc(label)}</td><td><code>{esc(route)}</code><br><code>{esc(path)}</code></td>'
@@ -231,7 +411,7 @@ def build():
 <main>
   <header>
     <h1>반문 — 정적 검증 페이지 <small style="font-weight:500;color:var(--muted)">(JavaScript 없이 읽는 증거)</small></h1>
-    <p class="meta">측정 주 <b>2026-52주</b> (week_start <b>2026-12-20</b>, 방법론 <b>v7.2</b>, GenRank.com API v2 · {esc(p["meta"].get("api_version"))}) · 스냅샷 생성 {esc(p["meta"].get("generated_at"))} · 대표 카테고리 <b>유아 가구 및 아기침대</b> (<code>{KEY}</code>)<br>
+    <p class="meta">측정 주 <b>2026-52주</b> (week_start <b>2026-12-20</b>, 방법론 <b>v7.2</b>, GenRank.com API v2 · {esc(p["meta"].get("api_version"))}) · 스냅샷 생성 {esc(p["meta"].get("generated_at"))} · 대표 카테고리 <b>유아 가구 및 아기침대</b> (<code>{KEY}</code>) · 추가 검증 사례: 공기청정기 · 커피머신 · 호텔 (§1-2) · 왕복 감사 정적 예시 (§1-3) · 실제 오류 복구 기록 (§4-2)<br>
     출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님 · 이 페이지의 모든 값은 저장소 파일에서 <code>scripts/build_verify.py</code>가 그대로 읽어 만들었습니다. · <a href="./">반문 앱으로 돌아가기</a></p>
   </header>
 
@@ -253,6 +433,14 @@ def build():
     </tbody>
   </table>
   </div>
+
+  <h2>1-2. 다른 카테고리 검증 사례 3개 — 공기청정기 · 커피머신 · 호텔 ({other_ok}/{other_total}행 일치)</h2>
+  <p class="meta">아기침대 외 서로 다른 도메인 3개 카테고리의 2026-52주 스냅샷(<code>data/featured/*.json</code>)과 API 원문을 같은 규칙으로 대조한 표입니다. 각 카드의 예시 답 판정은 첫 화면 정적 예시 ②③④와 같은 입력입니다.</p>
+{other_html}
+
+  <h2>1-3. 왕복 감사(2차 답변 재검증) 정적 예시 — 4개 카테고리 Before/After</h2>
+  <p class="meta">반문 3개를 보낸 뒤 받은 AI의 2차 답을 1차 답과 대조한 결과입니다. 판정 규칙: ① 누락 1위 보완(2차 답 등장 여부) · ② 유통기한(최상급 주장 브랜드가 이번 주 1위로 교정됐는지) · ③ 출처 보강(제조사 공식·인증·공공 자료 등장, 또는 출처 유형 증가). 모든 값은 <code>scripts/build_static_example.py</code>의 <code>analyze_roundtrip()</code>로 다시 계산할 수 있습니다.</p>
+{rt_html}
 
   <h2>2. GenRank.com API v2 원문 JSON 발췌 (<code>payload.raw</code>)</h2>
   <p class="meta">호출 엔드포인트:</p>
@@ -287,6 +475,10 @@ def build():
 {error_html}
   </tbody></table></div>
 
+  <h2 id="recovery">4-2. 실제 오류 발생 → 안내 문구 → 복구 결과 (실측)</h2>
+  <p class="meta"><code>?mock=</code> 시뮬레이션이 아닌 실제 실패 경로를 360px 헤드리스 Chromium으로 재현한 기록입니다. 테스트 스크립트: <code>tests/qa_error_recovery.py</code> → <code>docs/error_recovery.json</code>.</p>
+{recovery_html}
+
   <h2>5. 테스트 · 360px 모바일 QA 로그 (실행 원문)</h2>
   <h3>단위 테스트 — <code>python3 -m unittest discover -s tests -v</code> (<code>docs/unittest.log</code>)</h3>
   <pre>{esc(unittest_log)}</pre>
@@ -297,7 +489,7 @@ def build():
 
   <h2>6. 이 페이지에서 확인할 수 있는 것 / 없는 것</h2>
   <ul>
-    <li><b>확인 가능</b>: 이번 주(<code>week_start 2026-12-20</code>) 순위·score, 6개 AI 표면별 언급 횟수(mentions/trials), 최근 4주 순위 이력, 인용 답변 수·출처 유형·도메인, 2026-51주 대비 변동, 화면 수치와의 1:1 대조, 오류 화면 문구, 테스트 통과 로그.</li>
+    <li><b>확인 가능</b>: 이번 주(<code>week_start 2026-12-20</code>) 순위·score, 6개 AI 표면별 언급 횟수(mentions/trials), 최근 4주 순위 이력, 인용 답변 수·출처 유형·도메인, 2026-51주 대비 변동, 화면 수치와의 1:1 대조, 다른 카테고리 3개(공기청정기·커피머신·호텔)의 원문 대조와 예시 판정(§1-2), 왕복 감사 Before/After 판정(§1-3), 실제 오류 발생→안내→복구 기록(§4-2), 오류 화면 문구, 테스트 통과 로그.</li>
     <li><b>확인 불가</b>: 제품의 품질·안전성·판매량·가격 적정성, AI 답변의 사실 여부, 2026-51주의 AI별 4주 언급(API가 과거 주차 matrix를 제공하지 않음). “유통기한” 판정은 이번 주 순위·지난주 순위·4주 언급 합계만 대조한 자체 계산입니다.</li>
     <li>이전 버전의 등급(V·C·S·T)과 답변 유사도(%) 표기는 3차 개편에서 화면에서 제거했습니다. 남은 파생 지표는 1위 격차 %, 출처 유형 HHI, 별칭 병합 후 최다 언급 계열 수, 유통기한 판정이며 모두 위 원문 수치에서 계산 과정을 보여 줍니다.</li>
   </ul>
