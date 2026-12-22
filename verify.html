@@ -1432,7 +1432,7 @@ PASS hero category chips &gt;= 6 — 8
 PASS home asof week+source — 이번 주 측정: 2026-52주 (2026-12-20 측정) · 방법론 v7.2 · 카테고리 622개 · 출처: GenRank.com
 PASS week diff panel visible — 2026-51주 → 2026-52주
 PASS diff rows &gt;= 4 — 8
-PASS diff has baby flip (꿈비 → 도노도노) — 공기청정기 및 냉난방 가전 예시 Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%) 강 원문 정수기 
+PASS diff has baby flip (꿈비 → 도노도노) — 공기청정기 및 냉난방 가전 예시 Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%) 강 GenRank
 PASS static example report visible on home
 PASS static example has 4 category blocks × 3 cards (누락·유통기한·쏠림) — 4
 PASS static example numbers match snapshot — …
@@ -1482,7 +1482,7 @@ PASS rebuttal card canvas drawn — 290626
 PASS copy prompt button works — 질문을 복사했어요
 PASS save answer toast + label — 저장했어요 — 다음 주 변동에서 내 답의 1순위를 먼저 짚어 드려요
 PASS save interest toggles — ★ 관심 저장됨
-PASS home saved list shows ★ 아기침대 with diff — ★ 유아 가구 및 아기침대 꿈비 → 도노도노 (1위 역전 · 격차 0.7% → 8.2%) 강 원문
+PASS home saved list shows ★ 아기침대 with diff — ★ 유아 가구 및 아기침대 꿈비 → 도노도노 (1위 역전 · 격차 0.7% → 8.2%) 강 GenRank 원문
 PASS 2026-51 week summary renders — 반문 · 주차 고정 기록 유아 가구 및 아기침대 2026-51주 · 2026-12-13 측정 · 방법론 v7
 PASS 2026-51 summary has diff 1위 역전
 PASS mock 404 error card — 시연용 시뮬레이션 (mock=404) 오류 상태를 재현한 화면입니다. 배너가 없으면 실제 API 응답으로 동작합니다. 🧾 이 
@@ -1500,7 +1500,7 @@ PASS live API payload digest present — 7110dac7
 PASS no mock banner on live path
 PASS coffee round-trip partial 2/3 + 2차 반문 — 1
 PASS coffee example primary is 필립스 1200 시리즈 (appearance order)
-PASS 5차 above-the-fold: 360×800에서 입력란·버튼이 첫 화면에 — (232, 410)
+PASS 5차 above-the-fold: 360×800에서 입력란·버튼이 첫 화면에 — (277, 455)
 PASS 5차 입력란이 설명·증거 요약보다 위 (above-the-fold)
 PASS 5차 재방문 패널+정적 문구(JS 없이도)
 PASS 5차 재방문: 51주 저장 반문 → 이번 주 1위 바뀜 표시 — 저장한 반문 · 유아 가구 및 아기침대 — 1순위 꿈비 저장 2026-51주 · 저장 당시 1위 꿈비 1위 바뀜: 저장 당시 
@@ -1514,6 +1514,14 @@ PASS 6차 지켜보기 클릭 → 버튼 &#x27;12월 28일에 확인&#x27; + gc_
 PASS 6차 지켜보기 저장 후 재방문 패널: &#x27;지켜보는 품목&#x27; + 요약 — (&#x27;지켜보는 품목 · 가구 — 이케아 → 한샘 저장 2026-52주 · 저장 당시 1위 한샘 &#x27;, &#x27;내가 저장한 반문 0건 · 지켜보는 품목 1개 · 이번 주에 1위가 바뀐 반문 0건 · 관심 카테고리 0개 &#x27;)
 PASS 6차 diff 목록 중복 없음(예시 3개가 두 번 나오지 않음) — [&#x27;공기청정기 및 냉난방 가전 예시&#x27;, &#x27;정수기 예시&#x27;, &#x27;헤어케어 예시&#x27;, &#x27;호텔 및 숙박&#x27;, &#x27;유아 가구 및 아기침대&#x27;, &#x27;세제 및 청소용품&#x27;]
 PASS 6차 빈말 0건(추상 형용사 미사용)
+PASS 7차 첫 화면 순서: #findingPanel → #blindExample → #revisitPanel → #heroEvidence
+PASS 7차 발견 패널: 5차 수치 312·293(93.9%)·8,840·1,953(22.1%) 전진
+PASS 7차 발견 패널 → #blindExample 연결 링크
+PASS 7차 발견 표 4행 각각 GenRank.com 품목 원문 링크(GenRank 원문) — [&#x27;https://www.genrank.com/ko-kr/c/places-accommodations&#x27;, &#x27;https://www.genrank.com/ko-kr/c/products-baby-nursery&#x27;, &#x27;https://www.genrank.com/ko-kr/c/products-home-air&#x27;, &#x27;https://www.genrank.com/ko-kr/c/products-home-coffee-machines&#x27;]
+PASS 7차 정적 블라인드 예시 옆 아기침대 GenRank.com 원문 링크
+PASS 7차 감시판 5행 각각 GenRank.com 품목 원문 링크 — [&#x27;https://www.genrank.com/ko-kr/c/products-home-furniture&#x27;, &#x27;https://www.genrank.com/ko-kr/c/products-food-instant&#x27;, &#x27;https://www.genrank.com/ko-kr/c/products-baby-educational-toys&#x27;, &#x27;https://www.genrank.com/ko-kr/c/products-fashion-bags&#x27;, &#x27;https://www.genrank.com/ko-kr/c/products-home-coffee-machines&#x27;]
+PASS 7차 360px 발견 표 카드형(가로 오버플로 없음) — 294
+PASS 7차 홈 예시 칩 한 줄 스크롤(첫 화면 높이 절약)
 PASS 6차 결과 첫 줄: &#x27;이 답에는 이번 주 … 1위가 없습니다&#x27; + 192편 중 31편에만 — 이 답에는 이번 주 유아 가구 및 아기침대 1위가 없습니다.  AI 6곳의 답 192편 중 31편에만 나온 이름입니다. 이름을 알려 주지 말고 되물어 보세요.  2026-52주(2026-12-20 측정) · 1·2위
 PASS 6차 한 줄 측정 주·GenRank 원문
 PASS 6차 1위 이름 가림(●●●●) + 이름 바로 보기 버튼 — ●●●●
@@ -1554,11 +1562,12 @@ PASS verify.html has real error recovery evidence
 PASS touch targets &gt;= 44px — [[&#x27;.back-btn&#x27;, 44], [&#x27;#auditRunBtn&#x27;, 46], [&#x27;#saveInterestBtn&#x27;, 44], [&#x27;#saveAnswerBtn&#x27;, 44], [&#x27;.share-actions .btn&#x27;, 52], [&#x27;#askBlock [data-copyq]&#x27;, 44], [&#x27;#roundtripRunBtn&#x27;, 46], [&#x27;#roundtripExampleBtn&#x27;, 46]]
 PASS 1024px home no horizontal overflow
 PASS 1024px home: watch board 5 rows + blind static visible
+PASS 1024px home: finding table 4 columns + GenRank links
 PASS 1024px result no horizontal overflow
 PASS 1024px result: blind block first line + 3 cards
 PASS no console errors
 
-SUMMARY: 130 passed, 0 failed
+SUMMARY: 139 passed, 0 failed
 </pre>
 
   <h2>6. 이 페이지에서 확인할 수 있는 것 / 없는 것</h2>
