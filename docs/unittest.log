@@ -45,6 +45,6 @@ test_verify_html_has_category_links (test_verdict.TestRebuttalStaticEvidence.tes
 test_verify_html_has_raw_table_and_digest (test_verdict.TestRebuttalStaticEvidence.test_verify_html_has_raw_table_and_digest) ... ok
 
 ----------------------------------------------------------------------
-Ran 45 tests in 0.090s
+Ran 45 tests in 0.509s
 
 OK
