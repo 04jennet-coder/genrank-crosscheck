@@ -1,6 +1,6 @@
-PASS home hero headline (빼놓은 1위) — AI가 빼놓은 1위, 스스로 말하게 해 보세요
+PASS home hero headline (되물으세요) — AI 추천 답, 사기 전에 한 번 되물으세요
 PASS home has audit textarea+button
-PASS audit button label 빠진 1위 찾기 — 빠진 1위 찾기
+PASS audit button label 반문 만들기 — 반문 만들기
 PASS 4 example answer chips — 4
 PASS hero category chips >= 6 — 8
 PASS home asof week+source — 이번 주 측정: 2026-52주 (2026-12-20 측정) · 방법론 v7.2 · 카테고리 622개 · 출처: GenRank.com
@@ -74,43 +74,20 @@ PASS live API payload digest present — 7110dac7
 PASS no mock banner on live path
 PASS coffee round-trip partial 2/3 + 2차 반문 — 1
 PASS coffee example primary is 필립스 1200 시리즈 (appearance order)
-PASS 5차 above-the-fold: 360×800에서 입력란·버튼이 첫 화면에 — (277, 455)
+PASS 5차 above-the-fold: 360×800에서 입력란·버튼이 첫 화면에 — (232, 410)
 PASS 5차 입력란이 설명·증거 요약보다 위 (above-the-fold)
 PASS 5차 재방문 패널+정적 문구(JS 없이도)
 PASS 5차 재방문: 51주 저장 반문 → 이번 주 1위 바뀜 표시 — 저장한 반문 · 유아 가구 및 아기침대 — 1순위 꿈비 저장 2026-51주 · 저장 당시 1위 꿈비 1위 바뀜: 저장 당시 
-PASS 5차 재방문 요약: 저장한 반문 1건 · 1위가 바뀐 반문 1건 — 내가 저장한 반문 1건 · 지켜보는 품목 0개 · 이번 주에 1위가 바뀐 반문 1건 · 관심 카테고리 0개 — 매주 월요일 새 측정 주가 반영되
-PASS 5차 발견 패널: '1위 이름조차 답 5편 중 1편' + 수치
+PASS 5차 재방문 요약: 저장한 반문 1건 · 1위가 바뀐 반문 1건 — 내가 저장한 반문 1건 · 이번 주에 1위가 바뀐 반문 1건 · 관심 카테고리 0개 — 매주 월요일 새 측정 주가 반영되면 여기서 먼저 짚어 드
+PASS 5차 발견 패널: 'AI는 1위를 알고도' + 수치
 PASS 5차 발견 패널 → /unsaid 링크
 PASS 5차 첫 화면 → 카테고리 고유 주소 링크 (4 + 전체)
-PASS 6차 감시판(저장 0건 빈 상태): 1위가 바뀔 수 있는 품목 5개 + 수치 — 다음 주에 1위가 바뀔 수 있는 품목 5개  지난주 1·2위 차이가 3% 미만이던 11개 품목 중 9개가 이번 주 1위를 내줬습니다. 지금 3% 미만인 품목은 8
-PASS 6차 감시판 5행 + 지켜보기 버튼 5개 — 5
-PASS 6차 지켜보기 클릭 → 버튼 '12월 28일에 확인' + gc_answers_v2에 watch 저장 — ('12월 28일에 확인', ['products-home-furniture:watch:2026-12-20'])
-PASS 6차 지켜보기 저장 후 재방문 패널: '지켜보는 품목' + 요약 — ('지켜보는 품목 · 가구 — 이케아 → 한샘 저장 2026-52주 · 저장 당시 1위 한샘 ', '내가 저장한 반문 0건 · 지켜보는 품목 1개 · 이번 주에 1위가 바뀐 반문 0건 · 관심 카테고리 0개 ')
-PASS 6차 diff 목록 중복 없음(예시 3개가 두 번 나오지 않음) — ['공기청정기 및 냉난방 가전 예시', '정수기 예시', '헤어케어 예시', '호텔 및 숙박', '유아 가구 및 아기침대', '세제 및 청소용품']
-PASS 6차 빈말 0건(추상 형용사 미사용)
-PASS 7차 첫 화면 순서: #findingPanel → #blindExample → #revisitPanel → #heroEvidence
-PASS 7차 발견 패널: 5차 수치 312·293(93.9%)·8,840·1,953(22.1%) 전진
-PASS 7차 발견 패널 → #blindExample 연결 링크
-PASS 7차 발견 표 4행 각각 GenRank.com 품목 원문 링크(GenRank 원문) — ['https://www.genrank.com/ko-kr/c/places-accommodations', 'https://www.genrank.com/ko-kr/c/products-baby-nursery', 'https://www.genrank.com/ko-kr/c/products-home-air', 'https://www.genrank.com/ko-kr/c/products-home-coffee-machines']
-PASS 7차 정적 블라인드 예시 옆 아기침대 GenRank.com 원문 링크
-PASS 7차 감시판 5행 각각 GenRank.com 품목 원문 링크 — ['https://www.genrank.com/ko-kr/c/products-home-furniture', 'https://www.genrank.com/ko-kr/c/products-food-instant', 'https://www.genrank.com/ko-kr/c/products-baby-educational-toys', 'https://www.genrank.com/ko-kr/c/products-fashion-bags', 'https://www.genrank.com/ko-kr/c/products-home-coffee-machines']
-PASS 7차 360px 발견 표 카드형(가로 오버플로 없음) — 294
-PASS 7차 홈 예시 칩 한 줄 스크롤(첫 화면 높이 절약)
-PASS 6차 결과 첫 줄: '이 답에는 이번 주 … 1위가 없습니다' + 192편 중 31편에만 — 이 답에는 이번 주 유아 가구 및 아기침대 1위가 없습니다.  AI 6곳의 답 192편 중 31편에만 나온 이름입니다. 이름을 알려 주지 말고 되물어 보세요.  2026-52주(2026-12-20 측정) · 1·2위
-PASS 6차 한 줄 측정 주·GenRank 원문
-PASS 6차 1위 이름 가림(●●●●) + 이름 바로 보기 버튼 — ●●●●
-PASS 6차 어느 AI 답인가요? 버튼 6개 — 6
-PASS 6차 AI 선택 시 둘째 줄 바뀜 (네이버 AI 탭 32번 중 7번) — 네이버 AI 탭은 최근 4주 32번 중 7번 그 이름을 말했습니다. 이름을 알려 주지 말고 되물어 보세요.
-PASS 6차 ChatGPT 선택: 32번 중 5번 — ChatGPT는 최근 4주 32번 중 5번 그 이름을 말했습니다. 이름을 알려 주지 말고 되물어 보세요.
-PASS 6차 판정 1: 이름 안 알려주고 도노도노 나옴 → 스스로 꺼냄 — 스스로 꺼냄
-도노도노를 이름을 듣지 않고도 꺼냈습니다.
-PASS 6차 이름 바로 보기 → 도노도노 공개 — 도노도노
-PASS 6차 판정 2: 공개 후 나옴 → 이름을 대자 꺼냄 — 이름을 대자 꺼냄
-도노도노를 먼저 말해 준 뒤에야 나왔습니다.
-PASS 6차 판정 3: 이름 알려줘도 안 나옴 → 끝까지 꺼내지 않음 — 끝까지 꺼내지 않음
-이름을 알려 줘도 도노도노를 추천에 넣지 않았습니다.
-PASS 6차 결과(#auditReport)가 붙여넣기 상자(.paste-box)보다 DOM에서 위
-PASS 6차 이름 없는 반문 복사 버튼 존재
+PASS 8차 발견 표 4행 각각 GenRank.com 품목 원문 링크(GenRank 원문) — ['https://www.genrank.com/ko-kr/c/places-accommodations', 'https://www.genrank.com/ko-kr/c/products-baby-nursery', 'https://www.genrank.com/ko-kr/c/products-home-air', 'https://www.genrank.com/ko-kr/c/products-home-coffee-machines']
+PASS 8차 발견 표 헤더 4열(품목·1위·나온 답·GenRank.com 원문)
+PASS 8차 360px 발견 표 카드형(폭 330px 이하·가로 오버플로 없음)
+PASS 8차 홈 예시 답 칩 한 줄 가로 스크롤
+PASS 8차 홈 빈말 0건(한눈에 등)
+PASS 8차 홈 변동 목록 원문 링크 문구 'GenRank 원문'
 PASS /unsaid h1 '5번 중 4번' + 제목
 PASS /unsaid 수치 312·293·93.9·8,840·1,953·22.1%
 PASS /unsaid AI별 등장률 6곳
@@ -135,10 +112,8 @@ PASS verify.html has round-trip static examples
 PASS verify.html has real error recovery evidence
 PASS touch targets >= 44px — [['.back-btn', 44], ['#auditRunBtn', 46], ['#saveInterestBtn', 44], ['#saveAnswerBtn', 44], ['.share-actions .btn', 52], ['#askBlock [data-copyq]', 44], ['#roundtripRunBtn', 46], ['#roundtripExampleBtn', 46]]
 PASS 1024px home no horizontal overflow
-PASS 1024px home: watch board 5 rows + blind static visible
 PASS 1024px home: finding table 4 columns + GenRank links
 PASS 1024px result no horizontal overflow
-PASS 1024px result: blind block first line + 3 cards
 PASS no console errors
 
-SUMMARY: 139 passed, 0 failed
+SUMMARY: 117 passed, 0 failed

@@ -749,7 +749,7 @@ class FifthRoundTests(unittest.TestCase):
         s = self.unsaid["summary"]
         self.assertEqual((s["cells"], s["cells_known"], s["cells_known_pct"]), (312, 293, 93.9))
         self.assertEqual((s["known_answers"], s["known_answers_with_leader"], s["known_answers_with_leader_pct"]), (8840, 1953, 22.1))
-        for needle in ["1위 이름조차 답 5편 중 1편에만 나옵니다", "8,840편", "1,953편", "22.1%", 'href="unsaid"']:
+        for needle in ["AI는 1위를 알고도", "8,840편", "1,953편", "22.1%", 'href="unsaid"']:
             self.assertIn(needle, self.index, needle)
         u = self.unsaid_html
         for needle in ["5번 중 4번", "312가지", "293가지", "8,840편", "1,953편", "22.1%", "Gemini", "28.6%",
@@ -825,169 +825,93 @@ class FifthRoundTests(unittest.TestCase):
             self.assertIn(needle, js, needle)
 
 
-class SixthRoundTests(unittest.TestCase):
-    """6차 — 이름 가린 되묻기(블라인드 반문) · 빈말 제거 · 감시판 · 오류→복구 전진 배치."""
+class EighthRoundTests(unittest.TestCase):
+    """8차 — 5차(3ba42ae) 복원 + 빈말 제거 · 품목별 GenRank.com 원문 링크 · 홈 표/CSS 만듦새 · README 오류 처리."""
 
     @classmethod
     def setUpClass(cls):
-        cls.index = (ROOT / "index.html").read_text(encoding="utf-8")
+        cls.index_html = (ROOT / "index.html").read_text(encoding="utf-8")
         cls.readme = (ROOT / "README.md").read_text(encoding="utf-8")
         cls.app_js = (ROOT / "app.js").read_text(encoding="utf-8")
         cls.styles = (ROOT / "styles.css").read_text(encoding="utf-8")
-        cls.diff = json.loads((ROOT / "data" / "diff.json").read_text(encoding="utf-8"))
         cls.cat_dir = ROOT / "category"
+        ix = cls.index_html
+        cls.finding = ix[ix.index("<!-- FINDING:START"):ix.index("<!-- FINDING:END -->")]
+        cls.error_log = json.loads((ROOT / "docs" / "error_recovery.json").read_text(encoding="utf-8"))
 
-    def test_hero_reframed_to_blind_rebuttal(self):
-        h = self.index
-        for needle in [
-            "<title>반문 · AI가 빼놓은 1위, 이름을 가린 채 되묻기</title>",
-            '<h1 class="hero-title" id="heroTitle">AI가 빼놓은 1위, 스스로 말하게 해 보세요</h1>',
-            "이름을 가린 채 되물을 문장을 드리고 AI가 스스로 꺼내는지 판정합니다.",
-            "받은 추천 답을 그대로 붙여넣으세요.",
-            '<button class="btn primary audit-btn" type="submit" id="auditBtn">빠진 1위 찾기</button>',
-            "1위 이름조차 답 5편 중 1편에만 나옵니다",
-            "이 화면의 숫자가 나온 곳, 2026-12-20 측정",
-        ]:
+    def test_fifth_round_identity_preserved(self):
+        h = self.index_html
+        for needle in ["AI 추천 답, 사기 전에 한 번 되물으세요", "AI 추천 답변 이의제기 리포트",
+                       "AI는 1위를 알고도 5번 중 4번은 말하지 않았습니다", "312가지 조합", "293가지(93.9%)",
+                       "8,840편", "1,953편(22.1%)"]:
             self.assertIn(needle, h, needle)
-        for old in ["AI 추천 답, 사기 전에 한 번 되물으세요", "AI 추천 답변 이의제기 리포트", "한눈에 보는 핵심 증거"]:
+        for old in ['id="blindExample"', 'id="watchBoard"']:
             self.assertNotIn(old, h, old)
-
-    def test_blind_rebuttal_static_and_js(self):
-        h = self.index
-        for needle in ['id="blindExample"', "이름을 가린 되묻기 — 예시 답 하나로 세 가지 판정", "●●●●",
-                       "스스로 꺼냄", "이름을 대자 꺼냄", "끝까지 꺼내지 않음", "192편 중 31편"]:
-            self.assertIn(needle, h, needle)
-        js = self.app_js
-        for needle in ["function blindBlockHtml", "function checkBlindAnswer", "function blindNumbers",
-                       "스스로 꺼냄", "이름을 대자 꺼냄", "끝까지 꺼내지 않음", "blindRevealBtn", "blindCopyBtn",
-                       "blindCheckBtn", "blindSecondText", "어느 AI의 답인가요?", "이름 없는 반문 복사",
-                       "AI_FRIENDLY", "function criteriaFor"]:
-            self.assertIn(needle, js, needle)
-
-    def test_audit_report_above_paste_box(self):
-        js = self.app_js
-        sec = js[js.index("function auditSectionHtml"): js.index("function verifyTableHtml")]
-        self.assertLess(sec.index('id="auditReport"'), sec.index('class="paste-box"'))
-
-    def test_watch_board_empty_state(self):
-        h = self.index
-        for needle in ['id="watchBoard"', "다음 주에 1위가 바뀔 수 있는 품목 5개",
-                       "지난주 1·2위 차이가 3% 미만이던 11개 품목 중 9개가 이번 주 1위를 내줬습니다",
-                       "지금 3% 미만인 품목은 8개입니다", 'data-watch="products-home-furniture"',
-                       "이케아 → <b>한샘</b>, 지금 2위와 1.1% 차이", "Breville Barista Express 유지, 지금 2위와 0.9% 차이",
-                       'data-watch="products-home-coffee-machines"', "지켜보기"]:
-            self.assertIn(needle, h, needle)
-        js = self.app_js
-        for fn in ["function watchFlips", "function renderWatchBoard", "function toggleWatch", "gc_answers_v2"]:
-            self.assertIn(fn, js, fn)
-        cats = {c["key"]: c for c in self.diff["categories"]}
-        close = [c for c in self.diff["categories"] if c.get("gap_to_pct") is not None and c["gap_to_pct"] < 3]
-        self.assertEqual(len(close), 8)
-        self.assertLess(cats["products-home-furniture"]["gap_to_pct"], 3)
-        self.assertLess(cats["products-home-coffee-machines"]["gap_to_pct"], 3)
 
     def test_filler_words_removed(self):
         fillers = ["한눈에", "간편하게", "효율적으로", "스마트한", "완벽한", "혁신적인", "다양한"]
-        texts = {"index.html": self.index, "README.md": self.readme, "app.js": self.app_js}
+        texts = {"index.html": self.index_html, "README.md": self.readme, "app.js": self.app_js}
         for f in sorted(self.cat_dir.glob("*/index.html")):
             texts[f"category/{f.parent.name}"] = f.read_text(encoding="utf-8")
         for name, t in texts.items():
             for w in fillers:
                 self.assertNotIn(w, t, f"{name}: {w}")
-        # ‘쉽게’·‘최고의’는 원문 인용 데이터에만 있을 수 있어 app.js·index 화면 문구에서는 0건
-        self.assertNotIn("쉽게", self.index)
-        self.assertNotIn("최고의", self.index)
+        self.assertNotIn("쉽게", self.index_html)
+        self.assertNotIn("최고의", self.index_html)
 
-    def test_no_hardcoded_week_in_dynamic_copy(self):
-        js = self.app_js
-        self.assertNotIn("2026-51", js)
-        self.assertIn("function weekLbl", js)
-        self.assertNotIn("지난주(2026-51)", js)
-        self.assertNotIn("최신(2026-52)", js)
-
-    def test_readme_top_has_error_recovery_and_blind_framing(self):
-        top = "\n".join(self.readme.splitlines()[:40])
-        for needle in ["AI가 빼놓은 1위를, 이름을 가린 채 되묻는 웹앱", "이름을 가린 채 되물을 문장",
-                       "스스로 꺼냄 · 이름을 대자 꺼냄 · 끝까지 꺼내지 않음",
-                       "오류→복구 **5/5 실측**", "가상"]:
-            self.assertIn(needle, top, needle)
-
-
-class SeventhRoundTests(unittest.TestCase):
-    """7차 통합 — 5차 발견 수치 전진 · 데이터 옆 GenRank.com 품목 원문 링크 · 만듦새 · README 오류 처리 항목."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.index = (ROOT / "index.html").read_text(encoding="utf-8")
-        cls.readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        cls.app_js = (ROOT / "app.js").read_text(encoding="utf-8")
-        cls.styles = (ROOT / "styles.css").read_text(encoding="utf-8")
-        cls.cat_dir = ROOT / "category"
-        ix = cls.index
-        cls.finding = ix[ix.index("<!-- FINDING:START"):ix.index("<!-- FINDING:END -->")]
-        cls.blind = ix[ix.index('id="blindExample"'):ix.index("<!-- BLIND-EXAMPLE:END -->")]
-        cls.revisit = ix[ix.index('id="revisitPanel"'):ix.index('id="heroEvidence"')]
-
-    def test_first_screen_order_finding_then_blind_then_revisit(self):
-        h = self.index
-        self.assertLess(h.index('id="auditInput"'), h.index('id="findingPanel"'))
-        self.assertLess(h.index('id="findingPanel"'), h.index('id="blindExample"'))
-        self.assertLess(h.index('id="blindExample"'), h.index('id="revisitPanel"'))
-        self.assertLess(h.index('id="revisitPanel"'), h.index('id="heroEvidence"'))
-        for needle in ["AI는 1위를 알고도 5번 중 4번은 말하지 않았습니다", "312가지 조합", "293가지(93.9%)",
-                       "8,840편", "1,953편(22.1%)", "1위 이름조차 답 5편 중 1편에만 나옵니다",
-                       'href="#blindExample"']:
-            self.assertIn(needle, self.finding, needle)
-        # 발견 수치가 히어로 부제에도 바로 보인다
-        sub = h[h.index('id="heroSub"'):h.index('</p>', h.index('id="heroSub"'))]
-        self.assertIn("312칸 중 293칸(93.9%)", sub)
-        self.assertIn("8,840편 중 1,953편(22.1%)", sub)
-
-    def test_genrank_item_links_beside_every_data_block(self):
-        # 1) 발견 패널 표 — 항목 4개 각각에 
-        # 2) 정적 블라인드 예시 — 항목 원문 링크
-        self.assertIn('class="src-link genrank-src" href="https://www.genrank.com/ko-kr/c/products-baby-nursery"', self.blind)
-        self.assertIn("GenRank.com 아기침대 원문", self.blind)
-        # 3) 감시판 정적 5행 — 행마다 원문 링크 + 지켜보기
-        self.assertEqual(self.revisit.count('class="src-link genrank-src watch-src"'), 5)
-        self.assertEqual(self.revisit.count("data-watch="), 5)
-        for key in ["products-home-furniture", "products-food-instant", "products-baby-educational-toys",
-                    "products-fashion-bags", "products-home-coffee-machines"]:
-            self.assertIn(f'href="https://www.genrank.com/ko-kr/c/{key}"', self.revisit, key)
-            self.assertIn(f'data-watch="{key}"', self.revisit, key)
-        # 4) JS 동적 감시판·저장 반문 행에도 같은 원문 링크
-        wfn = self.app_js[self.app_js.index("function watchRowHtml"):self.app_js.index("function renderWatchBoard")]
-        self.assertIn("genrank-src watch-src", wfn)
-        self.assertIn("GenRank 원문", wfn)
-        self.assertIn("sourceCategoryUrl(c.key)", wfn)
-        self.assertIn("watch-actions", wfn)
-        self.assertGreaterEqual(self.app_js.count("GenRank 원문"), 4)
-        # 5) 52개 카테고리 페이지 — 상단 CTA·표 옆 원문 링크 유지
+    def test_hero_evidence_and_category_titles_concrete(self):
+        self.assertIn("이 화면의 숫자가 나온 곳, 2026-12-20 측정", self.index_html)
         for f in sorted(self.cat_dir.glob("*/index.html")):
             page = f.read_text(encoding="utf-8")
-            self.assertGreaterEqual(page.count("https://www.genrank.com/ko-kr/c/"), 3, f.parent.name)
+            self.assertIn("순위와 언급 횟수", page, f.parent.name)
+            self.assertNotIn("한눈에", page, f.parent.name)
 
-    def test_finding_table_has_genrank_column(self):
+    def test_finding_table_has_genrank_column_and_links(self):
+        self.assertIn('class="finding-table"', self.finding)
         self.assertIn("<th>GenRank.com 원문</th>", self.finding)
         self.assertEqual(self.finding.count('class="src-link genrank-src"'), 4)
         self.assertEqual(self.finding.count(">GenRank 원문</a>"), 4)
+        for key in ["places-accommodations", "products-baby-nursery", "products-home-air", "products-home-coffee-machines"]:
+            self.assertIn(f'href="https://www.genrank.com/ko-kr/c/{key}"', self.finding, key)
 
-    def test_readme_top40_error_handling_items(self):
-        top = "\n".join(self.readme.splitlines()[:40])
-        for needle in ["## 빈 결과·오류·느린 응답 처리", "submitAuditFromHome()", "checkBlindAnswer()",
-                       "runSearch()", "renderEmptyChips()", "openCategory()", "renderResultError()",
-                       "loadSnapshot()", "fetchJSON(url, timeoutMs=15000)", "renderLoading()",
-                       "api/category.py", "validate_key()", "docs/error_recovery.json", "5/5 실측"]:
-            self.assertIn(needle, top, needle)
+    def test_genrank_links_on_diff_and_saved_rows(self):
+        self.assertGreaterEqual(self.app_js.count("GenRank 원문"), 4)
+        seg = self.index_html[self.index_html.find('id="staticExample"'):]
+        for key in ["places-accommodations", "products-baby-nursery", "products-home-air", "products-home-coffee-machines"]:
+            self.assertIn(f"https://www.genrank.com/ko-kr/c/{key}", seg, key)
+
+    def test_og_site_name_twitter_url_and_json_ld(self):
+        h = self.index_html
+        self.assertIn('<meta property="og:site_name" content="반문(反問)">', h)
+        self.assertIn('<meta name="twitter:url" content="https://genrank-crosscheck.vercel.app/">', h)
+        self.assertIn('"@type": "WebApplication"', h)
+        self.assertIn('"applicationCategory": "UtilitiesApplication"', h)
 
     def test_design_polish_css_and_mobile_table(self):
         s = self.styles
-        for needle in [".finding-table", "@media (max-width: 599px)", ".watch-actions", ".genrank-src",
-                       ".finding-lead", ".finding-bridge", ".blind-source", ":focus-visible",
-                       "@media (min-width: 1024px)", "--accent:", "--radius:"]:
+        for needle in [".finding-table", "@media (max-width: 599px)", ".genrank-src", ".finding-lead",
+                       ":focus-visible", "@media (min-width: 600px)", "@media (min-width: 1024px)",
+                       "--accent:", "--radius:", "word-break: keep-all", "max-width: 880px"]:
             self.assertIn(needle, s, needle)
         self.assertIn(".finding-table thead { display: none; }", s)
         self.assertIn(".hero-top .chips { flex-wrap: nowrap", s)
+
+    def test_readme_top40_error_handling_items(self):
+        top = "\n".join(self.readme.splitlines()[:40])
+        for needle in ["## 빈 결과·오류·느린 응답 처리", "submitAuditFromHome()", "runSearch()", "renderEmptyChips()",
+                       "openCategory()", "renderResultError()", "loadSnapshot()", "fetchJSON(url, timeoutMs=15000)",
+                       "renderLoading()", "api/category.py", "validate_key()", "docs/error_recovery.json", "5/5 실측"]:
+            self.assertIn(needle, top, needle)
+
+    def test_slow_response_code_and_error_recovery_log(self):
+        js = self.app_js
+        self.assertIn("async function fetchJSON(url, timeoutMs = 15000)", js)
+        self.assertIn("응답이 늦어지고 있습니다. 저장해 둔", js)
+        self.assertIn("}, 1200);", js)
+        cases = {c["id"]: c for c in self.error_log["cases"]}
+        self.assertEqual(len(cases), 5)
+        self.assertTrue(cases["slow_response"]["ok"])
+        self.assertIn("응답이 늦어지고 있습니다", cases["slow_response"]["error_state"])
 
 
 if __name__ == "__main__":

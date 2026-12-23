@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "ran_at": "2026-12-23T02:44:20+09:00",
+ "ran_at": "2026-12-23T10:10:57+09:00",
  "base": "http://127.0.0.1:4321",
  "note": "로컬 dev_server.py(Vercel 함수 api/category.py와 같은 핸들러)에서 360px 헤드리스 Chromium으로 실측한 오류→안내→복구 기록입니다.",
  "cases": [
