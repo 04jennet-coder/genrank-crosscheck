@@ -1404,7 +1404,7 @@ PASS hero category chips &gt;= 6 — 8
 PASS home asof week+source — 이번 주 측정: 2026-52주 (2026-12-20 측정) · 방법론 v7.2 · 카테고리 622개 · 출처: GenRank.com
 PASS week diff panel visible — 2026-51주 → 2026-52주
 PASS diff rows &gt;= 4 — 8
-PASS diff has baby flip (꿈비 → 도노도노) — 공기청정기 및 냉난방 가전 예시 Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%) 강 원문 정수기 
+PASS diff has baby flip (꿈비 → 도노도노) — 공기청정기 및 냉난방 가전 예시 Samsung Electronics → LG전자 (1위 역전 · 격차 0.4% → 18.0%) 강 GenRank
 PASS static example report visible on home
 PASS static example has 4 category blocks × 3 cards (누락·유통기한·쏠림) — 4
 PASS static example numbers match snapshot — …
@@ -1413,7 +1413,7 @@ PASS static example round-trip blocks 4 + outcomes — 4
 PASS static example verdict label
 PASS static example has 반문 3개 + prompt + 조건 5 — 5
 PASS static example alias note IKEA TROFAST
-PASS hero evidence summary text (JS-free) — 1260
+PASS hero evidence summary text (JS-free) — 1263
 PASS home has og:image + canonical — https://genrank-crosscheck.vercel.app/assets/og-image.png
 PASS hero evidence links to GenRank category pages — 4
 PASS home diff rows link to GenRank category pages — 8
@@ -1454,7 +1454,7 @@ PASS rebuttal card canvas drawn — 290626
 PASS copy prompt button works — 질문을 복사했어요
 PASS save answer toast + label — 저장했어요 — 다음 주 변동에서 내 답의 1순위를 먼저 짚어 드려요
 PASS save interest toggles — ★ 관심 저장됨
-PASS home saved list shows ★ 아기침대 with diff — ★ 유아 가구 및 아기침대 꿈비 → 도노도노 (1위 역전 · 격차 0.7% → 8.2%) 강 원문
+PASS home saved list shows ★ 아기침대 with diff — ★ 유아 가구 및 아기침대 꿈비 → 도노도노 (1위 역전 · 격차 0.7% → 8.2%) 강 GenRank 원문
 PASS 2026-51 week summary renders — 반문 · 주차 고정 기록 유아 가구 및 아기침대 2026-51주 · 2026-12-13 측정 · 방법론 v7
 PASS 2026-51 summary has diff 1위 역전
 PASS mock 404 error card — 시연용 시뮬레이션 (mock=404) 오류 상태를 재현한 화면입니다. 배너가 없으면 실제 API 응답으로 동작합니다. 🧾 이 
@@ -1480,6 +1480,12 @@ PASS 5차 재방문 요약: 저장한 반문 1건 · 1위가 바뀐 반문 1건 
 PASS 5차 발견 패널: &#x27;AI는 1위를 알고도&#x27; + 수치
 PASS 5차 발견 패널 → /unsaid 링크
 PASS 5차 첫 화면 → 카테고리 고유 주소 링크 (4 + 전체)
+PASS 8차 발견 표 4행 각각 GenRank.com 품목 원문 링크(GenRank 원문) — [&#x27;https://www.genrank.com/ko-kr/c/places-accommodations&#x27;, &#x27;https://www.genrank.com/ko-kr/c/products-baby-nursery&#x27;, &#x27;https://www.genrank.com/ko-kr/c/products-home-air&#x27;, &#x27;https://www.genrank.com/ko-kr/c/products-home-coffee-machines&#x27;]
+PASS 8차 발견 표 헤더 4열(품목·1위·나온 답·GenRank.com 원문)
+PASS 8차 360px 발견 표 카드형(폭 330px 이하·가로 오버플로 없음)
+PASS 8차 홈 예시 답 칩 한 줄 가로 스크롤
+PASS 8차 홈 빈말 0건(한눈에 등)
+PASS 8차 홈 변동 목록 원문 링크 문구 &#x27;GenRank 원문&#x27;
 PASS /unsaid h1 &#x27;5번 중 4번&#x27; + 제목
 PASS /unsaid 수치 312·293·93.9·8,840·1,953·22.1%
 PASS /unsaid AI별 등장률 6곳
@@ -1503,9 +1509,12 @@ PASS verify.html has 3 other category cases (33/33)
 PASS verify.html has round-trip static examples
 PASS verify.html has real error recovery evidence
 PASS touch targets &gt;= 44px — [[&#x27;.back-btn&#x27;, 44], [&#x27;#auditRunBtn&#x27;, 46], [&#x27;#saveInterestBtn&#x27;, 44], [&#x27;#saveAnswerBtn&#x27;, 44], [&#x27;.share-actions .btn&#x27;, 52], [&#x27;#askBlock [data-copyq]&#x27;, 44], [&#x27;#roundtripRunBtn&#x27;, 46], [&#x27;#roundtripExampleBtn&#x27;, 46]]
+PASS 1024px home no horizontal overflow
+PASS 1024px home: finding table 4 columns + GenRank links
+PASS 1024px result no horizontal overflow
 PASS no console errors
 
-SUMMARY: 108 passed, 0 failed
+SUMMARY: 117 passed, 0 failed
 </pre>
 
   <h2>6. 이 페이지에서 확인할 수 있는 것 / 없는 것</h2>
