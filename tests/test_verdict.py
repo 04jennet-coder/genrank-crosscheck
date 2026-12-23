@@ -740,7 +740,7 @@ class FifthRoundTests(unittest.TestCase):
 
     def test_revisit_panel_static_and_js(self):
         h = self.index
-        for needle in ['id="revisitPanel"', "다시 오면 먼저 보여드려요", "저장한 반문", "1위 역전 11곳"]:
+        for needle in ['id="revisitPanel"', "12월 28일 월요일에 다시 여세요", "[메모에 담기]", "1위 역전 11곳"]:
             self.assertIn(needle, h, needle)
         for fn in ("function renderRevisitAnswers", "function revisitAnswerRow", "renderRevisitAnswers()"):
             self.assertIn(fn, self.app_js, fn)
@@ -749,7 +749,7 @@ class FifthRoundTests(unittest.TestCase):
         s = self.unsaid["summary"]
         self.assertEqual((s["cells"], s["cells_known"], s["cells_known_pct"]), (312, 293, 93.9))
         self.assertEqual((s["known_answers"], s["known_answers_with_leader"], s["known_answers_with_leader_pct"]), (8840, 1953, 22.1))
-        for needle in ["AI는 1위를 알고도", "8,840편", "1,953편", "22.1%", 'href="unsaid"']:
+        for needle in ["내가 물은 질문에서는 1위가 아니었습니다", "8,840편", "1,953편", "22.1%", 'href="unsaid"']:
             self.assertIn(needle, self.index, needle)
         u = self.unsaid_html
         for needle in ["5번 중 4번", "312가지", "293가지", "8,840편", "1,953편", "22.1%", "Gemini", "28.6%",
@@ -839,14 +839,13 @@ class EighthRoundTests(unittest.TestCase):
         cls.finding = ix[ix.index("<!-- FINDING:START"):ix.index("<!-- FINDING:END -->")]
         cls.error_log = json.loads((ROOT / "docs" / "error_recovery.json").read_text(encoding="utf-8"))
 
-    def test_fifth_round_identity_preserved(self):
+    def test_ninth_round_identity(self):
         h = self.index_html
-        for needle in ["AI 추천 답, 사기 전에 한 번 되물으세요", "AI 추천 답변 이의제기 리포트",
-                       "AI는 1위를 알고도 5번 중 4번은 말하지 않았습니다", "312가지 조합", "293가지(93.9%)",
-                       "8,840편", "1,953편(22.1%)"]:
+        for needle in ["그 추천, 원래 무슨 질문의 답일까요?", "이름마다 질문 찾기", 'id="splitExample"', "<del>꿈비</del>",
+                       'src="split.js"', 'src="memo.js"', "312가지 조합", "293가지(93.9%)", "8,840편", "1,953편(22.1%)"]:
             self.assertIn(needle, h, needle)
-        for old in ['id="blindExample"', 'id="watchBoard"']:
-            self.assertNotIn(old, h, old)
+        self.assertNotIn("border-left: 5px", self.styles)
+        self.assertNotIn("backdrop-filter", self.styles)
 
     def test_filler_words_removed(self):
         fillers = ["한눈에", "간편하게", "효율적으로", "스마트한", "완벽한", "혁신적인", "다양한"]
@@ -912,6 +911,75 @@ class EighthRoundTests(unittest.TestCase):
         self.assertEqual(len(cases), 5)
         self.assertTrue(cases["slow_response"]["ok"])
         self.assertIn("응답이 늦어지고 있습니다", cases["slow_response"]["error_state"])
+
+
+class NinthRoundTests(unittest.TestCase):
+    """9차 — 이름마다 원래 질문 찾기 · 사려는 물건 아닌 이름에 줄 긋기 · 할 일 3개 · 휴대폰 실측표."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+        cls.readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        cls.split = (ROOT / "split.js").read_text(encoding="utf-8")
+        cls.memo = (ROOT / "memo.js").read_text(encoding="utf-8")
+        cls.phone = (ROOT / "docs" / "phone.md").read_text(encoding="utf-8")
+        cls.summary = json.loads((ROOT / "data" / "questions" / "summary.json").read_text(encoding="utf-8"))
+
+    def test_questions_data_and_summary(self):
+        self.assertEqual(self.summary["categories"], 4)
+        self.assertEqual(self.summary["questions"], 32)
+        self.assertEqual(self.summary["overall_first"], 3)
+        self.assertEqual(self.summary["overall_first_pct"], 9.4)
+        self.assertEqual(self.summary["answers"], 186)
+        self.assertEqual(self.summary["answers_mixed"], 51)
+        for key in ["products-baby-nursery", "products-home-air", "products-home-coffee-machines", "places-accommodations"]:
+            d = json.loads((ROOT / "data" / "questions" / f"{key}.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(d["questions"]), 8, key)
+            self.assertEqual(d["week_start"], "2026-12-20", key)
+            self.assertNotIn("시험용", d.get("basis", ""), key)
+            self.assertTrue(all(q["names"] and q["names"][0]["said"] >= 2 for q in d["questions"]), key)
+
+    def test_home_split_example_uses_real_counts(self):
+        seg = self.index_html[self.index_html.find('id="splitExample"'):self.index_html.find('<!-- FINDING:START')]
+        for needle in ["아기침대로 받은 이름 4개, 남은 건 2개", "<del>꿈비</del>", "<b>리안 드림콧</b>",
+                       "답 26편 중 21편", "답 26편 중 6편", "가성비 좋은 유아 수납장", "벨라 아기침대"]:
+            self.assertIn(needle, seg, needle)
+
+    def test_finding_block_question_level_numbers(self):
+        f = self.index_html[self.index_html.find("<!-- FINDING:START"):self.index_html.find("<!-- FINDING:END -->")]
+        for needle in ["내가 물은 질문에서는 1위가 아니었습니다", "3개(9.4%)", "51편(27.4%)", "8,840편", "1,953편(22.1%)",
+                       "리안 드림콧", "위닉스", "필립스 1200 시리즈"]:
+            self.assertIn(needle, f, needle)
+        self.assertIn("genrank.com/ko-kr/q/", f)
+
+    def test_category_page_asked_questions(self):
+        for slug, key in [("baby-crib", "products-baby-nursery"), ("hotel", "places-accommodations")]:
+            page = (ROOT / "category" / slug / "index.html").read_text(encoding="utf-8")
+            self.assertIn('id="asked"', page, slug)
+            self.assertIn("에서 AI에게 물은 질문 8개와 질문마다 가장 많이 나온 이름", page, slug)
+            self.assertIn(f"https://www.genrank.com/ko-kr/q/", page, slug)
+            # 품목 52쪽의 title·canonical은 그대로(검색 노출 10.0 유지)
+            self.assertIn(f'<link rel="canonical" href="https://genrank-crosscheck.vercel.app/category/{slug}">', page, slug)
+
+    def test_split_and_memo_modules(self):
+        for fn in ["findNames", "askedIn", "guess", "split", "askAgain", "reminder"]:
+            self.assertIn(f"function {fn}", self.split, fn)
+        self.assertIn("const priceUrl", self.split)
+        for state in ["loading", "slow", "none", "failed", "noname"]:
+            self.assertIn(f"{state}: {{", self.memo, state)
+        for needle in ["이 질문으로 다시 묻기", "가격", "예약", "메모에 담기", "지운 이름이 빠졌는지 보기"]:
+            self.assertIn(needle, self.memo, needle)
+        self.assertIn("search.naver.com/search.naver", self.split)
+
+    def test_phone_measurement_doc_and_readme(self):
+        self.assertIn("## 첫 화면 배치 (360×800)", self.phone)
+        self.assertIn("| [이 질문으로 다시 묻기] | 637 |", self.phone)
+        top = "\n".join(self.readme.splitlines()[:70])
+        self.assertIn("## 휴대폰 화면 (360×800에서 잰 값", top)
+        self.assertIn("[메모에 담기] | 749 |", top)
+        self.assertIn("docs/phone.md", top)
+        self.assertIn("categories/{key}/questions", self.readme)
+        self.assertIn("questions/results", self.readme)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -101,7 +102,7 @@ def main() -> None:
 <body class="cat-page unsaid-page">
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <header class="topbar">
-  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12v19l-2.5-1.8L13 21.5l-2.5-1.8L8 21.5l-2-1.6z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><span class="brand-text">반문 <small>AI 추천 답변 이의제기 리포트</small></span></a>
+  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12v19l-2.5-1.8L13 21.5l-2.5-1.8L8 21.5l-2-1.6z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><span class="brand-text">반문 <small>답에서 질문을 되찾습니다</small></span></a>
   <span class="topbar-week"><strong>{md(U['week_start'])} 측정</strong></span>
 </header>
 <main id="main">
@@ -158,7 +159,7 @@ def main() -> None:
 
 <footer class="site-footer">
   <p>측정 주 <strong>{md(U['week_start'])}</strong> · 출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님</p>
-  <p>반문(反問) — AI 추천 답변 이의제기 리포트 · <a href="/">홈</a> · <a href="/discover.html">발견 보고서</a> · <a href="/verify.html">검증</a> · <a href="/category/">품목 52개</a></p>
+  <p>반문(反問) — 답에서 질문을 되찾습니다 · <a href="/">홈</a> · <a href="/discover.html">발견 보고서</a> · <a href="/verify.html">검증</a> · <a href="/category/">품목 52개</a></p>
 </footer>
 </main>
 </body>
@@ -172,22 +173,43 @@ def main() -> None:
     top4 = [c for c in U["categories"] if c["key"] in MAIN_SLUGS]
     top_pct = sorted(U["ais"], key=lambda a: -a["pct"])[0]["pct"]
     low_pct = sorted(U["ais"], key=lambda a: a["pct"])[0]["pct"]
-    rows4 = "".join(
-        f'<tr><td><a class="cat-name" href="/category/{slug_of(c["key"])}">{esc(SHORT[c["key"]])}</a></td>'
-        f'<td><strong class="leader-name">{esc(c["leader"])}</strong></td>'
-        f'<td>{c["asked_sum"]}편 중 <strong>{c["said_sum"]}편</strong> ({round(100 * c["said_sum"] / c["asked_sum"], 1)}%)</td>'
-        f'<td><a class="src-link genrank-src" href="{GENRANK}{esc(c["key"])}" target="_blank" rel="noopener" aria-label="GenRank.com {esc(SHORT[c["key"]])} 원문">GenRank 원문</a></td></tr>'
-        for c in top4
-    )
+    # 종합 순위는 질문 8개를 더한 값이라, 종합 1위가 내 질문의 1위가 아닐 수 있다 (data/questions/*.json)
+    def short(text: str) -> str:
+        t = re.sub(r"\s*추천해 ?줘$", "", text)
+        t = re.sub(r"\s*(유명한 데|괜찮은 거|(괜찮은|좋은|인기 있는) 브랜드|어디 브랜드가 좋아\?|어디가 좋아\?)$", "", t)
+        return re.sub(r"(은|는)?\?$", "", t).strip()
+
+    cells4, asked4, same4 = [], 0, 0
+    for c in top4:
+        q = json.loads((ROOT / "data" / "questions" / f"{c['key']}.json").read_text(encoding="utf-8"))
+        own = [x for x in q["questions"] if x["names"] and x["names"][0]["name"] == q["overall"]]
+        other = next(x for x in q["questions"] if x["names"] and x["names"][0]["name"] != q["overall"])
+        asked4 += len(q["questions"])
+        same4 += len(own)
+        link = lambda x: f'<a href="https://www.genrank.com/ko-kr/q/{esc(x["slug"])}" target="_blank" rel="noopener">‘{esc(short(x["text"]))}’</a>'
+        cells4.append(
+            f'<tr><td><a class="cat-name" href="/category/{slug_of(c["key"])}">{esc(SHORT[c["key"]])}</a></td>'
+            f'<td><strong class="leader-name">{esc(q["overall"])}</strong> {"가장 많이 나온 질문: " + ", ".join(map(link, own)) if own else "가장 많이 나온 질문이 없습니다"}</td>'
+            f'<td>{link(other)} 가장 많이 나온 이름은 <strong>{esc(other["names"][0]["name"])}</strong></td>'
+            f'<td><a class="src-link genrank-src" href="{GENRANK}{esc(c["key"])}" target="_blank" rel="noopener" aria-label="GenRank.com {esc(SHORT[c["key"]])} 원문">GenRank 원문</a></td></tr>'
+        )
+    rows4 = "".join(cells4)
+    summary = ROOT / "data" / "questions" / "summary.json"
+    if summary.exists():
+        z = json.loads(summary.read_text(encoding="utf-8"))
+        scope = (f'품목 {z["categories"]}개의 질문 {z["questions"]}개를 하나씩 보면, 종합 1위가 그 질문의 답에도 가장 많이 나온 것은 <strong>{z["overall_first"]}개({z["overall_first_pct"]}%)</strong>입니다. '
+                 f'이번 주 답 {z["answers"]:,}편 중 <strong>{z["answers_mixed"]:,}편({z["answers_mixed_pct"]}%)</strong>에는 다른 질문에서 더 많이 나오는 이름이 섞여 있었습니다.')
+    else:
+        scope = f'아래 네 품목의 질문 {asked4}개를 하나씩 보면, 종합 1위가 그 질문에서도 1위인 것은 <strong>{same4}개</strong>입니다.'
     block = f"""<!-- FINDING:START (scripts/build_unsaid_page.py 가 data/unsaid.json 에서 생성) -->
     <section class="panel finding-home" id="findingPanel" aria-labelledby="findingTitle">
       <div class="panel-head">
-        <h2 class="panel-title" id="findingTitle">AI는 1위를 알고도 5번 중 {miss}번은 말하지 않았습니다</h2>
+        <h2 class="panel-title" id="findingTitle">종합 1위인데, 내가 물은 질문에서는 1위가 아니었습니다</h2>
         <span class="panel-badge">발견 · {md(U['week_start'])} 측정</span>
       </div>
-      <p class="finding-lead">AI 6곳에 52개 품목을 4주 동안 물은 기록입니다. 이번 주 1위 이름은 <strong>{s['cells']}가지 조합</strong>(품목 52개 × AI 6곳) 중 <strong>{s['cells_known']}가지({s['cells_known_pct']}%)</strong>에서 한 번 이상 나왔는데, 그 답 <strong>{s['known_answers']:,}편</strong> 가운데 이름이 적힌 답은 <strong>{s['known_answers_with_leader']:,}편({s['known_answers_with_leader_pct']}%)</strong>뿐이었습니다.</p>
+      <p class="finding-lead">GenRank.com 종합 순위는 한 품목의 질문을 모두 더한 값입니다. {scope} 종합 1위 이름은 <strong>{s['cells']}가지 조합</strong>(품목 {s['categories']}개 × AI 6곳) 중 <strong>{s['cells_known']}가지({s['cells_known_pct']}%)</strong>에서 한 번 이상 나왔지만, 그 답 <strong>{s['known_answers']:,}편</strong> 가운데 <strong>{s['known_answers_with_leader']:,}편({s['known_answers_with_leader_pct']}%)</strong>에만 적혀 있습니다. 종합 1위만 보고 사면 다른 물건의 1위를 살 수 있습니다.</p>
       <div class="table-wrap"><table class="finding-table">
-        <thead><tr><th>품목</th><th>이번 주 1위</th><th>1위 이름이 나온 답 (최근 4주)</th><th>GenRank.com 원문</th></tr></thead>
+        <thead><tr><th>품목</th><th>종합 1위</th><th>다른 질문에서 가장 많이 나온 이름</th><th>GenRank.com 원문</th></tr></thead>
         <tbody>{rows4}</tbody>
       </table></div>
       <p class="sect-note"><a href="unsaid">전체 52개 품목 표와 계산 방법 →</a> · AI별: Gemini {top_pct}% · 네이버 AI 탭 {low_pct}% · 출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준</p>

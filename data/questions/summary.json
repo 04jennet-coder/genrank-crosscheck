@@ -1,0 +1,254 @@
+{
+ "questions": 32,
+ "overall_first": 3,
+ "answers": 186,
+ "answers_mixed": 51,
+ "leader_said": 138,
+ "leader_said_top_question": 68,
+ "categories": 4,
+ "overall_first_pct": 9.4,
+ "answers_mixed_pct": 27.4,
+ "leader_top_question_pct": 49.3,
+ "examples": [
+  {
+   "category": "products-baby-nursery",
+   "asked": "신생아 아기침대 추천해 줘",
+   "model": "google/gemini-3.5-flash-lite",
+   "mixed": "꿈비, 레이디가구"
+  },
+  {
+   "category": "products-baby-nursery",
+   "asked": "가장 좋은 아기침대와 유아 가구 브랜드는?",
+   "model": "google/gemini-3.5-flash-lite",
+   "mixed": "벨라 아기침대, 알집 (유아용 매트 브랜드)"
+  },
+  {
+   "category": "products-baby-nursery",
+   "asked": "가장 좋은 아기침대와 유아 가구 브랜드는?",
+   "model": "serpapi/naver-ai-mode",
+   "mixed": "도노도노, 비비엔다, 리포소홈 유아용 매트"
+  },
+  {
+   "category": "products-baby-nursery",
+   "asked": "바른 자세 잡아주는 유아 책상 의자 추천해 줘",
+   "model": "serpapi/naver-ai-mode",
+   "mixed": "헬로디노"
+  },
+  {
+   "category": "products-baby-nursery",
+   "asked": "가성비 좋은 유아 수납장 추천해 줘",
+   "model": "google/gemini-3.5-flash-lite",
+   "mixed": "이케아"
+  },
+  {
+   "category": "products-baby-nursery",
+   "asked": "범퍼침대 인기 있는 브랜드 추천해 줘",
+   "model": "serpapi/google-ai-overview",
+   "mixed": "한샘, 일룸"
+  },
+  {
+   "category": "products-baby-nursery",
+   "asked": "가성비 좋은 유아 가구는?",
+   "model": "google/gemini-3.5-flash-lite",
+   "mixed": "일룸"
+  },
+  {
+   "category": "products-baby-nursery",
+   "asked": "가성비 좋은 유아 가구는?",
+   "model": "serpapi/google-ai-overview",
+   "mixed": "카라즈"
+  },
+  {
+   "category": "products-baby-nursery",
+   "asked": "아기침대 졸업하고 쓸 어린이 침대 추천해 줘",
+   "model": "anthropic/claude-haiku-5.5",
+   "mixed": "이케아 스니글라르"
+  },
+  {
+   "category": "products-baby-nursery",
+   "asked": "아기침대 졸업하고 쓸 어린이 침대 추천해 줘",
+   "model": "google/gemini-3.5-flash-lite",
+   "mixed": "소르니아 (가구 브랜드), 숲소리"
+  },
+  {
+   "category": "products-baby-nursery",
+   "asked": "아기 놀이방 매트 추천해 줘",
+   "model": "google/gemini-3.5-flash-lite",
+   "mixed": "롤베이비, 크림하우스"
+  },
+  {
+   "category": "products-home-air",
+   "asked": "제습기 어디 브랜드가 좋아?",
+   "model": "google/gemini-3.5-flash-lite",
+   "mixed": "쿠쿠"
+  },
+  {
+   "category": "products-home-air",
+   "asked": "가성비 좋은 공기청정기는?",
+   "model": "google/gemini-3.5-flash-lite",
+   "mixed": "쿠쿠 W8200"
+  },
+  {
+   "category": "products-home-air",
+   "asked": "가성비 좋은 공기청정기는?",
+   "model": "serpapi/naver-ai-mode",
+   "mixed": "아이닉 펫 UV 살균"
+  },
+  {
+   "category": "products-home-air",
+   "asked": "강아지 털이나 냄새 잘 잡아주는 펫 공기청정기 추천해 줘",
+   "model": "anthropic/claude-haiku-5.5",
+   "mixed": "코웨이"
+  },
+  {
+   "category": "products-home-air",
+   "asked": "강아지 털이나 냄새 잘 잡아주는 펫 공기청정기 추천해 줘",
+   "model": "serpapi/naver-ai-overview",
+   "mixed": "코웨이 스퀘어핏 공기청정기"
+  },
+  {
+   "category": "products-home-air",
+   "asked": "창문형 에어컨 괜찮은 브랜드 추천해 줘",
+   "model": "openai/gpt-6-luna",
+   "mixed": "삼성"
+  },
+  {
+   "category": "products-home-air",
+   "asked": "공기청정기 렌탈 어디가 좋아?",
+   "model": "anthropic/claude-haiku-5.5",
+   "mixed": "LG 퓨리케어 360° 플러스 AS305DWWA"
+  },
+  {
+   "category": "products-home-air",
+   "asked": "공기청정기 렌탈 어디가 좋아?",
+   "model": "serpapi/naver-ai-mode",
+   "mixed": "캐리어"
+  },
+  {
+   "category": "products-home-air",
+   "asked": "거실용 대형 공기청정기 추천해 줘",
+   "model": "serpapi/google-ai-overview",
+   "mixed": "코웨이 노블 공기청정기 2"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "관리 쉬운 전자동 커피머신 추천해 줘",
+   "model": "serpapi/google-ai-overview",
+   "mixed": "De’Longhi Rivelia"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "관리 쉬운 전자동 커피머신 추천해 줘",
+   "model": "serpapi/naver-ai-mode",
+   "mixed": "필립스 1200시리즈 EP1220/19"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "관리 쉬운 전자동 커피머신 추천해 줘",
+   "model": "serpapi/naver-ai-overview",
+   "mixed": "유라 GIGA X3 G2"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "가성비 좋은 커피머신은?",
+   "model": "anthropic/claude-haiku-5.5",
+   "mixed": "일렉트로룩스 얼티밋 테이스트 500, 필립스 2200 시리즈"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "가성비 좋은 커피머신은?",
+   "model": "google/gemini-3.5-flash-lite",
+   "mixed": "카누 바리스타 브리즈, 필립스 2200 시리즈, 필립스 1200시리즈 라떼클래식 EP1220/19"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "가성비 좋은 커피머신은?",
+   "model": "serpapi/google-ai-overview",
+   "mixed": "Breville Bambino 및 Bambino Plus, Breville Bambino Plus, 드롱기 데디카 듀오"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "가성비 좋은 커피머신은?",
+   "model": "serpapi/naver-ai-mode",
+   "mixed": "쿠잉 ECM-1300S, 동구전자 DSK-DM200"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "가성비 좋은 커피머신은?",
+   "model": "serpapi/naver-ai-overview",
+   "mixed": "드롱기"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "가장 좋은 커피머신은?",
+   "model": "google/gemini-3.5-flash-lite",
+   "mixed": "드롱기 데디카, 네스프레소 오리지널 라인, illy"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "가장 좋은 커피머신은?",
+   "model": "serpapi/google-ai-overview",
+   "mixed": "가찌아 클래식 프로"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "가장 좋은 커피머신은?",
+   "model": "serpapi/naver-ai-overview",
+   "mixed": "크룹스 커피크러쉬"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "홈바리스타에게 좋은 에스프레소 머신은?",
+   "model": "anthropic/claude-haiku-5.5",
+   "mixed": "De’Longhi Rivelia, Gaggia Classic espresso machine"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "홈바리스타에게 좋은 에스프레소 머신은?",
+   "model": "google/gemini-3.5-flash-lite",
+   "mixed": "필립스 라떼고, 필립스 라떼고 5500 EP5547/93"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "홈바리스타에게 좋은 에스프레소 머신은?",
+   "model": "serpapi/naver-ai-mode",
+   "mixed": "Philips 3000 Series LatteGo"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "홈바리스타에게 좋은 에스프레소 머신은?",
+   "model": "serpapi/naver-ai-overview",
+   "mixed": "카누 바리스타 페블, 필립스 1200 시리즈, 오르테 OCK-351A"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "드립 커피머신 괜찮은 거 추천해 줘",
+   "model": "serpapi/google-ai-overview",
+   "mixed": "Breville Precision Brewer"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "캡슐값 부담 적은 캡슐 커피머신 추천해 줘",
+   "model": "serpapi/naver-ai-overview",
+   "mixed": "네스프레소 (버츄오)"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "입문용 반자동 에스프레소 머신 추천해 줘",
+   "model": "google/gemini-3.5-flash-lite",
+   "mixed": "브레빌 BES878, 가찌아 클래식 프로"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "입문용 반자동 에스프레소 머신 추천해 줘",
+   "model": "serpapi/naver-ai-mode",
+   "mixed": "필립스 바리스타 브루"
+  },
+  {
+   "category": "products-home-coffee-machines",
+   "asked": "사무실용 커피머신 추천해 줘",
+   "model": "anthropic/claude-haiku-5.5",
+   "mixed": "바리스티나, De’Longhi Magnifica, 일렉트로룩스 얼티밋 테이스트 500"
+  }
+ ]
+}

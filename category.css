@@ -6,7 +6,7 @@
 /* ---------- breadcrumb ---------- */
 .crumbs {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-  font-size: 12.5px; color: var(--muted); padding: 8px 0 2px; line-height: 1.5;
+  font-size: 13px; color: var(--muted); padding: 8px 0 2px; line-height: 1.5;
 }
 .crumbs a { color: var(--link); text-decoration: none; }
 .crumbs a:hover { text-decoration: underline; }
@@ -25,7 +25,7 @@
   text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top;
   word-break: keep-all; overflow-wrap: anywhere;
 }
-.cat-table th { font-size: 12px; color: var(--muted); font-weight: 700; background: var(--card); }
+.cat-table th { font-size: 13px; color: var(--muted); font-weight: 700; background: var(--card); }
 .cat-table td:first-child { white-space: nowrap; font-weight: 700; color: var(--ink-2); }
 .cat-table td:nth-child(2) { font-variant-numeric: tabular-nums; }
 
@@ -38,10 +38,10 @@
 }
 .cat-li a { font-size: 15px; color: var(--ink); text-decoration: none; }
 .cat-li a:hover { text-decoration: underline; }
-.cat-li-sub { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cat-li-sub { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .badge-flip {
   display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px;
-  font-size: 11px; font-weight: 800; color: #fff; background: var(--c-divided);
+  font-size: 13px; font-weight: 800; color: #fff; background: var(--c-divided);
 }
 
 /* ---------- links ---------- */

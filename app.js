@@ -222,6 +222,7 @@
     }
     renderTopbar();
     renderHome();
+    window.BanmunMemo.home($('#memoHome'));
     applyRoute(true);
     // brand index is only needed for the answer-fingerprint detector; load in background
     fetchJSON('data/brands.json').then((b) => { state.brands = b; }).catch(() => {});
@@ -318,7 +319,7 @@
     const el = $('#topbarWeek');
     if (state.meta) {
       const ver = (state.meta.methodology && state.meta.methodology.current && state.meta.methodology.current.version) || '?';
-      el.innerHTML = `<strong>${esc(state.meta.week_label || '')}</strong> · ${esc(String(state.meta.week_start || '').slice(5))} 측정`;
+      el.innerHTML = `<strong>${esc(state.meta.week_label || '')}</strong> 측정`;
       el.title = `${state.meta.week_start || ''} 측정 · 방법론 v${ver}`;
     } else el.textContent = '';
   }
@@ -773,7 +774,6 @@
     $('#resultBody').innerHTML = `
       ${flags.mock ? `<div class="banner banner-warn"><div><strong>시연용 시뮬레이션 (mock=${esc(flags.mock)})</strong><br>오류 상태를 재현한 화면입니다. 배너가 없으면 실제 API 응답으로 동작합니다.</div></div>` : ''}
       <div class="error-card" role="alert">
-        <div class="error-emoji" aria-hidden="true">🧾</div>
         <div class="error-title">${esc(title)}</div>
         <div class="error-text">${esc(text)}</div>
         <p class="error-text"><strong>${esc(name)}</strong></p>
@@ -849,10 +849,7 @@
     parts.push(revisitHtml(p));
     $('#resultBody').innerHTML = parts.join('');
 
-    const sn = $('#stickyNote');
-    sn.innerHTML = `<div class="sn-row">측정 주 ${esc(p.week.week_label || p.week.week_start)} (${esc(p.week.week_start)}) · 출처: <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님 · 누락·유통기한·쏠림과 반문은 이 앱이 원문 수치로 계산한 자체 대조 지표</div>`;
-    sn.hidden = false;
-    document.body.classList.add('has-sticky');
+    // 측정 주와 출처는 결과 글 안(.memo-src)에 적는다. 화면 아래를 덮는 띠는 버튼을 가려 뺐다.
 
     state.rawHash = p.raw ? await sha256Short(canonicalJSON(p.raw)) : null;
     const hashEls = document.querySelectorAll('[data-rawhash]');
@@ -1142,20 +1139,16 @@
     const w = p.week || {};
     const cat = p.category || {};
     return `<section class="sect sect-audit" id="sect-audit">
-      <div class="sect-head">
-        <p class="eyebrow">반문 리포트 · ${esc(cat.name_ko || cat.key)} · ${esc(w.week_label || '')} (${esc(w.week_start || '')}, 방법론 v${esc(w.methodology_version || '—')}) 기준 · 출처: <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com</a></p>
-        <h2>AI가 준 추천에 대한 반문</h2>
-        <p class="sect-sub">ChatGPT·네이버 등에게 받은 추천 답을 붙여넣으면 이 카테고리의 <b>6개 AI 언급 표본·주간 순위·인용 출처</b>와 대조해 <b>누락·유통기한·쏠림</b>을 짚고, 그 AI 채팅창에 그대로 붙여넣을 <b>반문 3개</b>를 만듭니다. (브라우저 안에서만 처리 · 답 원문은 저장·전송하지 않아요)</p>
-      </div>
-      <div class="paste-box">
+      <details class="answer-box" id="answerBox" ${has ? '' : 'open'}><summary>내가 받은 답 ${has ? '고치기' : '붙여넣기'}</summary>
+        <p class="eyebrow">${esc(cat.name_ko || cat.key)}, ${esc(w.week_label || '')}(${esc(w.week_start || '')}) 측정, 출처: <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com</a></p>
         <label class="sr-only" for="auditText">AI에게 받은 답 붙여넣기</label>
-        <textarea id="auditText" class="paste-area" rows="4" placeholder="예: ${esc(example ? example.text : '아기침대는 꿈비, 이케아가 많이 추천돼요…')}">${has ? esc(state.auditText) : ''}</textarea>
+        <textarea id="auditText" class="paste-area" rows="4" placeholder="예: ${esc(example ? example.text : '받은 추천 답을 그대로 붙여넣으세요.')}">${has ? esc(state.auditText) : ''}</textarea>
         <div class="audit-actions">
-          <button class="btn primary" type="button" id="auditRunBtn">반문 만들기</button>
+          <button class="btn primary" type="button" id="auditRunBtn">이름마다 질문 찾기</button>
           ${example ? `<button class="btn" type="button" data-example-here="1">예시 답 넣어 보기</button>` : ''}
           ${has ? '<button class="btn" type="button" id="auditClearBtn">지우기</button>' : ''}
         </div>
-      </div>
+      </details>
       <div id="auditReport" class="audit-report" aria-live="polite">${has ? '<p class="sect-sub">반문을 계산 중…</p>' : '<p class="sect-sub">답을 붙여넣고 <b>반문 만들기</b>를 누르면 여기에 반문 리포트가 나옵니다.</p>'}</div>
     </section>`;
   }
@@ -1866,6 +1859,8 @@
     const savedAns = (readLS(LS.answers, []) || []).some((x) => x.id === `${p.category.key}:${primary.family}:${w.week_start}`);
 
     out.innerHTML = `
+      <section class="memo" id="memo" aria-live="polite"></section>
+      <details class="more-ask"><summary>더 따져 물을 말 3개와 근거 숫자</summary>
       <div class="rebut-head-line">
         <span class="audit-badge tone-${claim.tone === 'match' ? 'good' : (claim.tone === 'mixed' ? 'warn' : 'bad')}">${esc(claim.verdict)}</span>
         <button class="btn small" type="button" id="saveInterestBtn" aria-pressed="${isSaved(cat.key) ? 'true' : 'false'}">${isSaved(cat.key) ? '★ 관심 저장됨' : '☆ 관심 카테고리 저장'}</button>
@@ -1904,7 +1899,12 @@
         <div id="roundtripReport" class="rt-report" aria-live="polite"></div>
       </div>
 
-      <p class="sect-note">이 리포트는 AI 추천 빈도·주간 순위·인용 통계에 대한 대조이며, 제품의 품질·안전·판매량·가격이나 답의 사실 여부를 판정하지 않습니다. 답 원문은 브라우저 안에서만 처리됩니다. · 측정 주 ${esc(curLabel)} (${esc(w.week_start || '')}, 방법론 v${esc(w.methodology_version || '—')}) · 출처: <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님</p>`;
+      <p class="sect-note">이 리포트는 AI 추천 빈도·주간 순위·인용 통계에 대한 대조이며, 제품의 품질·안전·판매량·가격이나 답의 사실 여부를 판정하지 않습니다. 답 원문은 브라우저 안에서만 처리됩니다. · 측정 주 ${esc(curLabel)} (${esc(w.week_start || '')}, 방법론 v${esc(w.methodology_version || '—')}) · 출처: <a href="${esc(p.source_url || SOURCE_HOME)}" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님</p>
+      </details>`;
+    window.BanmunMemo.mount($('#memo'), {
+      key: p.category.key, text: raw, names: (p.matrix || {}).all_names,
+      onEdit: () => { $('#answerBox').open = true; $('#auditText').focus(); },
+    });
 
     state.audit = { key: p.category.key, primary: primary.display, family: primary.family, brands: a.matched.map((x) => x.display), verdict: claim.verdict, tone: claim.tone, leaderName };
     try { drawReceipt($('#receiptCanvas'), p); } catch (e) { /* canvas optional */ }

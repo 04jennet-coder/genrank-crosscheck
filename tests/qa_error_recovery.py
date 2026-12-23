@@ -44,6 +44,8 @@ with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
     ctx = browser.new_context(viewport={"width": 360, "height": 800}, device_scale_factor=2,
                               is_mobile=True, has_touch=True, user_agent=UA)
+    # 9차: 옛 대조 리포트는 접어 두었으므로 검사할 때만 펼친다
+    ctx.add_init_script("""new MutationObserver(() => document.querySelectorAll('details.more-ask, details.answer-box').forEach((d) => { if (!d.dataset.qa) { d.dataset.qa = '1'; d.open = true; } })).observe(document, { childList: true, subtree: true });""")
     page = ctx.new_page()
 
     # --- A. real 404 (unknown category key) -> error card -> 인기 카테고리 보기 -> normal report

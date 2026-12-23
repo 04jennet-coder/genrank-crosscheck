@@ -90,6 +90,26 @@ def load_example_module():
     return m
 
 
+def asked_section(key: str, name: str) -> str:
+    """이 품목에서 AI에게 물은 질문마다 가장 많이 나온 이름 (data/questions/<key>.json이 있을 때만)."""
+    f = ROOT / "data" / "questions" / f"{key}.json"
+    if not f.exists():
+        return ""
+    d = json.loads(f.read_text(encoding="utf-8"))
+    rows = "".join(
+        f'<tr><td><a href="https://www.genrank.com/ko-kr/q/{esc(q["slug"])}" target="_blank" rel="noopener">{esc(q["text"])}</a></td>'
+        f'<td><strong>{esc(q["names"][0]["name"])}</strong>{" (답 %d편 중 %d편)" % (q["names"][0]["of"], q["names"][0]["said"]) if q["names"][0].get("said") else ""}</td></tr>'
+        for q in d["questions"] if q["names"])
+    same = sum(1 for q in d["questions"] if q["names"] and q["names"][0]["name"] == d["overall"])
+    return f"""<section class="panel" id="asked">
+  <div class="panel-head"><h2 class="panel-title">{esc(name)}에서 AI에게 물은 질문 {len(d["questions"])}개와 질문마다 가장 많이 나온 이름</h2><span class="panel-badge">{esc(d["week_label"])} 측정</span></div>
+  <p class="panel-sub">종합 1위 {esc(d["overall"])}의 이름이 가장 많이 나온 질문은 {len(d["questions"])}개 중 {same}개입니다. 사려는 물건과 같은 질문의 이름을 보세요.</p>
+  <div class="table-wrap"><table class="cat-table"><thead><tr><th>질문</th><th>가장 많이 나온 이름</th></tr></thead><tbody>{rows}</tbody></table></div>
+</section>
+
+"""
+
+
 def build_questions(p: dict, diff_cat: dict | None) -> list[str]:
     name = p["category"]["name_ko"]
     rk = p["rankings"]
@@ -273,7 +293,7 @@ def page_html(p: dict, diff_cat: dict | None, findings: dict, all_rows: list[dic
 <body class="cat-page">
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <header class="topbar">
-  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12v19l-2.5-1.8L13 21.5l-2.5-1.8L8 21.5l-2-1.6z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><span class="brand-text">반문 <small>AI 추천 답변 이의제기 리포트</small></span></a>
+  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12v19l-2.5-1.8L13 21.5l-2.5-1.8L8 21.5l-2-1.6z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><span class="brand-text">반문 <small>답에서 질문을 되찾습니다</small></span></a>
   <span class="topbar-week"><strong>{esc(cur_week_l)}</strong> · {esc(str(w.get('week_start') or '')[5:])} 측정</span>
 </header>
 <main id="main">
@@ -284,12 +304,12 @@ def page_html(p: dict, diff_cat: dict | None, findings: dict, all_rows: list[dic
   <h1 class="hero-title" id="catTitle">{esc(name)} — 이번 주 1위는 {esc(leader['name'])} {fmt_num(leader.get('score'), 4)}</h1>
   <p class="hero-lede">{esc(flip_txt)}{f' · 1위 격차 {gap}% (지난주 {gap_from}%)' if gap is not None else ''}. AI에게 ‘{esc(name)} 추천해 줘’라고 물었을 때 받은 답이 이번 주 실측과 어떻게 다른지, <strong>누락·유통기한·쏠림</strong> 세 장의 반문 카드와 <strong>반문 3개</strong>로 짚습니다.</p>
   <div class="cat-cta">
-    <a class="btn primary" href="/?key={esc(key)}">내 AI 답 붙여넣고 반문 만들기 →</a>
+    <a class="btn primary" href="/?key={esc(key)}">내 AI 답에 이름마다 질문 찾기 →</a>
     <a class="btn" href="{SITE_GENRANK}{esc(key)}" target="_blank" rel="noopener">GenRank.com ‘{esc(name)}’ 원문 ↗</a>
   </div>
 </section>
 
-<section class="panel" id="numbers">
+{asked_section(key, name)}<section class="panel" id="numbers">
   <div class="panel-head"><h2 class="panel-title">{esc(cur_week_l)} {esc(name)} 순위와 언급 횟수</h2><span class="panel-badge">원문 수치 · 출처: GenRank.com</span></div>
   <table class="cat-table">
     <thead><tr><th>항목</th><th>값</th></tr></thead>
@@ -377,7 +397,7 @@ def page_html(p: dict, diff_cat: dict | None, findings: dict, all_rows: list[dic
 
 <footer class="site-footer">
   <p>측정 주 <strong>{esc(cur_week_l)}</strong> ({esc(w.get('week_start'))}) · 방법론 v{esc(w.get('methodology_version'))} · 출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> · AI 추천 빈도 기준 · 품질·판매 순위 아님</p>
-  <p>반문(反問) — AI 추천 답변 이의제기 리포트 · <a href="/">홈</a> · <a href="/discover.html">발견 보고서</a> · <a href="/verify.html">검증</a> · <a href="/category/">카테고리 목록</a></p>
+  <p>반문(反問) — 답에서 질문을 되찾습니다 · <a href="/">홈</a> · <a href="/discover.html">발견 보고서</a> · <a href="/verify.html">검증</a> · <a href="/category/">카테고리 목록</a></p>
 </footer>
 </main>
 </body>
@@ -467,7 +487,7 @@ def index_html(rows: list[dict]) -> str:
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/category.css">
 </head><body class="cat-page">
-<header class="topbar"><a class="brand" href="/"><span class="brand-text">반문 <small>AI 추천 답변 이의제기 리포트</small></span></a><span class="topbar-week"><strong>2026-52주</strong> · 12-20 측정</span></header>
+<header class="topbar"><a class="brand" href="/"><span class="brand-text">반문 <small>답에서 질문을 되찾습니다</small></span></a><span class="topbar-week"><strong>2026-52주</strong> · 12-20 측정</span></header>
 <main id="main">
 <nav class="crumbs"><a href="/">반문 홈</a> <span aria-hidden="true">›</span> <span>카테고리 목록</span></nav>
 <section class="hero cat-hero"><h1 class="hero-title">카테고리별 반문 리포트 — 52개</h1>
